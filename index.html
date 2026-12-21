@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matthew Dishner</title>
+<!-- Production head tags. Remove noindex when Matthew approves search indexing. -->
+<meta name="robots" content="noindex">
+<meta name="description" content="Matthew Dishner, product owner. Twenty years in healthcare software, now building with AI.">
+<meta property="og:title" content="Matthew Dishner">
+<meta property="og:description" content="Product owner. Twenty years helping healthcare software make sense to the people who use it. Now building with AI.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏁</text></svg>">
+<meta name="claude:search" content="A personal website for a product owner, telling his career story and showing his work. It uses a calm warm-neutral palette with a subtle red accent and racing-stripe dividers, in light and dark, with three alternate retro schemes to preview. It opens with his name beside a photo of him and his dog, then covers what he is doing now, selected projects, an interactive walk through his Design Thinking process, his career path and life off the clock. It reads like a clean, typographic personal portfolio or about page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..700,0..100,0..1&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<!--
+  Matthew Dishner, personal site. One self-contained page: HTML, CSS and a little JavaScript, no build step.
+  To edit words: change the text inside the sections below (each starts with a SECTION comment).
+  To change colors: edit the scheme blocks at the top of the <style> (see COLOR SCHEMES).
+  Photos live in img/. Keep them under about 300 KB (resize to 1200-2000px wide, JPEG quality 70-80).
+  See README.md for how to preview and deploy.
+-->
+<style>
+/* ===== COLOR SCHEMES =====
+   Every color on the page comes from these variables. Each is light-dark(LIGHT, DARK):
+   the browser picks one based on the visitor's light or dark setting (or data-theme on <html>).
+   bg page background | ink body text | soft secondary text | sky primary (links, tabs) | clay accent (labels, button)
+   gold big numbers and focus ring | deep career band | foot footer and top bar | line rules | tint cards and work band
+   bink/bsoft/bhi text on the career band | fink/fhead footer text and heading | s1-s3 the three tank stripes | hf hero photo filter
+   Default: Subtle red (client decision, Dec 20, 2026), the block that starts with ":root,". Others switch on with data-scheme="..." on <html>.
+   Every text pair passes WCAG AA (4.5:1 normal text, 3:1 large). Re-check contrast if you change a color. */
+:root{color-scheme:light dark}
+:root[data-scheme=tupperware]{--bg:light-dark(#f3ead7,#1b3035);--ink:light-dark(#242520,#f1e5cc);--soft:light-dark(#5b5444,#b8ae97);--sky:light-dark(#074552,#6cc3c9);--clay:light-dark(#9c3f0c,#f08a3c);--gold:light-dark(#80590e,#e0a93a);--deep:light-dark(#074552,#0f2428);--foot:light-dark(#1b3035,#121b1d);--line:light-dark(#dccdab,#2e4a51);--tint:light-dark(#eadcbd,#223b41);--bink:light-dark(#f1e5cc,#f1e5cc);--bsoft:light-dark(#c9d6cf,#c9d6cf);--bhi:light-dark(#e0a93a,#e0a93a);--fink:light-dark(#f1e5cc,#f1e5cc);--fhead:light-dark(#e0a93a,#e0a93a);--s1:#a77715;--s2:#d4691c;--s3:#88561b;--hf:sepia(.3) saturate(1.15)}
+:root,:root[data-scheme=red]{--bg:light-dark(#f5f1ea,#1c1a19);--ink:light-dark(#1f1d1b,#f1ebe0);--soft:light-dark(#5a554e,#b9b0a2);--sky:light-dark(#2b3a42,#b9c8d0);--clay:light-dark(#a3201d,#ef6a5e);--gold:light-dark(#6e5a3a,#d9c29a);--deep:light-dark(#2b3a42,#262c30);--foot:light-dark(#1c1a19,#121110);--line:light-dark(#ddd5c8,#3a3532);--tint:light-dark(#ebe4d8,#262321);--bink:light-dark(#f1ebe0,#f1ebe0);--bsoft:light-dark(#c9d1d5,#c9d1d5);--bhi:light-dark(#f0a29b,#ef8a80);--fink:light-dark(#f1ebe0,#f1ebe0);--fhead:light-dark(#f0a29b,#ef8a80);--s1:#a3201d;--s2:#e8dcc4;--s3:#2b3a42;--hf:saturate(.85)}
+:root[data-scheme=mesa]{--bg:light-dark(#f1e2c9,#1e1612);--ink:light-dark(#2b1d14,#f3e4cc);--soft:light-dark(#6a4e3a,#c4ad90);--sky:light-dark(#0b6467,#5cc6c4);--clay:light-dark(#943a18,#e8835a);--gold:light-dark(#7a5518,#e6b765);--deep:light-dark(#0c5457,#123b3b);--foot:light-dark(#2b1d14,#140e0b);--line:light-dark(#d9c19b,#47362a);--tint:light-dark(#e8d0ab,#2a1f19);--bink:light-dark(#f6ead6,#f3e4cc);--bsoft:light-dark(#cfe6e3,#bfdcd8);--bhi:light-dark(#f2b38a,#f2b38a);--fink:light-dark(#f3e4cc,#f3e4cc);--fhead:light-dark(#5cc6c4,#5cc6c4);--s1:#5cc6c4;--s2:#b5532f;--s3:#e9d3b4;--hf:sepia(.2) saturate(1.2)}
+:root[data-scheme=gaga]{--bg:light-dark(#fff5f9,#120a10);--ink:light-dark(#1a1018,#fbe9f2);--soft:light-dark(#5e4a58,#c9a9bd);--sky:light-dark(#a8106a,#ff5cb8);--clay:light-dark(#5b2aa0,#c9f24d);--gold:light-dark(#7a5c00,#f4c95d);--deep:light-dark(#1d0d18,#1f0d1a);--foot:light-dark(#0d0509,#070306);--line:light-dark(#f0c6d8,#3d2234);--tint:light-dark(#fbe1ec,#22121d);--bink:light-dark(#fbe9f2,#fbe9f2);--bsoft:light-dark(#e3c7d8,#e3c7d8);--bhi:light-dark(#ff7cc5,#c9f24d);--fink:light-dark(#fbe9f2,#fbe9f2);--fhead:light-dark(#c9f24d,#ff5cb8);--s1:#ff4fb0;--s2:#c4c4cc;--s3:#c9f24d;--hf:grayscale(1) contrast(1.15)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* ===== BASE ===== */
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Space Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;font-variation-settings:"SOFT" 100,"WONK" 1;line-height:1.05;margin:0}
+h2{font-size:clamp(32px,4.4vw,50px);margin-bottom:20px}
+h3{font-size:25px;margin-bottom:8px}
+p{margin:0 0 14px}
+a{color:var(--sky)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(48px,7vw,96px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.lede{font-size:20px;color:var(--soft);max-width:62ch}
+/* Tank stripes: the signature divider, three 8px bands taken from vintage motorcycle tank paint */
+.stripes{height:24px;background:linear-gradient(180deg,var(--s1) 0 8px,var(--s2) 8px 16px,var(--s3) 16px 24px)}
+[data-scheme=mesa] .stripes{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Crect width='24' height='24' fill='%235cc6c4'/%3E%3Cpath d='M0 19 6 5 12 19 18 5 24 19' fill='none' stroke='%23b5532f' stroke-width='3.5'/%3E%3C/svg%3E") repeat-x}
+[data-scheme=gaga] .stripes{background:linear-gradient(180deg,var(--s1) 0 8px,transparent 8px 16px,var(--s3) 16px 24px),linear-gradient(90deg,#8d8d96,#f4f4f8 30%,#a5a5ae 60%,#f4f4f8 85%,#8d8d96)}
+[data-scheme=gaga] h1,[data-scheme=gaga] h2{font-style:italic;font-weight:700}
+
+/* ===== TOP NAV: sticky, scrolls sideways on small phones ===== */
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;padding:0 max(5vw,16px);height:60px}
+nav b{font-family:Fraunces,Georgia,serif;font-weight:600;font-variation-settings:"SOFT" 100,"WONK" 1;font-size:22px;margin-right:auto;white-space:nowrap}
+nav .scroll{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none}
+nav .scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;padding:10px 0}
+nav .scroll a:hover{color:var(--clay)}
+@media(max-width:560px){nav b{display:none}}
+
+/* ===== HERO: full-bleed photo with the name set in the sky ===== */
+/* Hero: name and line on the left, the photo of Matthew and Ruby on the right. Stacks on phones. */
+.hero{position:relative;color:var(--bink);overflow:hidden;background:var(--deep)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,5vw,72px);align-items:center;padding:clamp(40px,7vw,96px) max(5vw,16px)}
+.hero figure{margin:0}
+.hero figure img{width:100%;height:auto;border-radius:28px;display:block;filter:var(--hf)}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(46px,7.5vw,92px);margin-bottom:16px}
+.hero p{font-size:clamp(18px,2vw,22px);max-width:34ch;line-height:1.45}
+
+/* ===== NOW: two columns, stacks under 760px ===== */
+.now{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:clamp(24px,5vw,72px);align-items:start}
+.now ul{list-style:none;margin:0;padding:0;border-top:3px solid var(--ink)}
+.now li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.now li span{color:var(--clay);font-weight:600;font-size:15px}
+@media(max-width:760px){.now{grid-template-columns:minmax(0,1fr)}}
+
+/* ===== SELECTED WORK: featured project + three cards ===== */
+.work{background:var(--tint)}
+/* Feature: the road trip map write-up. Text only for now (the page holds just two photos). */
+.feature{max-width:760px;margin-bottom:56px}
+.stats{display:flex;flex-wrap:wrap;gap:12px 28px;margin:18px 0}
+.stats div{font-size:14px;color:var(--soft)}
+.stats strong{display:block;font-family:Fraunces,Georgia,serif;font-weight:600;font-variation-settings:"SOFT" 100,"WONK" 1;font-size:40px;line-height:1;color:var(--gold)}
+.quote{font-family:Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100;font-size:22px;line-height:1.35;border-left:4px solid var(--gold);padding-left:16px;margin:18px 0}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:999px;background:var(--clay);color:var(--bg);text-decoration:none;font-weight:600;font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.cards article{background:var(--bg);border-radius:28px;padding:28px}
+.cards .org{font-size:14px;color:var(--clay);font-weight:600;margin-bottom:6px}
+.cards p{font-size:16px;color:var(--soft)}
+
+/* ===== HOW I WORK: interactive Design Thinking loop (drawn by the script at the bottom) ===== */
+.loop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(24px,5vw,72px);align-items:start}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 22px}
+.steps button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.steps button[aria-selected=true]{background:var(--sky);color:var(--bg);border-color:var(--sky)}
+#ring{width:100%;max-width:360px;display:block;margin:0 auto}
+#ring circle.dot{cursor:pointer;transition:r .2s}
+#ring text{font:14px "Space Grotesk",system-ui,sans-serif;fill:var(--ink)}
+.panel{border-top:3px solid var(--ink);padding-top:18px}
+.panel h3{margin-bottom:12px}
+.panel .ex{background:var(--tint);border-radius:20px;padding:16px 20px;margin-top:14px;font-size:16px}
+.panel .ex b{display:block;font-size:14px;color:var(--clay);margin-bottom:4px}
+.verbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:48px}
+.verbs div{border-top:1px solid var(--line);padding-top:14px}
+.verbs strong{font-family:Fraunces,Georgia,serif;font-weight:600;font-variation-settings:"SOFT" 100,"WONK" 1;font-size:28px;display:block;color:var(--sky)}
+.verbs p{font-size:16px;color:var(--soft)}
+@media(max-width:760px){.loop,.verbs{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#ring circle.dot{transition:none}}
+
+/* ===== CAREER PATH: horizontal road above 1100px, vertical list below ===== */
+.path{background:var(--deep);color:var(--bink)}
+.path h2{color:var(--bink)}
+.path .lede{color:var(--bsoft)}
+.road{list-style:none;margin:32px 0 0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;position:relative}
+.road:before{content:"";position:absolute;left:0;right:0;top:9px;border-top:2px dashed var(--bsoft)}
+.road li{position:relative;padding:34px 16px 0 0}
+.road li:before{content:"";position:absolute;top:0;left:0;width:20px;height:20px;border-radius:50%;background:var(--deep);border:3px solid var(--bhi)}
+.road li:last-child:before{background:var(--bhi);border-color:var(--bhi)}
+.road b{display:block;color:var(--bink);font-size:17px}
+.road i{display:block;font-style:normal;font-size:14px;color:var(--bhi);margin-top:2px}
+.road span{display:block;font-size:15px;color:var(--bsoft);margin-top:4px}
+@media(max-width:1100px){.road{grid-template-columns:minmax(0,1fr)}.road:before{left:9px;right:auto;top:0;bottom:0;border-top:0;border-left:2px dashed var(--bsoft)}.road li{padding:0 0 24px 40px}}
+.skills{display:flex;flex-wrap:wrap;gap:8px;margin-top:40px}
+.skills span{border:1px solid var(--bsoft);border-radius:999px;padding:6px 14px;font-size:14px;color:var(--bink)}
+
+/* ===== OFF THE CLOCK, RUBY CARD, PHOTOS ===== */
+.life{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
+.life ul{columns:2;column-gap:28px;padding:0;margin:18px 0 0;list-style:none}
+.life li{break-inside:avoid;padding:10px 0;border-bottom:1px solid var(--line)}
+.ruby{background:var(--tint);border-radius:28px;padding:28px}
+.ruby p:last-child{margin:0}
+.ruby img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:40% 50%;border-radius:18px;display:block;margin-bottom:18px}
+@media(max-width:760px){.life{grid-template-columns:minmax(0,1fr)}.life ul{columns:1}}
+
+/* ===== FOOTER / CONTACT ===== */
+footer{background:var(--foot);color:var(--fink)}
+footer h2{color:var(--fhead)}
+footer p{max-width:60ch}
+footer .small{font-size:14px;opacity:.75;margin-top:32px}
+</style>
+</head>
+<body>
+
+<nav aria-label="Sections"><div class="wrap">
+  <b>Matthew Dishner</b>
+  <div class="scroll">
+    <a href="#now">Now</a><a href="#work">Work</a><a href="#how">How I work</a><a href="#path">Path</a><a href="#life">Life</a><a href="#contact">Contact</a>
+  </div>
+</div></nav>
+
+<!-- SECTION: hero -->
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <h1>Matthew Dishner</h1>
+      <p>Product owner. Twenty years helping healthcare software make sense to the people who use it. Now building with AI, one small, real product at a time.</p>
+    </div>
+    <figure>
+      <img src="img/matthew-beach.jpg" width="1600" height="1363" alt="Windblown selfie of Matthew in a plaid flannel shirt on a gray beach, with Ruby in her harness beside him">
+    </figure>
+  </div>
+</header>
+<div class="stripes" aria-hidden="true"></div>
+
+<!-- SECTION: what I'm doing now -->
+<section class="band" id="now"><div class="wrap now">
+  <div>
+    <h2>What I'm doing now</h2>
+    <p class="lede">I'm looking for my next product role, ideally on a team using AI to ship tools that genuinely help people. Healthcare is home ground, but it doesn't have to be healthcare.</p>
+  </div>
+  <ul>
+    <li><span>Building</span><div>Small, finished products with Claude as my build partner, logged decision by decision so the process is as visible as the result.</div></li>
+    <li><span>Learning</span><div>Prototyping faster: Axure RP for the clickable flows, AI for the first working draft.</div></li>
+    <li><span>Living</span><div>Portland, Oregon, with Ruby, after a long road trip from Nashville.</div></li>
+  </ul>
+</div></section>
+
+<!-- SECTION: selected work. Facts here must match the resume and LinkedIn. No numbers we can't back up. -->
+<section class="band work" id="work"><div class="wrap">
+  <h2>Selected work</h2>
+  <div class="feature">
+    <div>
+      <div class="org" style="color:var(--clay);font-weight:600;font-size:14px;margin-bottom:6px">Side project, 2026</div>
+      <h3>A 6,930-mile road trip, as a live photo map</h3>
+      <p>I directed AI to turn a year of trip photos into a map friends can explore: tap a stretch of road, see the pictures and the story from that leg. Ten days from idea to my own domain.</p>
+      <div class="stats">
+        <div><strong>1,650</strong>raw photos</div>
+        <div><strong>301</strong>curated</div>
+        <div><strong>34</strong>stops</div>
+        <div><strong>10</strong>days to live</div>
+      </div>
+      <p class="quote">The AI knows the data. The human tells the truth of the story.</p>
+      <a class="btn" href="https://roadtrip.nomadicdesigns.org">Explore the map</a>
+    </div>
+  </div>
+  <div class="cards">
+    <article>
+      <div class="org">XSOLIS</div>
+      <h3>One platform from many AI products</h3>
+      <p>Co-led the redesign that unified separate AI and machine learning products into one platform, Dragonfly. Built the Axure prototypes that became the shared source of truth for the suite, and designed the Utilize work queue, where the hard problem was showing AI predictions so clinicians would trust them.</p>
+    </article>
+    <article>
+      <div class="org">DCI</div>
+      <h3>A gen-AI support agent prototype</h3>
+      <p>Prototyped a support agent grounded in release notes and the support manual. I measured its answers, and when the error rate was too high on ChatGPT, moved it to Claude.</p>
+    </article>
+    <article>
+      <div class="org">MEDHOST</div>
+      <h3>Certified on the first try</h3>
+      <p>Led the integration team that certified a hospital EHR's interoperability software for Meaningful Use (HITECH), passing on the first attempt.</p>
+    </article>
+  </div>
+</div></section>
+
+<!-- SECTION: how I work. The step text lives in the steps array in the script. -->
+<section class="band" id="how"><div class="wrap">
+  <h2>How I work</h2>
+  <div class="loop">
+    <div>
+      <p class="lede">Design Thinking, run in hours instead of weeks. Pick a step to see what it looked like on the road trip map.</p>
+      <svg id="ring" viewBox="0 0 360 360" role="img" aria-label="The five Design Thinking steps arranged as a loop"></svg>
+    </div>
+    <div>
+      <div class="steps" role="tablist" id="tabs"></div>
+      <div class="panel" role="tabpanel" id="panel" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="verbs">
+    <div><strong>Improve</strong><p>Spot what users will trip on before they do, like a route click that sometimes did nothing.</p></div>
+    <div><strong>Drop</strong><p>Cut what costs more than it gives. Dates on every photo meant days of checking, so it went before the build began.</p></div>
+    <div><strong>Backlog</strong><p>Park good ideas until after launch, and write down why, so they come back with their reasons attached.</p></div>
+  </div>
+</div></section>
+
+<!-- SECTION: career path. Years only, newest last. -->
+<section class="band path" id="path"><div class="wrap">
+  <h2>The path so far</h2>
+  <p class="lede">Over 20 years in US healthcare technology, mostly where systems meet: integrations, standards and the screens clinicians actually use.</p>
+  <ol class="road">
+    <li><b>MEDHOST</b><i>2006 to 2015</i><span>Formerly HMS. Interface developer to senior product manager for a hospital EHR's interoperability products</span></li>
+    <li><b>LifePoint Health</b><i>2015 to 2018</i><span>Diagnostic order and result interfaces between clinics and hospitals</span></li>
+    <li><b>Bridge Connector</b><i>2018 to 2020</i><span>Solutions architecture and product for a cloud EHR integration platform</span></li>
+    <li><b>XSOLIS</b><i>2020 to 2023</i><span>Co-led the Dragonfly redesign of an AI-driven platform</span></li>
+    <li><b>Sabbatical</b><i>2023 to 2025</i><span>A van, Ruby, and national parks from the Atlantic to the Pacific</span></li>
+    <li><b>DCI</b><i>2025 to 2026</i><span>Care management SaaS for Medicaid and Medicare programs</span></li>
+    <li><b>Now</b><i>2026</i><span>Building with AI, looking for the next team</span></li>
+  </ol>
+  <div class="skills">
+    <span>Product ownership</span><span>Roadmaps and backlogs</span><span>Design Thinking</span><span>Axure RP</span><span>Figma</span><span>HL7 and FHIR</span><span>EHR workflows</span><span>Revenue cycle</span><span>OAuth2 and SSO</span><span>AI and ML collaboration</span><span>Jira and Confluence</span>
+  </div>
+</div></section>
+
+<!-- SECTION: off the clock -->
+<section class="band" id="life"><div class="wrap life">
+  <div>
+    <h2>Off the clock</h2>
+    <p class="lede">I want to see as much of the world as I can, and share it with the people I love.</p>
+    <ul>
+      <li>Playing guitar</li><li>Riding motorcycles, in a cream Biltwell Gringo S with a yellow visor for gray Northwest days</li><li>Live music shows</li><li>Exploring cities</li><li>Hiking and nature</li><li>The occasional kayak</li>
+    </ul>
+  </div>
+  <div class="ruby">
+    <img loading="lazy" src="img/ruby-car.jpg" width="1200" height="900" alt="Ruby asleep with her chin on the car's center console, wearing a bandana, as Matthew drives">
+    <h3>And Ruby</h3>
+    <p>A four-year-old cattle dog mix, co-pilot for all 6,930 miles, and the center of my world.</p>
+  </div>
+</div></section>
+
+<div class="stripes" aria-hidden="true"></div>
+<!-- SECTION: contact. Add links once chosen; never publish a phone number or street address. -->
+<footer class="band" id="contact"><div class="wrap">
+  <h2>Let's talk</h2>
+  <p>If you need a product shipped, or a team that ships with AI, I'd like to hear about it.</p>
+  </div></footer>
+
+<script>
+{
+// Design Thinking loop: one entry per step. k = button label, t = heading, d = description, ex = example from the map project.
+const steps=[
+ {k:'Empathize',t:'Start with the people, not the photos',d:'Friends wanted to follow the trip without scrolling through hundreds of pictures. They wanted the story, in order, with the best shots.',ex:'I asked who the map was for before asking what it should do.'},
+ {k:'Define',t:'Write the problem down, then cut it',d:'One sentence: friends tap a stop on the route and see its photos and story. Everything else went to the backlog.',ex:'Share buttons, downloads and per-photo dates were cut before any code was written.'},
+ {k:'Ideate',t:'Let AI draft options, choose like a PO',d:'Every choice went into a decision log with the options, a recommendation, the call and why. Each was scored value times confidence over effort.',ex:'The AI pitched the review tool phone-first. Its only user works at a keyboard, so it became desktop-first.'},
+ {k:'Prototype',t:'A working thing in hours, not a spec in weeks',d:'Claude built the first map the same day. I reviewed by leaving comments right on the prototype, and each comment became a fix and a logged decision.',ex:'The data said every "Utah" photo was in Utah. It was really a second stay in Durango. The human caught it.'},
+ {k:'Test',t:'Ship to friends, watch, repeat',d:'Alpha to friends and go-live happened the same day, two days ahead of plan, on my own domain with privacy on by default.',ex:'Next up: think-aloud sessions with friends, and simple cookie-free metrics.'}
+];
+// Place the five dots evenly around a circle (radius 120, center 180,180), starting at the top.
+const ring=document.getElementById('ring'),tabs=document.getElementById('tabs'),panel=document.getElementById('panel');
+const pos=steps.map((s,i)=>{const a=-Math.PI/2+i*2*Math.PI/steps.length;return[180+120*Math.cos(a),180+120*Math.sin(a)]});
+let cur=0;
+// Redraw the ring, the tab buttons and the panel for the current step.
+function draw(){
+  ring.innerHTML='<circle cx="180" cy="180" r="120" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="6 6"/>'+
+  pos.map(([x,y],i)=>{const on=i===cur,lx=x+(x>200?-0:0),ly=y+(y<180?-24:34);
+    return `<circle class="dot" data-i="${i}" cx="${x}" cy="${y}" r="${on?16:10}" fill="${on?'var(--clay)':'var(--sky)'}"/><text x="${x}" y="${ly}" text-anchor="middle" font-weight="${on?600:400}">${steps[i].k}</text>`}).join('');
+  tabs.innerHTML=steps.map((s,i)=>`<button role="tab" id="tab-${i}" aria-selected="${i===cur}" data-i="${i}">${s.k}</button>`).join('');
+  const s=steps[cur];
+  panel.innerHTML=`<h3>${s.t}</h3><p>${s.d}</p><div class="ex"><b>On the map project</b>${s.ex}</div>`;
+}
+// Clicks on a dot or a tab select that step; left/right arrows move between tabs.
+function pick(e){const i=e.target.closest('[data-i]');if(i){cur=+i.dataset.i;draw()}}
+ring.addEventListener('click',pick);tabs.addEventListener('click',pick);
+tabs.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){cur=(cur+(e.key==='ArrowRight'?1:steps.length-1))%steps.length;draw();document.getElementById('tab-'+cur).focus()}});
+draw();
+}
+</script>
+</body>
+</html>
