@@ -71,6 +71,18 @@ nav .scroll a:hover{color:var(--clay)}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,5vw,72px);align-items:center;padding:clamp(40px,7vw,96px) max(5vw,16px)}
 .hero figure{margin:0}
 .hero figure img{width:100%;height:auto;border-radius:28px;display:block;filter:var(--hf)}
+/* More Ruby: the frame keeps the beach photo's shape; other photos fit inside it without cropping Ruby out. */
+.ruby-roll{position:relative}
+.ruby-roll img{aspect-ratio:1600/1363;object-fit:contain;background:var(--foot);transition:opacity .25s ease}
+.ruby-roll img.fading{opacity:0}
+.roll-controls{position:absolute;right:12px;bottom:12px;display:flex;gap:8px}
+.roll-controls button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 16px;border-radius:999px;border:0;background:var(--bg);color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.3);cursor:pointer}
+.roll-controls button:hover{background:var(--tint)}
+/* The main call to action gets the accent red. Text color flips per mode to keep AA contrast (white on dark red, near-black on coral). */
+#moreRuby{background:var(--clay);color:light-dark(#fff,#1c1a19)}
+#moreRuby:hover{background:color-mix(in srgb,var(--clay) 85%,#000)}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.ruby-roll img{transition:none}}
 @media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
 .hero h1{font-size:clamp(46px,7.5vw,92px);margin-bottom:16px}
 .hero p{font-size:clamp(18px,2vw,22px);max-width:34ch;line-height:1.45}
@@ -164,8 +176,15 @@ footer .small{font-size:14px;opacity:.75;margin-top:32px}
       <h1>Matthew Dishner</h1>
       <p>Product owner. Twenty years helping healthcare software make sense to the people who use it. Now building with AI, one small, real product at a time.</p>
     </div>
-    <figure>
-      <img src="img/matthew-beach.jpg" width="1600" height="1363" alt="Windblown selfie of Matthew in a plaid flannel shirt on a gray beach, with Ruby in her harness beside him">
+    <!-- "More Ruby": the button swaps in a random photo from RUBY_PHOTOS (see the script at the bottom).
+         Photos live in img/ruby/ and only load after the first click. -->
+    <figure class="ruby-roll">
+      <img id="heroPhoto" src="img/matthew-beach.jpg" width="1600" height="1363" alt="Windblown selfie of Matthew in a plaid flannel shirt on a gray beach, with Ruby in her harness beside him">
+      <div class="roll-controls">
+        <button type="button" id="moreRuby">More Ruby 🐾</button>
+        <button type="button" id="backToUs" hidden>Back to us</button>
+      </div>
+      <p class="visually-hidden" aria-live="polite" id="rubyStatus"></p>
     </figure>
   </div>
 </header>
@@ -281,7 +300,7 @@ footer .small{font-size:14px;opacity:.75;margin-top:32px}
   <h2>Let's talk</h2>
   <p>If you need a product shipped, or a team that ships with AI, I'd like to hear about it.</p>
   <p><a href="mailto:actual@matthewdishner.com">actual@matthewdishner.com</a></p>
-  </div></footer>
+</div></footer>
 
 <script>
 {
@@ -311,6 +330,56 @@ function pick(e){const i=e.target.closest('[data-i]');if(i){cur=+i.dataset.i;dra
 ring.addEventListener('click',pick);tabs.addEventListener('click',pick);
 tabs.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){cur=(cur+(e.key==='ArrowRight'?1:steps.length-1))%steps.length;draw();document.getElementById('tab-'+cur).focus()}});
 draw();
+}
+// More Ruby: each click shows a random Ruby photo (never the same one twice in a row).
+// To add a photo: put a 1200px JPEG in img/ruby/ and add a line here with its file name and a short description.
+const RUBY_PHOTOS=[
+ ['img_0168.jpg','Ruby standing on a mat at a wooded campsite, ears up'],
+ ['img_0195.jpg','Ruby curled up asleep in the back seat, buckled in'],
+ ['img_0221.jpg','Ruby stretched out asleep on blankets in the back of the car'],
+ ['img_0358.jpg','Ruby sitting in the driver\'s seat like she is about to drive'],
+ ['img_0432.jpg','Ruby sprawled upside down across a hotel bed'],
+ ['img_0437.jpg','Ruby lying under a stool on a wood floor, next to a boot'],
+ ['img_0550.jpg','Ruby sitting in the grass, looking out at a hillside'],
+ ['img_0640.jpg','Ruby tucked into white bedding with her head on a pillow'],
+ ['img_0651.jpg','Ruby in a bandana, looking out a window'],
+ ['img_0904.jpg','Ruby on the steps behind Matthew in a doorway selfie'],
+ ['img_0930.jpg','Ruby sitting on a bench under city lights at night'],
+ ['img_0940.jpg','Ruby on a plaid blanket in a hotel room with a city view at dusk'],
+ ['img_0981.jpg','Ruby in the open hatch of the car in the desert'],
+ ['img_1023.jpg','Ruby napping in the packed back of the car'],
+ ['img_1040.jpg','Selfie of Matthew in a sun hat with Ruby on a desert road'],
+ ['img_1099.jpg','Ruby lying on a blanket in a green meadow below mountains'],
+ ['img_1107.jpg','Selfie of Matthew driving, Ruby resting her head behind his seat'],
+ ['img_1113.jpg','Ruby panting happily on a boardwalk by the beach and palm trees'],
+ ['img_1163.jpg','Selfie of Matthew in a bucket hat with Ruby at a canyon overlook'],
+ ['img_1183.jpg','Ruby sitting on a rug at a pine-forest campsite'],
+ ['img_1225.jpg','Ruby looking straight at the camera among wildflowers'],
+ ['img_1891.jpg','Ruby in a life jacket, swimming in a lake'],
+ ['img_1915.jpg','Ruby lying in the shade by a lake'],
+ ['img_2129.jpg','Ruby in a blue life jacket next to a kayak on a rocky shore'],
+ ['img_2766.jpg','Silhouettes of Ruby and Matthew on a shining wet beach'],
+ ['img_2770.jpg','Matthew and Ruby walking through dune grass toward the ocean'],
+ ['img_2837.jpg','Ruby trotting across a wide beach with a sea stack behind her'],
+ ['img_2859.jpg','Ruby wading in shallow water near big coastal rocks'],
+ ['p4040216.jpg','Ruby and Matthew at a desert campsite in golden evening light'],
+ ['swnie6155.jpg','Matthew crouching with Ruby at a canyon overlook'],
+];
+{
+const photo=document.getElementById('heroPhoto'),more=document.getElementById('moreRuby'),back=document.getElementById('backToUs'),status=document.getElementById('rubyStatus');
+const home={src:photo.getAttribute('src'),alt:photo.alt};
+let last=-1;
+// Load the new photo first, then fade it in, so the frame never shows a half-loaded image.
+function show(src,alt){
+  const next=new Image();
+  next.onload=()=>{photo.classList.add('fading');setTimeout(()=>{photo.src=src;photo.alt=alt;photo.classList.remove('fading')},250)};
+  next.src=src;status.textContent=alt;
+}
+more.addEventListener('click',()=>{
+  let i;do{i=Math.floor(Math.random()*RUBY_PHOTOS.length)}while(i===last&&RUBY_PHOTOS.length>1);last=i;
+  show('img/ruby/'+RUBY_PHOTOS[i][0],RUBY_PHOTOS[i][1]);back.hidden=false;
+});
+back.addEventListener('click',()=>{show(home.src,home.alt);back.hidden=true;last=-1;more.focus()});
 }
 </script>
 </body>
