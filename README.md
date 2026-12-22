@@ -7,6 +7,7 @@ A one-page personal website. Plain HTML, CSS and a small script in a single file
 | File | What it is |
 |---|---|
 | `index.html` | The whole site: content, styles and script. Comments mark each section. |
+| `claude-limits/` | A 56-second cartoon that explains Claude's usage limits. One self-contained page. |
 | `img/` | Photos. All are resized, and location data is stripped. |
 | `README.md` | This guide. |
 
