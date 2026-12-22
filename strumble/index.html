@@ -28,7 +28,7 @@ button:hover{border-color:currentColor}
 :focus-visible{outline:3px solid #ff6d52;outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .top{background:var(--field);color:#fff;--ink:#fff;--bg:#00535a;--soft:#d5ecea;--rule:#3f8f93}
-#app{display:grid;grid-template-columns:316px minmax(0,1fr)}
+#app{display:grid;grid-template-columns:clamp(316px,20rem,400px) minmax(0,1fr)} /* drawer grows with the reader's text size */
 #app.shut{grid-template-columns:minmax(0,1fr)}#app.shut #drawer,#app:not(.shut) #show{display:none}
 #page{display:flex;flex-direction:column;min-height:100vh}#page main{flex:1}
 #drawer{position:sticky;top:0;height:100vh;height:100dvh;overflow-y:auto;overscroll-behavior:contain;padding:14px 18px 0;display:flex;flex-direction:column}
@@ -82,7 +82,7 @@ svg .pos,svg .open{fill:var(--ink)}svg .open{font-weight:400;font-size:10.5px}sv
 .seq span{color:var(--soft)}
 .grp{padding:14px 0 26px}.grp+.grp{border-top:1px solid var(--rule)}
 .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:18px;padding:4px;border-radius:12px;background:#00333a;border:1.5px solid var(--rule)}
-.tabs button{border:0;border-radius:8px;padding:6px 2px;font-size:15px;font-weight:500;white-space:nowrap}
+.tabs button{border:0;border-radius:8px;padding:6px 4px;font-size:15px;font-weight:500;line-height:1.2;text-wrap:balance} /* labels may wrap to two lines when text is enlarged (zoom, text-only zoom, minimum font size) */
 .tabs button:hover{background:#ffffff1c}.tabs button[aria-pressed=true]{background:#fff;color:#00434a}
 .card.on{outline:2px solid #ff8d76}
 #bar{position:sticky;bottom:0;margin-top:36px;background:var(--field);color:#fff;--ink:#fff;--bg:#00535a;--rule:#3f8f93;padding:8px max(16px,calc((100% - 1240px)/2),3vw);display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
