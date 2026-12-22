@@ -104,6 +104,15 @@ svg .pos,svg .open{fill:var(--ink)}svg .open{font-weight:400;font-size:10.5px}sv
   #bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}#reset{grid-area:1/2;justify-self:end}#count{grid-area:2/1}#pdf{grid-area:2/2}
   #bar .size{grid-area:1/1/2/3;padding-right:66px}#reset{z-index:1}#bar .size label{width:100%;white-space:nowrap}#bar .size input{flex:1;width:auto}}
 #pdf:disabled{opacity:.45;cursor:default}
+/* PHONES (touch screens up to landscape-phone width): printing is a desktop job, so Print ticks, the
+   paper-only chart and Save PDF are hidden. The bottom bar slides away while scrolling down the page and
+   comes back on the way up (see the script at the end). */
+#bar{transition:transform .25s ease}
+@media (pointer:coarse) and (max-width:932px){
+  .paper-only,#pdf.paper-only{display:none!important}
+  #bar.away{transform:translateY(100%)}
+}
+@media (prefers-reduced-motion:reduce){#bar{transition:none}}
 </style></head><body>
 <div id="app">
 <aside class="top" id="drawer" aria-label="Key and settings">
@@ -138,7 +147,7 @@ svg .pos,svg .open{fill:var(--ink)}svg .open{font-weight:400;font-size:10.5px}sv
   <div class="find"><label for="find">Chord name</label><input id="find" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Am7" aria-describedby="found"><p id="found" role="status"></p></div>
   <div id="look"></div></section>
 </main>
-<div id="bar"><div class="size" id="size"></div><span id="count" role="status"></span><button id="reset" hidden title="Reset chord size and print ticks">Reset</button><button id="pdf" hidden>Save PDF to print</button></div>
+<div id="bar"><div class="size" id="size"></div><span id="count" class="paper-only" role="status"></span><button id="reset" hidden title="Reset chord size and print ticks">Reset</button><button id="pdf" class="paper-only" hidden>Save PDF to print</button></div>
 </div></div>
 <script src="jspdf.umd.min.js"></script>
 <script>
@@ -455,7 +464,7 @@ const groups = {}; // what each group currently shows, for the PDF
 
 const slider = (g, name) => `<label for="s-${g}">${name} <input type="range" id="s-${g}" data-size="${g}" min="0.7" max="4" step="0.1" value="${sizeOf(g)}"><output id="o-${g}">${inches(sizeOf(g))}</output></label>`;
 function sizer(g) {
-  return (g === 'full' ? slider(g, 'Size on paper') : '') + `<label for="p-${g}"><input type="checkbox" id="p-${g}" data-print="${g}" ${prints(g) ? 'checked' : ''}> Print</label>`;
+  return (g === 'full' ? slider(g, 'Size on paper') : '') + `<label class="paper-only" for="p-${g}"><input type="checkbox" id="p-${g}" data-print="${g}" ${prints(g) ? 'checked' : ''}> Print</label>`;
 }
 const cardHtml = it => `<button class="card${it.on ? ' on' : ''}" data-play="${it.root}|${it.type}|${it.i || 0}"><b>${it.name}</b>${diagram(it.v, it.root, it.type, st)}${it.sub ? `<small>${it.sub}</small>` : ''}</button>`;
 function show(id, title, items) {
@@ -507,7 +516,7 @@ function look() {
   $('look').innerHTML = `<div class="grp" id="answer"><div class="gh"><h3>Ways to play ${name}</h3><div class="size">${sizer('ways')}</div></div><p>Notes: ${chordNotes(root(st.look), st.look).join('  ')}</p><div class="cards" id="ways"></div></div>
     <h2>More ${FLAT[st.key]} chords</h2><p>Tap one to see every way to play it.</p>` +
     SETS.map(([g, n]) => `<div class="grp"><div class="gh"><h3>${n}${INFO[g] ? info(g) : ''}</h3><div class="size">${sizer(g)}</div></div>${INFO[g] ? panel(g) : ''}<div class="cards" id="${g}"></div></div>`).join('') +
-    `<div class="grp"><div class="gh"><h3>Full chart for paper</h3><div class="size">${sizer('full')}</div></div><p style="margin:0">Adds all 204 chords, every root and type, to your PDF.</p></div>`;
+    `<div class="grp paper-only"><div class="gh"><h3>Full chart for paper</h3><div class="size">${sizer('full')}</div></div><p style="margin:0">Adds all 204 chords, every root and type, to your PDF.</p></div>`;
   for (const [g, n, ts] of SETS) show(g, `${FLAT[st.key]}: ${n.toLowerCase()}`, ts.map(t => item(root(t), t, { on: t === st.look })));
   show('ways', `Ways to play ${name}`, voicings(root(st.look), st.look).map((v, i) => item(root(st.look), st.look, { v, i, sub: where(v) })));
 }
@@ -677,6 +686,16 @@ $('scrim').addEventListener('click', () => drawer(false, true));
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !open && narrow.matches && !$('app').classList.contains('shut')) drawer(false, true); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && open) { const id = 'ib-' + open; open = null; render(); $(id)?.focus(); } });
 sizers(); render();
+// Phones: slide the bottom bar out of the way while scrolling down, bring it back when scrolling up or at the end of the page.
+const phone = matchMedia('(pointer:coarse) and (max-width:932px)');
+let lastY = scrollY;
+addEventListener('scroll', () => {
+  const y = scrollY, dy = y - lastY, bar = $('bar');
+  if (!phone.matches) { bar.classList.remove('away'); lastY = y; return; }
+  const atEnd = innerHeight + y >= document.documentElement.scrollHeight - 4;
+  if (Math.abs(dy) > 8) { bar.classList.toggle('away', dy > 0 && y > 80 && !atEnd); lastY = y; }
+  if (atEnd) bar.classList.remove('away');
+}, { passive: true });
 let downloads = null;
 downloads = { save({ filename, data }) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename;
