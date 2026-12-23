@@ -252,18 +252,13 @@ function voicings(root, type) {
   return out;
 }
 
-const where = v => {
-  const s = v.frets.findIndex(f => f !== null), f = v.frets[s];
-  const n = ['6th','5th','4th'][s];
-  return f === 0 ? `Open, root on ${n} string` : `Root on ${n} string, fret ${f}`;
-};
-
 // Marks show the finger by shape or by color, never both: [name, shape, fill, number color].
 const FINGERS = [null, ['Index', 'circle', '#1d5fd0', '#ffffff'], ['Middle', 'square', '#ffc62e', '#1d1600'], ['Ring', 'triangle', '#c62f1a', '#ffffff'], ['Little', 'diamond', '#7a3ccc', '#ffffff']];
 
 // A diagram as plain drawing steps, used for both the screen and the PDF.
+// Root notes stand out only when `roots` is on (the "Show root notes" button).
 // Drawing area: x from -14 to 157, y from 0 to h.
-function steps(v, root, type, { label = 'fingers', lefty = false } = {}) {
+function steps(v, root, type, { label = 'fingers', lefty = false, roots = false } = {}) {
   const used = v.frets.filter(f => f), hi = Math.max(...used), lo = Math.min(...used);
   const top = hi <= 4 ? 1 : lo, rows = Math.max(4, hi - top + 1);
   const L = 24, T = 26, W = 120, G = 24, H = 34;
@@ -278,7 +273,7 @@ function steps(v, root, type, { label = 'fingers', lefty = false } = {}) {
   v.fingers.forEach((g, s) => { if (g) (seen[g] ||= []).push(s); });
   for (const [g, a] of Object.entries(seen)) if (a.length > 1) o.push({ k: 'bar', g: +g, a: [x(a[0]), y(v.frets[a[0]]), x(a.at(-1)), y(v.frets[a[0]])] });
   v.frets.forEach((f, s) => {
-    const p = f === null ? null : mod(TUNING[s] + f), r = p === pc(root);
+    const p = f === null ? null : mod(TUNING[s] + f), r = roots && p === pc(root);
     if (f === null) o.push({ k: 'mute', x: x(s), y: T - 13 });
     else if (f === 0) o.push({ k: 'open', x: x(s), y: T - 13, r, t: label === 'notes' ? names[p] : '' });
     else o.push({ k: 'mark', x: x(s), y: y(f), g: v.fingers[s], r, t: label === 'notes' ? names[p] : String(v.fingers[s]) });
@@ -360,7 +355,7 @@ function pairings(genres, minor, s, type) {
 // Lays out groups of diagrams on letter paper. With doc = null it only counts pages.
 // group: { title, size (inches), items: [{ name, sub, v, root, type }] } ; or { title, lines: [[genre, [chord names]]] }
 const plain = s => s.replaceAll('♭', 'b').replaceAll('♯', '#');
-function layoutSheet(doc, groups, { marks, label, lefty } = {}) {
+function layoutSheet(doc, groups, { marks, label, lefty, roots } = {}) {
   const color = marks === 'color';
   const PW = 612, PH = 792, M = 34;
   let y = M, pages = 1;
@@ -379,7 +374,7 @@ function layoutSheet(doc, groups, { marks, label, lefty } = {}) {
     text(t, x, yy + numberDrop(shape, t) * k, numberSize(shape, t) * k, true, 'center', color ? ink : root ? '#ffffff' : '#111111');
   };
   const draw = (it, x0, y0, k) => {
-    for (const o of steps(it.v, it.root, it.type, { label, lefty }).ops) {
+    for (const o of steps(it.v, it.root, it.type, { label, lefty, roots }).ops) {
       const X = n => x0 + (n + 14) * k, Y = n => y0 + n * k;
       if (o.a) {
         doc.setLineCap(o.k === 'bar' ? 'round' : 'butt');
@@ -398,7 +393,7 @@ function layoutSheet(doc, groups, { marks, label, lefty } = {}) {
   // Finger key on the first page
   text('Strumble', M, y + 14, 18, true);
   if (doc) FINGERS.slice(1).forEach(([n], i) => { mark(180 + i * 57, y + 8, .8, i + 1, false, String(i + 1)); text(n, 191 + i * 57, y + 11, 9); });
-  text(color ? 'Outlined = root note (any octave)' : 'Solid = root note (any octave)', PW - M, y + 11, 9, false, 'right');
+  if (roots) text(color ? 'Ringed = root note' : 'Solid = root note', PW - M, y + 11, 9, false, 'right');
   y += 32;
   for (const g of groups) {
     if (g.lines) {
@@ -448,7 +443,7 @@ function layoutSheet(doc, groups, { marks, label, lefty } = {}) {
 <script>
 {
 const $ = i => document.getElementById(i);
-const st = { key: 7, minor: false, sev: false, shape: null, label: 'fingers', lefty: false, view: 'key', root: 'G', type: 'maj', look: 'maj', genres: ['Rock'], marks: 'shape', size: {}, picks: {} };
+const st = { key: 7, minor: false, sev: false, shape: null, label: 'fingers', lefty: false, roots: false, view: 'key', root: 'G', type: 'maj', look: 'maj', genres: ['Rock'], marks: 'shape', size: {}, picks: {} };
 try { Object.assign(st, JSON.parse(localStorage.getItem('chord-chart') || '{}')); } catch {}
 const save = () => { try { localStorage.setItem('chord-chart', JSON.stringify(st)); } catch {} };
 const btn = (on, attrs, text) => `<button aria-pressed="${on}" ${attrs}>${text}</button>`;
@@ -499,7 +494,7 @@ function hand() {
   const pass = (c, d) => `<g stroke="${c}" stroke-linecap="round" stroke-linejoin="round" fill="none"><path stroke-width="${32 - d}" d="M76 190L22 132"/>${F.map(([x, y, h]) => `<path stroke-width="${40 - d}" d="M${x} ${y}v${h}"/>`).join('')}<path stroke-width="${30 - d}" style="fill:${c}" d="M61 145H219V230H70z"/></g>`;
   $('hand').innerHTML = `<g ${st.lefty ? 'transform="translate(270 0) scale(-1 1)"' : ''}>${pass('#ffffff', 0)}${pass('#003f45', 5)}</g>` +
     F.map(([x, y], i) => `<g transform="translate(${tx(x)} ${y + 2}) scale(1.5)">${markSvg(0, 0, i + 1, false, String(i + 1), st.marks)}</g><text x="${tx(x)}" y="${y - 26}" fill="#ffffff">${FINGERS[i + 1][0]}</text>`).join('') +
-    `<text x="${tx(142)}" y="166" fill="#ffffff">${st.marks === 'color' ? 'Outlined' : 'Solid'} = root note</text><text x="${tx(142)}" y="184" fill="#ffffff">(any octave)</text>`;
+    (st.roots ? `<text x="${tx(142)}" y="176" fill="#ffffff">${st.marks === 'color' ? 'Ringed' : 'Solid'} = root note</text>` : '');
 }
 // Reads names as they appear on song sheets: "Bbm7", "F#", "Gsus", "CM7", "D/F#"
 const ENDINGS = { maj: '|maj|major|M', min: 'm|min|minor|-', 7: '7|dom7', m7: 'm7|min7|-7', maj7: 'maj7|M7|major7|Δ|Δ7|ma7', 5: '5', sus2: 'sus2|2', sus4: 'sus4|sus', add9: 'add9|add2|(add9)', '7sus4': '7sus4|7sus', 6: '6|maj6', m6: 'm6|min6', 9: '9', dim: 'dim|°|o', dim7: 'dim7|°7|o7', m7b5: 'm7♭5|m7(♭5)|min7♭5|ø|ø7', aug: 'aug|+' };
@@ -518,7 +513,7 @@ function look() {
     SETS.map(([g, n]) => `<div class="grp"><div class="gh"><h3>${n}${INFO[g] ? info(g) : ''}</h3><div class="size">${sizer(g)}</div></div>${INFO[g] ? panel(g) : ''}<div class="cards" id="${g}"></div></div>`).join('') +
     `<div class="grp paper-only"><div class="gh"><h3>Full chart for paper</h3><div class="size">${sizer('full')}</div></div><p style="margin:0">Adds all 204 chords, every root and type, to your PDF.</p></div>`;
   for (const [g, n, ts] of SETS) show(g, `${FLAT[st.key]}: ${n.toLowerCase()}`, ts.map(t => item(root(t), t, { on: t === st.look })));
-  show('ways', `Ways to play ${name}`, voicings(root(st.look), st.look).map((v, i) => item(root(st.look), st.look, { v, i, sub: where(v) })));
+  show('ways', `Ways to play ${name}`, voicings(root(st.look), st.look).map((v, i) => item(root(st.look), st.look, { v, i })));
 }
 // Plain-language help. Each topic returns its text and, where it helps, chords to hear.
 let open = null;
@@ -532,6 +527,9 @@ const INFO = {
   }],
   capo: ['using a capo', () => ({ text: ['A capo clamps across the neck and raises every string. It lets you use easy open shapes in a key that would otherwise need barre chords. "Capo 3, play in E" means: put the capo on fret 3, then play as if the song were in E.', 'At a jam, tell others the key you sound in, not the shapes you are playing.'] })],
   next: ['these suggestions', () => ({ text: ['These come from chord patterns that are common in each genre. The chart finds your chord in those patterns and shows what follows it. They are starting points, so if something else sounds good, play it.'] })],
+  roots: ['root notes', () => ({ text: ['The root is the note a chord is named after. In every G chord, the root is G.',
+    st.roots ? `Look for the ${st.marks === 'color' ? 'marks with a ring around them' : 'solid marks'}. An open string that is a root looks bolder.` : 'Turn this on to mark the roots in every chord.',
+    'Use it to move a shape. Pick one with no open strings and slide the whole thing up one fret. The root moves up one fret too, and its new note is the name of your new chord. G becomes A♭.'] })],
   color: ['extra color chords', () => { const n = FLAT[st.key]; return { text: ['These swap or add a note to make a basic chord more interesting. sus2 and sus4 replace the note that makes a chord major or minor, so they sound open and unfinished. add9 and 6 sound sweeter, and 9 is a funkier 7.', 'Try sus4 just before the plain major chord and hear it settle.'], hear: [[n, 'sus4'], [n, 'maj'], [n, 'add9'], [n, '9']] }; }],
   tension: ['tense chords', () => { const n = t => [rootName(st.key, t), t]; return { text: ['These sound uneasy on purpose. They are usually passing chords: play one briefly on the way to a chord that feels like home. dim is short for diminished and aug for augmented, meaning one note has been squeezed down or stretched up. m7♭5 shows up mostly in jazz and bossa nova.'], hear: [n('dim'), n('dim7'), n('aug')] }; }],
 };
@@ -551,7 +549,8 @@ function render() {
   const set = (name, ...b) => `<div class="set" role="group" aria-label="${name}"><span>${name}</span><div class="pair">${b.join('')}</div></div>`;
   $('marks').innerHTML = `<span>Finger marks</span><div class="tabs" role="group" aria-label="Finger marks">${btn(st.marks === 'shape', 'id="o-s" data-set="marks:shape"', 'Shape')}${btn(st.marks === 'color', 'id="o-c" data-set="marks:color"', 'Color')}</div>`;
   $('opts').innerHTML = set('Label with', btn(st.label === 'fingers', 'id="o-f" data-set="label:fingers"', 'Finger'), btn(st.label === 'notes', 'id="o-n" data-set="label:notes"', 'Note')) +
-    set('Strum with', btn(!st.lefty, `id="o-r" ${st.lefty ? 'data-flip="lefty"' : ''}`, 'Right'), btn(st.lefty, `id="o-l" ${st.lefty ? '' : 'data-flip="lefty"'}`, 'Left'));
+    set('Strum with', btn(!st.lefty, `id="o-r" ${st.lefty ? 'data-flip="lefty"' : ''}`, 'Right'), btn(st.lefty, `id="o-l" ${st.lefty ? '' : 'data-flip="lefty"'}`, 'Left')) +
+    `<div class="with"><div class="pair one">${btn(st.roots, 'id="o-root" data-flip="roots"', 'Show root notes')}</div>${info('roots')}</div>` + panel('roots');
   $('keycap').textContent = inKeyView ? 'Key' : 'Chord starts with';
   $('keys').innerHTML = (inKeyView ? names : FLAT).map((n, i) => btn(i === st.key, `id="k${i}" data-key="${i}"`, n + (inKeyView && st.minor ? 'm' : ''))).join('');
   $('mode').innerHTML = `<div class="with"><div class="pair">${btn(!st.minor, 'id="m-a" data-mode=""', 'Major')}${btn(st.minor, 'id="m-i" data-mode="1"', 'Minor')}</div>${info('mode')}</div><div class="with"><div class="pair one">${btn(st.sev, 'id="m-7" data-flip="sev"', 'Add 7ths')}</div>${info('sevenths')}</div>`;
