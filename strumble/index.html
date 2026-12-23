@@ -65,7 +65,7 @@ button:hover{border-color:currentColor}
 .card:hover,.card.on{background:color-mix(in srgb,var(--ink) 9%,transparent)}
 .card b,.card small{display:block;padding-left:calc(var(--w)*.146)}
 .card b{font-weight:600;font-size:clamp(13px,calc(var(--w)*.14),44px);line-height:1.15;white-space:nowrap}
-.card small{font-size:clamp(13px,calc(var(--w)*.08),20px);line-height:1.25;color:var(--soft)}
+.card small{font-size:clamp(13px,calc(var(--w)*.08),20px);line-height:1.25;color:var(--soft);white-space:pre-line}
 .card svg{display:block;width:100%}
 svg path{fill:none}svg .line{stroke:var(--line);stroke-width:1.2}
 svg .nut{stroke:var(--ink);stroke-width:4}svg .mute{stroke:var(--soft);stroke-width:1.5}
@@ -252,10 +252,11 @@ function voicings(root, type) {
   return out;
 }
 
-const where = v => {
+// Caption under each way to play: where to find the chord's root, in string names, not numbers. Two lines, split at \n.
+const where = (v, root) => {
   const s = v.frets.findIndex(f => f !== null), f = v.frets[s];
-  const n = ['6th','5th','4th'][s];
-  return f === 0 ? `Open, root on ${n} string` : `Root on ${n} string, fret ${f}`;
+  const n = ['low E', 'A', 'D'][s];
+  return f === 0 ? `Your ${root} note:\nopen ${n} string` : `Your ${root} note:\n${n} string, fret ${f}`;
 };
 
 // Marks show the finger by shape or by color, never both: [name, shape, fill, number color].
@@ -398,7 +399,7 @@ function layoutSheet(doc, groups, { marks, label, lefty } = {}) {
   // Finger key on the first page
   text('Strumble', M, y + 14, 18, true);
   if (doc) FINGERS.slice(1).forEach(([n], i) => { mark(180 + i * 57, y + 8, .8, i + 1, false, String(i + 1)); text(n, 191 + i * 57, y + 11, 9); });
-  text(color ? 'Outlined = root note (any octave)' : 'Solid = root note (any octave)', PW - M, y + 11, 9, false, 'right');
+  text(color ? 'Ringed = the note the chord is named after' : 'Solid = the note the chord is named after', PW - M, y + 11, 9, false, 'right');
   y += 32;
   for (const g of groups) {
     if (g.lines) {
@@ -428,7 +429,7 @@ function layoutSheet(doc, groups, { marks, label, lefty } = {}) {
     const per = Math.max(1, Math.floor((PW - 2 * M + gap) / (w + gap)));
     for (let i = 0; i < g.items.length; i += per) {
       const row = g.items.slice(i, i + per);
-      const h = fs * 1.15 + k * Math.max(...row.map(it => steps(it.v, it.root, it.type).h)) + sub * 1.4 + gap;
+      const h = fs * 1.15 + k * Math.max(...row.map(it => steps(it.v, it.root, it.type).h)) + sub * 2.6 + gap;
       const head = i || !g.title ? 0 : 24;
       if (y + head + h - gap > PH - M) next();
       if (head) { text(g.title, M, y + 12, 13, true); y += head; }
@@ -436,7 +437,7 @@ function layoutSheet(doc, groups, { marks, label, lefty } = {}) {
         const x = M + j * (w + gap), mid = x + 98 * k;
         text(it.name, mid, y + fs * .85, fs, true, 'center');
         draw(it, x, y + fs * 1.15, k);
-        if (it.sub) text(it.sub, mid, y + fs * 1.15 + k * steps(it.v, it.root, it.type).h + sub, sub, false, 'center', '#444444');
+        if (it.sub) it.sub.split('\n').forEach((line, n) => text(line, mid, y + fs * 1.15 + k * steps(it.v, it.root, it.type).h + sub * (1 + n * 1.2), sub, false, 'center', '#444444'));
       });
       y += h;
     }
@@ -499,7 +500,7 @@ function hand() {
   const pass = (c, d) => `<g stroke="${c}" stroke-linecap="round" stroke-linejoin="round" fill="none"><path stroke-width="${32 - d}" d="M76 190L22 132"/>${F.map(([x, y, h]) => `<path stroke-width="${40 - d}" d="M${x} ${y}v${h}"/>`).join('')}<path stroke-width="${30 - d}" style="fill:${c}" d="M61 145H219V230H70z"/></g>`;
   $('hand').innerHTML = `<g ${st.lefty ? 'transform="translate(270 0) scale(-1 1)"' : ''}>${pass('#ffffff', 0)}${pass('#003f45', 5)}</g>` +
     F.map(([x, y], i) => `<g transform="translate(${tx(x)} ${y + 2}) scale(1.5)">${markSvg(0, 0, i + 1, false, String(i + 1), st.marks)}</g><text x="${tx(x)}" y="${y - 26}" fill="#ffffff">${FINGERS[i + 1][0]}</text>`).join('') +
-    `<text x="${tx(142)}" y="166" fill="#ffffff">${st.marks === 'color' ? 'Outlined' : 'Solid'} = root note</text><text x="${tx(142)}" y="184" fill="#ffffff">(any octave)</text>`;
+    `<text x="${tx(142)}" y="166" fill="#ffffff">${st.marks === 'color' ? 'Ringed' : 'Solid'} = note that</text><text x="${tx(142)}" y="184" fill="#ffffff">names the chord</text>`;
 }
 // Reads names as they appear on song sheets: "Bbm7", "F#", "Gsus", "CM7", "D/F#"
 const ENDINGS = { maj: '|maj|major|M', min: 'm|min|minor|-', 7: '7|dom7', m7: 'm7|min7|-7', maj7: 'maj7|M7|major7|Δ|Δ7|ma7', 5: '5', sus2: 'sus2|2', sus4: 'sus4|sus', add9: 'add9|add2|(add9)', '7sus4': '7sus4|7sus', 6: '6|maj6', m6: 'm6|min6', 9: '9', dim: 'dim|°|o', dim7: 'dim7|°7|o7', m7b5: 'm7♭5|m7(♭5)|min7♭5|ø|ø7', aug: 'aug|+' };
@@ -513,12 +514,12 @@ function readChord(text) {
 function look() {
   const root = t => rootName(st.key, t), name = full(root(st.look), st.look);
   if (document.activeElement !== $('find')) $('find').value = name;
-  $('look').innerHTML = `<div class="grp" id="answer"><div class="gh"><h3>Ways to play ${name}</h3><div class="size">${sizer('ways')}</div></div><p>Notes: ${chordNotes(root(st.look), st.look).join('  ')}</p><div class="cards" id="ways"></div></div>
+  $('look').innerHTML = `<div class="grp" id="answer"><div class="gh"><h3>Ways to play ${name}</h3><div class="size">${sizer('ways')}</div></div><p>Notes: ${chordNotes(root(st.look), st.look).join('  ')}<br>${st.marks === 'color' ? `Ring around a ${st.label === 'notes' ? 'letter' : 'number'}` : 'Solid shape'} = ${root(st.look)}, the note this chord is named after.</p><div class="cards" id="ways"></div></div>
     <h2>More ${FLAT[st.key]} chords</h2><p>Tap one to see every way to play it.</p>` +
     SETS.map(([g, n]) => `<div class="grp"><div class="gh"><h3>${n}${INFO[g] ? info(g) : ''}</h3><div class="size">${sizer(g)}</div></div>${INFO[g] ? panel(g) : ''}<div class="cards" id="${g}"></div></div>`).join('') +
     `<div class="grp paper-only"><div class="gh"><h3>Full chart for paper</h3><div class="size">${sizer('full')}</div></div><p style="margin:0">Adds all 204 chords, every root and type, to your PDF.</p></div>`;
   for (const [g, n, ts] of SETS) show(g, `${FLAT[st.key]}: ${n.toLowerCase()}`, ts.map(t => item(root(t), t, { on: t === st.look })));
-  show('ways', `Ways to play ${name}`, voicings(root(st.look), st.look).map((v, i) => item(root(st.look), st.look, { v, i, sub: where(v) })));
+  show('ways', `Ways to play ${name}`, voicings(root(st.look), st.look).map((v, i) => item(root(st.look), st.look, { v, i, sub: where(v, root(st.look)) })));
 }
 // Plain-language help. Each topic returns its text and, where it helps, chords to hear.
 let open = null;
