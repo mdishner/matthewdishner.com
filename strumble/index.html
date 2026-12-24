@@ -12,7 +12,34 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1c1e);--ink:light-dark(#0d2b2e,#eaf5f4);--soft:light-dark(#4a6466,#a5bfc0);--line:light-dark(#6d8788,#6b8b8a);--rule:light-dark(#cfdcdc,#2c4a49);--field:light-dark(#00636a,#04474d);--sheet:light-dark(#edf4f3,#142a2c);--hot:light-dark(#c74e00,#ff7d1f)}
+:root{
+  color-scheme: light dark;
+  --bg: light-dark(#f5f1ea, #1c1a19);
+  --ink: light-dark(#1f1d1b, #f1ebe0);
+  --soft: light-dark(#5a554e, #b9b0a2);
+  --line: light-dark(#857c70, #8a8078);
+  --rule: light-dark(#ddd5c8, #3f3936);
+  --sheet: light-dark(#ebe4d8, #292523);
+  --focus: light-dark(#2b3a42, #b9c8d0);
+  --shade: light-dark(#1f1d1b26, #0007);
+  --field: light-dark(#2b3a42, #262c30);
+  --well: light-dark(#1c282e, #191e21);
+  --field-soft: light-dark(#d3dbdf, #c9d1d5);
+  --field-rule: light-dark(#8397a1, #74858e);
+  --cta: #fbf3e4;
+  --act: light-dark(#2b3a42, #fbf3e4);
+  --act-ink: light-dark(#ffffff, #2b3a42);
+  --act-hover: light-dark(#1c282e, #efe0c6);
+  --cta-ink: #2b3a42;
+  --cta-hover: #efe0c6;
+  --hot: light-dark(#c4211c, #f0413a);
+  --field-hot: #ff5246;
+  --on: #c4211c;
+  --on-ink: #ffffff;
+  --field-on: #c4211c;
+  --field-on-ink: #ffffff;
+  --page-ink: var(--ink); --page-soft: var(--soft); --page-hot: var(--hot); --page-focus: var(--focus);
+}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip}
@@ -23,15 +50,14 @@ h2{font-size:clamp(24px,3.4vw,32px);line-height:1.1;margin:0;font-weight:600}
 h3{font-size:19px;margin:0;font-weight:600}
 p{margin:4px 0 14px;max-width:66ch;color:var(--soft)}
 button{font:inherit;color:inherit;background:none;border:1.5px solid var(--rule);border-radius:8px;min-height:44px;min-width:44px;padding:6px 12px;cursor:pointer}
-/* On teal a see-through orange turns gray, so the drawer uses the same orange mixed over the dark page color */
-.top button[aria-pressed=true]{background:color-mix(in srgb,#ff7d1f 34%,#0b1c1e)}
-/* THE COLOR RULE: orange (--hot) always means selected or active, on buttons, chords and patterns alike.
+.top button[aria-pressed=true]{background:var(--on);color:var(--on-ink)}
+/* THE COLOR RULE: --hot always means selected or active, on buttons, chords and patterns alike.
    What to play next is bold in the text color. A solid white button is the one thing we want tapped now (.cta); use one per view. */
-button[aria-pressed=true]{background:color-mix(in srgb,var(--hot) 26%,transparent);border-color:var(--hot);color:var(--ink)}
+button[aria-pressed=true]{background:var(--on);border-color:var(--hot);color:var(--on-ink)}
 button:hover{border-color:currentColor}
-:focus-visible{outline:3px solid #ff7d1f;outline-offset:2px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.top{background:var(--field);color:#fff;--hot:#ff9a4d;--ink:#fff;--bg:#00535a;--soft:#d5ecea;--rule:#3f8f93}
+.top{background:var(--field);color:#fff;--hot:var(--field-hot);--on:var(--field-on);--on-ink:var(--field-on-ink);--ink:#fff;--bg:var(--field);--soft:var(--field-soft);--rule:var(--field-rule);--focus:#fff}
 #app{display:grid;grid-template-columns:clamp(316px,20rem,400px) minmax(0,1fr)} /* drawer grows with the reader's text size */
 #app.shut{grid-template-columns:minmax(0,1fr)}#app.shut #drawer,#app:not(.shut) #show{display:none}
 #page{display:flex;flex-direction:column;min-height:100vh}#page main{flex:1}
@@ -40,8 +66,8 @@ button:hover{border-color:currentColor}
 #hide,#show{display:inline-flex;align-items:center;justify-content:center;gap:10px}#hide{border-color:transparent;padding:0;width:44px;flex:none}
 /* Same place as the button that hides the drawer, so it never jumps */
 #show{padding:0 14px 0 9.5px}
-/* Changing key is the main thing to do from the chords, so this is their solid button: white on dark, teal on light. */
-#show.main{background:light-dark(#00434a,#fff);border-color:light-dark(#00434a,#fff);color:light-dark(#fff,#00434a);font-weight:600}#show.main:hover{background:light-dark(#0a5a62,#dff0ee)}
+/* Changing key is the main thing to do from the chords, so this is their solid button: cream on dark, slate on light. */
+#show.main{background:var(--act);border-color:var(--act);color:var(--act-ink);font-weight:600}#show.main:hover{background:var(--act-hover)}
 #hide svg path,#show svg path,#hide svg rect,#show svg rect{stroke:currentColor;stroke-width:1.8;fill:none}
 #topbar{position:sticky;top:0;z-index:2;background:var(--bg);padding:14px max(16px,calc((100% - 1240px)/2),3vw) 8px 10px;display:flex;align-items:center;gap:12px}
 /* With the drawer open on a wide screen the top bar has nothing to show, so the chords move up */
@@ -66,11 +92,11 @@ button:hover{border-color:currentColor}
 .gh{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;justify-content:space-between}
 .size{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:14px;color:var(--soft)}
 .size label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
-.size input[type=range]{width:130px;accent-color:#ff7d1f;height:44px}
+.size input[type=range]{width:130px;accent-color:var(--hot);height:44px}
 @media(max-width:560px){.size input[type=range]{appearance:none;-webkit-appearance:none;background:none}
 .size input::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:color-mix(in srgb,var(--ink) 22%,transparent)}.size input::-moz-range-track{height:8px;border-radius:4px;background:color-mix(in srgb,var(--ink) 22%,transparent)}
-.size input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:#ff7d1f}.size input::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:#ff7d1f}}
-.size input[type=checkbox]{width:20px;height:20px;accent-color:#ff7d1f}
+.size input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:var(--hot)}.size input::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:var(--hot)}}
+.size input[type=checkbox]{width:20px;height:20px;accent-color:var(--hot)}
 .size output{min-width:3.3em;color:var(--ink)}
 .still{cursor:default}#answer:focus{outline:none}
 .cards{display:flex;flex-wrap:wrap;gap:calc(var(--w)*.08);margin-top:8px}
@@ -89,16 +115,16 @@ svg .ring{fill:none;stroke:var(--ink);stroke-width:1.4}svg .ring.root{stroke-wid
 svg text{font:600 11.5px Lexend,sans-serif;text-anchor:middle}
 svg .pos,svg .open{fill:var(--ink)}svg .open{font-weight:400;font-size:10.5px}svg .open.root{font-weight:600;stroke:none;text-decoration:underline}svg .pos{font-size:21px}svg .fr{font-weight:400;font-size:10.5px;fill:var(--ink)}
 .prog{padding:8px 0;display:flex;flex-wrap:wrap;gap:2px 36px;align-items:flex-start}.prog+.prog{border-top:1px solid var(--rule)}.prog>b{flex:1 0 100%;font-weight:600}
-.seq .here{background:color-mix(in srgb,var(--hot) 26%,transparent);border-color:var(--hot);color:var(--ink);border-width:2px}
+.seq .here{background:var(--on);border-color:var(--hot);color:var(--on-ink);border-width:2px}
 .seq{display:flex;flex-wrap:wrap;gap:6px 4px;align-items:center;margin-bottom:8px}
 .seq button{font-weight:600;font-size:17px;min-width:64px}.seq.blues{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,420px)}
 .seq span{color:var(--soft)}
 .grp{padding:14px 0 26px}.grp+.grp{border-top:1px solid var(--rule)}
-.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:18px;padding:4px;border-radius:12px;background:#00333a;border:1.5px solid var(--rule)}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:18px;padding:4px;border-radius:12px;background:var(--well);border:1.5px solid var(--rule)}
 .tabs button{border:0;border-radius:8px;padding:6px 4px;font-size:15px;font-weight:500;line-height:1.2;text-wrap:balance} /* labels may wrap to two lines when text is enlarged (zoom, text-only zoom, minimum font size) */
 .tabs button:not([aria-pressed=true]):hover{background:#ffffff1c}.tabs button[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--hot)}
 /* The light is on the fretboard itself, so it always lines up with the diagram (the card is wider on the left, to
-   leave room for fret numbers). Orange glow = your chord. Bold = change to this. Lines, not pale fills, because
+   leave room for fret numbers). Glow (--hot) = your chord. Bold = change to this. Lines, not pale fills, because
    dark-mode extensions recolor fills. */
 .card svg{overflow:visible}
 .board{fill:none;stroke:none;vector-effect:non-scaling-stroke} /* same edge at every chord size */
@@ -115,7 +141,7 @@ svg .pos,svg .open{fill:var(--ink)}svg .open{font-weight:400;font-size:10.5px}sv
 #app:not(.printing) [data-group]{display:none}
 #prep{border-color:var(--soft);margin-left:auto}
 #family{margin-bottom:8px}#v-key .goes{padding-top:20px}.goes h2{font-size:clamp(21px,2.6vw,27px);line-height:1.25}.goes .row{margin-top:10px}
-#bar{position:sticky;bottom:0;margin-top:36px;background:var(--field);color:#fff;--ink:#fff;--bg:#00535a;--rule:#3f8f93;padding:8px max(16px,calc((100% - 1240px)/2),3vw);display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+#bar{position:sticky;bottom:0;margin-top:36px;background:var(--field);color:#fff;--ink:#fff;--bg:var(--field);--hot:var(--field-hot);--soft:var(--field-soft);--rule:var(--field-rule);--focus:#fff;padding:8px max(16px,calc((100% - 1240px)/2),3vw);display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
 #bar .size{color:#fff}#bar .size input{width:clamp(110px,16vw,220px)}#bar span{flex:1 1 150px;font-size:15px}.row i{width:12px}#reset{border-color:transparent;text-decoration:underline;text-underline-offset:4px}
 [hidden]{display:none!important}
 @media(max-width:899px){
@@ -133,7 +159,7 @@ svg .pos,svg .open{fill:var(--ink)}svg .open{font-weight:400;font-size:10.5px}sv
 #tip p{color:var(--ink);margin:0 0 10px}#tip .cards{margin:0 0 8px;--w:80px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 4px}#tip .card{width:auto}
 #tip-x{float:right;border:0;font-size:24px;line-height:1;padding:0;margin:-10px -12px 0 6px}
 #donebar{display:none}
-.cta{background:#fff;border-color:#fff;color:#00434a;font-weight:600}.cta:hover{background:#dff0ee}
+.cta{background:var(--cta);border-color:var(--cta);color:var(--cta-ink);font-weight:600}.cta:hover{background:var(--cta-hover)}
 /* Points right, toward the chords waiting behind the drawer */
 @media(max-width:899px){
   #donebar{display:block;position:sticky;bottom:-18px;margin:auto -18px -18px;padding:10px 38px 18px 18px;background:var(--field)}
@@ -156,7 +182,7 @@ svg .pos,svg .open{fill:var(--ink)}svg .open{font-weight:400;font-size:10.5px}sv
   #v-key{display:flex;flex-direction:column}#v-key .goes{margin-top:auto}
   #family{margin-bottom:18px}
   /* The dock: a soft sheet in the page's own colors, with filled buttons instead of outlines */
-  #v-key .goes{position:sticky;bottom:0;z-index:1;background:var(--sheet);padding:0 14px 8px;border-radius:22px 22px 0 0;box-shadow:0 -8px 28px light-dark(#0d2b2e26,#0007)}
+  #v-key .goes{position:sticky;bottom:0;z-index:1;background:var(--sheet);padding:0 14px 8px;border-radius:22px 22px 0 0;box-shadow:0 -8px 28px var(--shade)}
   #more{display:block;width:100%;min-height:40px;padding:0;border:0;touch-action:none}
   #more::before{content:"";display:block;width:56px;height:6px;margin:0 auto;border-radius:3px;background:var(--soft);opacity:.55}
   /* The slider sits at the far end from the handle, so neither gets hit by mistake */
@@ -165,7 +191,7 @@ svg .pos,svg .open{fill:var(--ink)}svg .open{font-weight:400;font-size:10.5px}sv
   .goes #phead{display:none}
   .goes .row button,.goes .seq button{border-color:transparent;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:14px}
   .goes .row{flex-wrap:nowrap;overflow-x:auto;margin:0 -14px;padding:2px 14px 10px;scrollbar-width:none;mask-image:linear-gradient(90deg,transparent,#000 14px calc(100% - 28px),transparent)}.goes .row button{flex:none}
-  .goes .row button[aria-pressed=true],.goes .seq .here{background:color-mix(in srgb,var(--hot) 26%,transparent);border-color:var(--hot);color:var(--ink)}
+  .goes .row button[aria-pressed=true],.goes .seq .here{background:var(--on);border-color:var(--hot);color:var(--on-ink)}
   #patterns{max-height:174px;overflow-y:auto;overscroll-behavior:contain}
   .prog{padding:0;gap:2px}.prog+.prog{border:0;padding-top:6px}.prog>b{font-size:15px;padding-left:6px}
   .goes .seq{flex-wrap:nowrap;margin:0;width:100%;gap:4px;padding:4px;border-radius:18px}.goes .seq.sel{background:color-mix(in srgb,var(--hot) 13%,transparent)}
@@ -175,7 +201,7 @@ svg .pos,svg .open{fill:var(--ink)}svg .open{font-weight:400;font-size:10.5px}sv
 }
 @media(min-width:561px),(max-height:499px){#more{display:none}}
 @media(max-width:560px){
-  #bar{background:var(--sheet);--ink:light-dark(#0d2b2e,#eaf5f4);color:var(--ink);border-radius:22px 22px 0 0;box-shadow:0 -8px 28px light-dark(#0d2b2e26,#0007);flex-wrap:nowrap;padding:8px 18px}#bar .size{flex:1;color:var(--soft)}#bar .size label{width:100%;white-space:nowrap}#bar .size input{flex:1;width:auto}.goes .size input{flex:1;width:auto}}
+  #bar{background:var(--sheet);--ink:var(--page-ink);--soft:var(--page-soft);--hot:var(--page-hot);--focus:var(--page-focus);color:var(--ink);border-radius:22px 22px 0 0;box-shadow:0 -8px 28px var(--shade);flex-wrap:nowrap;padding:8px 18px}#bar .size{flex:1;color:var(--soft)}#bar .size label{width:100%;white-space:nowrap}#bar .size input{flex:1;width:auto}.goes .size input{flex:1;width:auto}}
 #pdf:disabled{opacity:.45;cursor:default}
 /* PHONES (touch screens up to landscape-phone width): printing is a desktop job, so Print ticks, the
    paper-only chart and Save PDF are hidden. The bottom bar slides away while scrolling down the page and
@@ -583,7 +609,7 @@ const INFO = {
       show: c.flatMap(([d, n, a, b]) => [[spell(from, d, n), a], [spell(from, d, n), b]]) };
   }],
   capo: ['using a capo', () => ({ text: ['A capo clamps across the neck and raises every string. It lets you use easy open shapes in a key that would otherwise need barre chords. "Capo 3, play in E" means: put the capo on fret 3, then play as if the song were in E.', 'At a jam, tell others the key you sound in, not the shapes you are playing.'] })],
-  next: ['these suggestions', () => ({ text: ['These come from chord patterns that are common in each genre. The chart finds your chord, shown in orange, and puts a bold outline on the ones that often follow it. They are starting points, so if something else sounds good, play it.'] })],
+  next: ['these suggestions', () => ({ text: ['These come from chord patterns that are common in each genre. The chart finds your chord, shown in red, and puts a bold outline on the ones that often follow it. They are starting points, so if something else sounds good, play it.'] })],
   roots: ['root notes', () => ({ text: ['The root is the note a chord is named after. In every G chord, the root is G.',
     st.roots ? 'Look for the solid marks. An open string that is a root looks bolder.' : 'Turn this on to mark the roots in every chord.',
     'Use it to move a shape. Pick one with no open strings and slide the whole thing up one fret. The root moves up one fret too, and its new note is the name of your new chord. G becomes A♭.'] })],
