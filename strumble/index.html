@@ -6,7 +6,7 @@
   jsPDF (MIT licensed) is served from this folder so Save PDF does not depend on a third-party CDN.
 -->
 <title>Strumble · Start with a chord, find your song</title>
-<meta name="description" content="An interactive guitar chord chart: chords by key, what to play next by genre, chord lookup with sound, and printable PDFs.">
+<meta name="description" content="An interactive guitar chord chart: chords by key, what to play next by genre, chord lookup, and printable PDFs.">
 <meta name="darkreader-lock" content="">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -64,6 +64,7 @@ button:hover{border-color:currentColor}
 .size input[type=range]{width:130px;accent-color:#ff6d52;height:44px}
 .size input[type=checkbox]{width:20px;height:20px;accent-color:#ff6d52}
 .size output{min-width:3.3em;color:var(--ink)}
+.still{cursor:default}#answer:focus{outline:none}
 .cards{display:flex;flex-wrap:wrap;gap:calc(var(--w)*.08);margin-top:8px}
 .card{width:var(--w);max-width:100%;border:0;padding:4px 0;min-height:0;text-align:center;border-radius:10px}
 .card b,.card small{display:block;padding-left:calc(var(--w)*.146)}
@@ -93,9 +94,9 @@ svg .pos,svg .open{fill:var(--ink)}svg .open{font-weight:400;font-size:10.5px}sv
    Lines and glow, not pale fills, because dark-mode extensions recolor fills. */
 .card:not(.hand) svg{overflow:visible}
 .board{fill:none;stroke:none}
-.card:hover .board{fill:color-mix(in srgb,var(--ink) 9%,transparent)}
+.card:not(.still):hover .board{fill:color-mix(in srgb,var(--ink) 9%,transparent)}
 .card.here .board{stroke:var(--ink);stroke-width:3.5}.card.here .line{stroke:var(--ink)}
-.card.next .board,.card.on .board{fill:none;stroke:#ff6d52;stroke-width:4;filter:drop-shadow(0 0 3px #ff6d52) drop-shadow(0 0 9px #ff6d52)}
+.card.next .board,.card.on .board{fill:none;stroke:#ff6d52;stroke-width:3.5;filter:drop-shadow(0 0 4px #ff6d5299)}
 .card.next .line,.card.on .line{stroke:color-mix(in srgb,#ff6d52 65%,var(--ink))}
 .cards.lit .card:not(.here,.next,.hand):not(:hover,:focus-visible){opacity:.55}
 .card:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
@@ -484,7 +485,7 @@ const slider = (g, name) => `<label for="s-${g}">${name} <input type="range" id=
 function sizer(g) {
   return (g === 'full' ? slider(g, 'Size on paper') : '') + `<label class="paper-only tick" for="p-${g}"><input type="checkbox" id="p-${g}" data-print="${g}" ${prints(g) ? 'checked' : ''}> Print</label>`;
 }
-const cardHtml = it => `<button class="card${it.on ? ' on' : ''}${it.mark ? ' ' + it.mark : ''}" data-play="${it.root}|${it.type}|${it.i || 0}"><b>${it.name}</b>${it.mark ? `<span class="vh">${it.mark === 'here' ? 'You are here' : 'Try next'}</span>` : ''}${diagram(it.v, it.root, it.type, st)}${it.sub ? `<small>${it.sub}</small>` : ''}</button>`;
+const cardHtml = it => it.still ? `<div class="card still"><b>${it.name}</b>${diagram(it.v, it.root, it.type, st)}${it.sub ? `<small>${it.sub}</small>` : ''}</div>` : `<button class="card${it.on ? ' on' : ''}${it.mark ? ' ' + it.mark : ''}" data-play="${it.root}|${it.type}"><b>${it.name}</b>${it.mark ? `<span class="vh">${it.mark === 'here' ? 'You are here' : 'Try next'}</span>` : ''}${diagram(it.v, it.root, it.type, st)}${it.sub ? `<small>${it.sub}</small>` : ''}</button>`;
 // handAt puts the finger guide after that many chords, so it sits with them and never moves
 function show(id, title, items, handAt) {
   groups[id] = { title, items };
@@ -493,24 +494,6 @@ function show(id, title, items, handAt) {
   $(id).innerHTML = cards.join('');
 }
 const item = (root, type, extra) => ({ root, type, v: voicings(root, type)[0], name: full(root, type), ...extra });
-
-// Plucked-string sound (Karplus-Strong), built when first needed.
-let ac, playing = [];
-function strum(frets) {
-  try {
-    ac ||= new AudioContext(); ac.resume();
-    playing.forEach(n => { try { n.stop(); } catch {} }); playing = [];
-    frets.map((f, s) => f === null ? null : TUNING[s] + f).filter(n => n !== null).forEach((m, k) => {
-      const sr = ac.sampleRate, N = Math.round(sr / (440 * 2 ** ((m - 69) / 12))), len = sr * 2.2 | 0;
-      const b = ac.createBuffer(1, len, sr), d = b.getChannelData(0);
-      for (let i = 0; i < N; i++) d[i] = Math.random() * 2 - 1;
-      for (let i = N; i < len; i++) d[i] = .498 * (d[i - N] + d[i - N + 1]);
-      const src = ac.createBufferSource(), g = ac.createGain();
-      src.buffer = b; g.gain.setValueAtTime(.16, ac.currentTime); g.gain.linearRampToValueAtTime(0, ac.currentTime + 2.2);
-      src.connect(g).connect(ac.destination); src.start(ac.currentTime + k * .035); playing.push(src);
-    });
-  } catch {}
-}
 
 // The finger guide: the fretting hand, drawn as one more card beside the chords
 function handCard() {
@@ -533,36 +516,36 @@ function readChord(text) {
 function look() {
   const root = t => rootName(st.key, t), name = full(root(st.look), st.look);
   if (document.activeElement !== $('find')) $('find').value = name;
-  $('look').innerHTML = `<div class="grp" id="answer"><div class="gh"><h3>Ways to play ${name}</h3><div class="size">${handToggle('ways')}${sizer('ways')}</div></div><p>Notes: ${chordNotes(root(st.look), st.look).join('  ')}</p><div class="cards" id="ways"></div></div>
+  $('look').innerHTML = `<div class="grp" id="answer" tabindex="-1"><div class="gh"><h3>Ways to play ${name}</h3><div class="size">${handToggle('ways')}${sizer('ways')}</div></div><p>Notes: ${chordNotes(root(st.look), st.look).join('  ')}</p><div class="cards" id="ways"></div></div>
     <h2>More ${FLAT[st.key]} chords</h2><p>Tap one to see every way to play it.</p>` +
     SETS.map(([g, n]) => `<div class="grp"><div class="gh"><h3>${n}${INFO[g] ? info(g) : ''}</h3><div class="size">${sizer(g)}</div></div>${INFO[g] ? panel(g) : ''}<div class="cards" id="${g}"></div></div>`).join('') +
     `<div class="grp paper-only tick"><div class="gh"><h3>Full chart for paper</h3><div class="size">${sizer('full')}</div></div><p style="margin:0">Adds all 204 chords, every root and type, to your PDF.</p></div>`;
   for (const [g, n, ts] of SETS) show(g, `${FLAT[st.key]}: ${n.toLowerCase()}`, ts.map(t => item(root(t), t, { on: t === st.look })));
-  show('ways', `Ways to play ${name}`, voicings(root(st.look), st.look).map((v, i) => item(root(st.look), st.look, { v, i })), voicings(root(st.look), st.look).length);
+  show('ways', `Ways to play ${name}`, voicings(root(st.look), st.look).map(v => item(root(st.look), st.look, { v, still: true })), voicings(root(st.look), st.look).length);
 }
-// Plain-language help. Each topic returns its text and, where it helps, chords to hear.
+// Plain-language help. Each topic returns its text and, where it helps, example chords to show.
 let open = null;
 const INFO = {
-  mode: ['major and minor keys', () => ({ text: ['A key is a home chord plus the chords that sit well around it. Major keys tend to sound bright and settled, minor keys darker or moodier. If a song feels finished when it lands on Em, it is probably in E minor.'], hear: [[FLAT[st.key], 'maj'], [SHARP[st.key], 'min']] })],
+  mode: ['major and minor keys', () => ({ text: ['A key is a home chord plus the chords that sit well around it. Major keys tend to sound bright and settled, minor keys darker or moodier. If a song feels finished when it lands on Em, it is probably in E minor.'], show: [[FLAT[st.key], 'maj'], [SHARP[st.key], 'min']] })],
   sevenths: ['7ths', from => {
     const c = st.minor ? [[3, 3, 'maj', 'maj7'], [7, 10, 'maj', '7'], [1, 0, 'min', 'm7']] : [[1, 0, 'maj', 'maj7'], [5, 7, 'maj', '7'], [6, 9, 'min', 'm7']];
     return { text: ['A basic chord has three different notes. A 7th chord adds a fourth, which makes it sound richer and a little less settled. There are three kinds to know: maj7 is soft and dreamy, plain 7 is bluesy and wants to move on, and m7 is mellow.',
-      'They are common in blues, jazz and soul. They are also optional: if one is hard to play, the basic chord nearly always works in its place. Tap to hear each pair.'],
-      hear: c.flatMap(([d, n, a, b]) => [[spell(from, d, n), a], [spell(from, d, n), b]]) };
+      'They are common in blues, jazz and soul. They are also optional: if one is hard to play, the basic chord nearly always works in its place. Here is each pair.'],
+      show: c.flatMap(([d, n, a, b]) => [[spell(from, d, n), a], [spell(from, d, n), b]]) };
   }],
   capo: ['using a capo', () => ({ text: ['A capo clamps across the neck and raises every string. It lets you use easy open shapes in a key that would otherwise need barre chords. "Capo 3, play in E" means: put the capo on fret 3, then play as if the song were in E.', 'At a jam, tell others the key you sound in, not the shapes you are playing.'] })],
   next: ['these suggestions', () => ({ text: ['These come from chord patterns that are common in each genre. The chart finds your chord in those patterns and lights up what follows it. They are starting points, so if something else sounds good, play it.'] })],
   roots: ['root notes', () => ({ text: ['The root is the note a chord is named after. In every G chord, the root is G.',
     st.roots ? `Look for the ${st.marks === 'color' ? 'marks with a ring around them' : 'solid marks'}. An open string that is a root looks bolder.` : 'Turn this on to mark the roots in every chord.',
     'Use it to move a shape. Pick one with no open strings and slide the whole thing up one fret. The root moves up one fret too, and its new note is the name of your new chord. G becomes A♭.'] })],
-  color: ['extra color chords', () => { const n = FLAT[st.key]; return { text: ['These swap or add a note to make a basic chord more interesting. sus2 and sus4 replace the note that makes a chord major or minor, so they sound open and unfinished. add9 and 6 sound sweeter, and 9 is a funkier 7.', 'Try sus4 just before the plain major chord and hear it settle.'], hear: [[n, 'sus4'], [n, 'maj'], [n, 'add9'], [n, '9']] }; }],
-  tension: ['tense chords', () => { const n = t => [rootName(st.key, t), t]; return { text: ['These sound uneasy on purpose. They are usually passing chords: play one briefly on the way to a chord that feels like home. dim is short for diminished and aug for augmented, meaning one note has been squeezed down or stretched up. m7♭5 shows up mostly in jazz and bossa nova.'], hear: [n('dim'), n('dim7'), n('aug')] }; }],
+  color: ['extra color chords', () => { const n = FLAT[st.key]; return { text: ['These swap or add a note to make a basic chord more interesting. sus2 and sus4 replace the note that makes a chord major or minor, so they sound open and unfinished. add9 and 6 sound sweeter, and 9 is a funkier 7.', 'Try sus4 just before the plain major chord and notice how it settles.'], show: [[n, 'sus4'], [n, 'maj'], [n, 'add9'], [n, '9']] }; }],
+  tension: ['tense chords', () => { const n = t => [rootName(st.key, t), t]; return { text: ['These sound uneasy on purpose. They are usually passing chords: play one briefly on the way to a chord that feels like home. dim is short for diminished and aug for augmented, meaning one note has been squeezed down or stretched up. m7♭5 shows up mostly in jazz and bossa nova.'], show: [n('dim'), n('dim7'), n('aug')] }; }],
 };
 const info = id => `<button class="i" id="ib-${id}" data-info="${id}" aria-expanded="${open === id}" aria-label="About ${INFO[id][0]}"></button>`;
 function panel(id, from) {
   if (open !== id) return '';
-  const { text, hear = [] } = INFO[id][1](from);
-  return `<div class="info" role="note">${text.map(t => `<p>${t}</p>`).join('')}${hear.length ? `<div class="cards" style="--w:${id === 'color' || id === 'tension' ? 120 : 98}px">${hear.map(([a, t]) => cardHtml(item(a, t, { sub: chordNotes(a, t).join(' ') })).replace('data-play="', 'data-hear="')).join('')}</div>` : ''}</div>`;
+  const { text, show: ex = [] } = INFO[id][1](from);
+  return `<div class="info" role="note">${text.map(t => `<p>${t}</p>`).join('')}${ex.length ? `<div class="cards" style="--w:${id === 'color' || id === 'tension' ? 120 : 98}px">${ex.map(([a, t]) => cardHtml(item(a, t, { sub: chordNotes(a, t).join(' '), still: true }))).join('')}</div>` : ''}</div>`;
 }
 const handToggle = where => btn(st.hand, `id="o-hand-${where}" class="quiet" data-flip="hand"`, st.hand ? 'Hide hand' : 'Show hand').replace(/aria-pressed="\w+" /, '');
 const cap = () => st.shape ? mod(st.key - pc(st.shape)) : 0;
@@ -608,7 +591,6 @@ function render() {
   const from = st.shape || key;
   $('i-mode').innerHTML = panel('mode', from) + panel('sevenths', from); $('i-capo').innerHTML = st.capoOpen ? panel('capo') : ''; $('b-next').innerHTML = info('next'); $('i-next').innerHTML = panel('next');
   const c = cap(), inKey = `${key} ${mode}${c ? `, capo ${c}` : ''}`;
-  const sounds = (d, s, t) => c ? `sounds ${full(spell(key, d, s), t)}` : '';
   $('fh').textContent = `Chords in ${inKey}`;
   document.querySelectorAll('.b-hand').forEach(e => { e.innerHTML = handToggle('key'); });
   $('genres').innerHTML = Object.keys(GENRES).map(g => btn(st.genres.includes(g), `id="g-${g}" data-genre="${g}"`, g)).join('');
@@ -618,8 +600,8 @@ function render() {
   const pats = st.genres.flatMap(g => GENRES[g][mode].map(p => [g, p.split(' ').map(n => numeral(n, st.minor)).map(n => [spell(from, n.d, n.s), n.t])]));
   const { cards, swapped, guests } = keyCards(from, mode, pats);
   const on = st.genres.length > 0, follow = k => pairings(st.genres, st.minor, mod(pc(k.root) - pc(from)), k.type);
-  let here = on ? cardFor(cards, st.root, st.type) || cards[0] : null;
-  if (newGenre && here && !follow(here).length) { here = cards[0]; st.root = here.root; st.type = here.type; } // a fresh genre always has something to show
+  let here = cardFor(cards, st.root, st.type) || cards[0];
+  if (newGenre && on && !follow(here).length) { here = cards[0]; st.root = here.root; st.type = here.type; } // a fresh genre always has something to show
   newGenre = false;
   const next = on ? follow(here) : [];
   const lit = new Set(next.map(n => cardFor(cards, spell(from, n.d, n.s), n.t)).filter(k => k && k !== here));
@@ -635,13 +617,13 @@ function render() {
   const lamp = [...lit].map(k => full(k.root, k.type)).join();
   $('family').classList.toggle('fresh', lamp !== lastLit); lastLit = lamp;
 
-  const hereName = on ? full(here.root, here.type) : '';
-  $('nh').textContent = !on ? 'What goes with it' : lit.size ? `From ${hereName}, change to ${list(names1([...lit]), 'or')}` : `${hereName} isn't in these patterns. Tap another chord.`;
-  $('nhint').textContent = on ? '' : 'Pick a genre, then tap the chord you are on. The chords that songs in that style often change to light up above.';
+  const hereName = full(here.root, here.type);
+  $('nh').textContent = !on ? `What goes with ${hereName}` : lit.size ? `From ${hereName}, change to ${list(names1([...lit]), 'or')}` : `${hereName} isn't in these patterns. Tap another chord.`;
+  $('nhint').textContent = on ? '' : 'Tap the chord you are on, then pick a genre. The chords that songs in that style often change to light up above.';
   $('nhint').hidden = on; $('phead').hidden = !on;
   $('ph').textContent = on ? `Common ${st.genres.length === 1 ? st.genres[0] + ' ' : ''}patterns in ${inKey}` : '';
   $('patterns').innerHTML = st.genres.map(g => `<div class="prog">${st.genres.length > 1 ? `<b>${g}</b>` : ''}${pats.filter(p => p[0] === g).map(([, ch]) => {
-    const b = ch.map(([r, t]) => `<button${cardFor(cards, r, t) === here ? ' class="here"' : ''} data-play="${r}|${t}|0">${full(r, t)}</button>`);
+    const b = ch.map(([r, t]) => `<button${cardFor(cards, r, t) === here ? ' class="here"' : ''} data-play="${r}|${t}">${full(r, t)}</button>`);
     return ch.length > 4 ? `<div class="seq blues" role="group" aria-label="12 bars, one box per bar">${b.join('')}</div>` : `<div class="seq">${b.join('<span aria-hidden="true">→</span>')}</div>`;
   }).join('')}</div>`).join('');
   groups.patterns = { title: `Common patterns in ${inKey}`, lines: pats.map(([g, ch]) => [g, ch.map(([r, t]) => full(r, t))]) };
@@ -684,7 +666,7 @@ function find(done) {
   say([shown !== c.root ? `${full(c.root, c.type)} is the same chord as ${full(shown, c.type)}.` : '', c.bass ? `The /${c.bass} means the bass plays that note. You can play the plain chord shown here.` : ''].join(' ').trim());
 }
 $('find').addEventListener('focus', e => e.target.select());
-$('find').addEventListener('keydown', e => { if (e.key === 'Enter') { find(true); if (readChord(e.target.value)?.type) strum(voicings(rootName(st.key, st.look), st.look)[0].frets); } });
+$('find').addEventListener('keydown', e => { if (e.key === 'Enter') { find(true); } });
 $('find').addEventListener('change', () => find(true));
 document.addEventListener('input', e => {
   if (e.target.id === 'find') return find(false);
@@ -712,17 +694,12 @@ document.addEventListener('click', async e => {
     } catch (err) { $('count').textContent = err?.code === 'declined' ? 'PDF not saved' : 'The PDF could not be saved. Try again.'; }
     return;
   }
-  if (d.hear) { const [r, t] = d.hear.split('|'), up = b.closest('#i-mode') && open === 'sevenths' ? cap() : 0; strum(voicings(r, t)[0].frets.map(f => f === null ? null : f + up)); return; }
   if (d.info) { open = open === d.info ? null : d.info; const id = b.id; render(); $(id)?.focus({ preventScroll: true }); return; }
   if (d.play) {
-    const [r, t, i] = d.play.split('|');
-    // Shapes tied to the key sound at the capo; look-ups do not.
-    const up = b.closest('#family,#patterns') ? cap() : 0;
-    strum(voicings(r, t)[i].frets.map(f => f === null ? null : f + up));
+    const [r, t] = d.play.split('|');
     const box = b.closest('.cards,#patterns'), y = b.getBoundingClientRect().top, id = box.id, n = [...box.querySelectorAll('[data-play]')].indexOf(b);
-    if (id === 'ways') return;
     if (st.view === 'key') { if (st.root === r && st.type === t) return; st.root = r; st.type = t; }
-    else { $('found').textContent = ''; st.look = t; render(); $('answer').scrollIntoView({ block: 'start' }); $('ways').querySelector('.card').focus({ preventScroll: true }); return; }
+    else { $('found').textContent = ''; st.look = t; render(); $('answer').scrollIntoView({ block: 'start' }); $('answer').focus({ preventScroll: true }); return; }
     render();
     // Keep the tapped chord still if the page above it changed height
     const same = id ? $(id).querySelectorAll('[data-play]')[n] : null;
