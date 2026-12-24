@@ -83,8 +83,8 @@ svg path{fill:none}svg .line{stroke:var(--line);stroke-width:1.2}
 svg .nut{stroke:var(--ink);stroke-width:4}svg .mute{stroke:var(--soft);stroke-width:1.5}
 svg .bar{stroke:var(--line);stroke-width:8;stroke-linecap:round}
 svg .root{stroke:var(--ink);stroke-width:2.6;stroke-linejoin:round}
-svg .plain.mark{fill:var(--bg);stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round}svg .plain.mark.root{fill:var(--ink)}
-svg .in.plain{fill:var(--ink)}svg .in.plain.root{fill:var(--bg)}svg text.in{font-weight:600;stroke:none}
+svg .mark{fill:var(--bg);stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round}svg .mark.root{fill:var(--ink)}
+svg text.in{fill:var(--ink);font-weight:600;stroke:none}svg text.in.root{fill:var(--bg)}
 svg .ring{fill:none;stroke:var(--ink);stroke-width:1.4}svg .ring.root{stroke-width:3}
 svg text{font:600 11.5px Lexend,sans-serif;text-anchor:middle}
 svg .pos,svg .open{fill:var(--ink)}svg .open{font-weight:400;font-size:10.5px}svg .open.root{font-weight:600;stroke:none;text-decoration:underline}svg .pos{font-size:21px}svg .fr{font-weight:400;font-size:10.5px;fill:var(--ink)}
@@ -322,8 +322,8 @@ function voicings(root, type) {
   return out;
 }
 
-// Marks show the finger by shape or by color, never both: [name, shape, fill, number color].
-const FINGERS = [null, ['Index', 'circle', '#1d5fd0', '#ffffff'], ['Middle', 'square', '#ffc62e', '#1d1600'], ['Ring', 'triangle', '#c62f1a', '#ffffff'], ['Little', 'diamond', '#7a3ccc', '#ffffff']];
+// Each finger has its own shape: [name, shape]. Color marks were tried and put away on Dec 24, 2026; see the history before that date.
+const FINGERS = [null, ['Index', 'circle'], ['Middle', 'square'], ['Ring', 'triangle'], ['Little', 'diamond']];
 
 // A diagram as plain drawing steps, used for both the screen and the PDF.
 // Root notes stand out only when `roots` is on (the "Show root notes" button).
@@ -354,28 +354,27 @@ function steps(v, root, type, { label = 'fingers', lefty = false, roots = false 
 const MARK = .88;
 const POLY = { triangle: [[0, -12], [10.8, 8.4], [-10.8, 8.4]], diamond: [[0, -11.6], [11.6, 0], [0, 11.6], [-11.6, 0]] };
 
-const shapeOf = (g, marks) => marks === 'color' ? 'circle' : FINGERS[g][1];
 const numberSize = (shape, t) => t.length > 1 ? (shape === 'triangle' ? 9 : 10.5) : shape === 'triangle' ? 12.5 : 14;
 const numberDrop = (shape, t) => numberSize(shape, t) * .36 + (shape === 'triangle' ? 1.8 : 0);
 
-function markSvg(x, y, g, root, t, marks) {
-  const color = marks === 'color', shape = shapeOf(g, marks), [, , fill, ink] = FINGERS[g];
-  const c = `class="mark${color ? '' : ' plain'}${root ? ' root' : ''}"${color ? ` fill="${fill}"` : ''}`;
-  const s = shape === 'circle' ? `<circle ${c} r="${color ? 9.6 : 9}"/>`
+function markSvg(x, y, g, root, t) {
+  const shape = FINGERS[g][1];
+  const c = `class="mark${root ? ' root' : ''}"`;
+  const s = shape === 'circle' ? `<circle ${c} r="9"/>`
     : shape === 'square' ? `<rect ${c} x="-8.4" y="-8.4" width="16.8" height="16.8" rx="1"/>`
     : `<polygon ${c} points="${POLY[shape].join(' ')}"/>`;
-  return `<g transform="translate(${x} ${y}) scale(${MARK})">${s}<text class="in${color ? '' : ' plain'}${root ? ' root' : ''}" style="font-size:${numberSize(shape, t)}px" y="${numberDrop(shape, t)}"${color ? ` fill="${ink}"` : ''}>${t}</text></g>`;
+  return `<g transform="translate(${x} ${y}) scale(${MARK})">${s}<text class="in${root ? ' root' : ''}" style="font-size:${numberSize(shape, t)}px" y="${numberDrop(shape, t)}">${t}</text></g>`;
 }
 function diagram(v, root, type, opt = {}) {
   const { ops, h } = steps(v, root, type, opt);
   const say = v.frets.map(f => f === null ? 'x' : f).join(' ');
   return `<svg viewBox="-14 0 171 ${h}" role="img" aria-label="${root}${TYPES[type][0]}, frets ${say}, fingers ${v.fingers.join(' ')}"><rect class="board" x="24" y="26" width="120" height="${h - 32}" rx="2"/>` + ops.map(o =>
     o.k === 'line' || o.k === 'nut' ? `<path class="${o.k}" d="M${o.a[0]} ${o.a[1]}L${o.a[2]} ${o.a[3]}"/>`
-    : o.k === 'bar' ? `<path class="bar"${opt.marks === 'color' ? ` style="stroke:${FINGERS[o.g][2]}"` : ''} d="M${o.a[0]} ${o.a[1]}L${o.a[2]} ${o.a[3]}"/>`
+    : o.k === 'bar' ? `<path class="bar" d="M${o.a[0]} ${o.a[1]}L${o.a[2]} ${o.a[3]}"/>`
     : o.k === 'pos' ? `<text class="pos" x="${o.x}" y="${o.y}">${o.t}</text><text class="fr" x="${o.x}" y="${o.y + 11}">fret</text>`
     : o.k === 'mute' ? `<path class="mute" d="M${o.x - 4} ${o.y - 4}l8 8m0-8l-8 8"/>`
     : o.k === 'open' ? (o.t ? `<text class="open${o.r ? ' root' : ''}" x="${o.x}" y="${o.y + 5}">${o.t}</text>` : `<circle class="ring${o.r ? ' root' : ''}" cx="${o.x}" cy="${o.y}" r="4.5"/>`)
-    : markSvg(o.x, o.y, o.g, o.r, o.t, opt.marks)).join('') + '</svg>';
+    : markSvg(o.x, o.y, o.g, o.r, o.t)).join('') + '</svg>';
 }
 
 const MAJOR = [[1,0,'maj','I'],[2,2,'min','ii'],[3,4,'min','iii'],[4,5,'maj','IV'],[5,7,'maj','V'],[6,9,'min','vi'],[7,11,'dim','vii°']];
@@ -425,8 +424,7 @@ function pairings(genres, minor, s, type) {
 // Lays out groups of diagrams on letter paper. With doc = null it only counts pages.
 // group: { title, size (inches), items: [{ name, sub, v, root, type }] } ; or { title, lines: [[genre, [chord names]]] }
 const plain = s => s.replaceAll('♭', 'b').replaceAll('♯', '#');
-function layoutSheet(doc, groups, { marks, label, lefty, roots } = {}) {
-  const color = marks === 'color';
+function layoutSheet(doc, groups, { label, lefty, roots } = {}) {
   const PW = 612, PH = 792, M = 34;
   let y = M, pages = 1;
   const next = () => { pages++; y = M; doc?.addPage(); };
@@ -435,20 +433,20 @@ function layoutSheet(doc, groups, { marks, label, lefty, roots } = {}) {
     doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(size); doc.setTextColor(c); doc.text(plain(t), x, yy, { align });
   };
   const mark = (x, yy, k, g, root, t) => {
-    const [, , fill, ink] = FINGERS[g], shape = shapeOf(g, marks);
-    doc.setFillColor(color ? fill : root ? '#111111' : '#ffffff');
-    doc.setDrawColor(color && !root ? fill : '#111111'); doc.setLineWidth((root ? 2.4 : 1.3) * k);
-    if (shape === 'circle') doc.circle(x, yy, (color ? 9.6 : 9) * k, 'FD');
+    const shape = FINGERS[g][1];
+    doc.setFillColor(root ? '#111111' : '#ffffff');
+    doc.setDrawColor('#111111'); doc.setLineWidth((root ? 2.4 : 1.3) * k);
+    if (shape === 'circle') doc.circle(x, yy, 9 * k, 'FD');
     else if (shape === 'square') doc.rect(x - 8.4 * k, yy - 8.4 * k, 16.8 * k, 16.8 * k, 'FD');
     else { const p = POLY[shape]; doc.lines(p.slice(1).map(([a, b], i) => [(a - p[i][0]) * k, (b - p[i][1]) * k]), x + p[0][0] * k, yy + p[0][1] * k, [1, 1], 'FD', true); }
-    text(t, x, yy + numberDrop(shape, t) * k, numberSize(shape, t) * k, true, 'center', color ? ink : root ? '#ffffff' : '#111111');
+    text(t, x, yy + numberDrop(shape, t) * k, numberSize(shape, t) * k, true, 'center', root ? '#ffffff' : '#111111');
   };
   const draw = (it, x0, y0, k) => {
     for (const o of steps(it.v, it.root, it.type, { label, lefty, roots }).ops) {
       const X = n => x0 + (n + 14) * k, Y = n => y0 + n * k;
       if (o.a) {
         doc.setLineCap(o.k === 'bar' ? 'round' : 'butt');
-        doc.setDrawColor(o.k === 'line' ? '#666666' : o.k === 'nut' ? '#111111' : color ? FINGERS[o.g][2] : '#bbbbbb');
+        doc.setDrawColor(o.k === 'line' ? '#666666' : o.k === 'nut' ? '#111111' : '#bbbbbb');
         doc.setLineWidth({ line: 1, nut: 4, bar: 9 }[o.k] * k); doc.line(X(o.a[0]), Y(o.a[1]), X(o.a[2]), Y(o.a[3])); doc.setLineCap('butt');
       } else if (o.k === 'mark') mark(X(o.x), Y(o.y), k * MARK, o.g, o.r, o.t);
       else if (o.k === 'pos') { text(o.t, X(o.x), Y(o.y), 21 * k, true, 'center'); text('fret', X(o.x), Y(o.y + 11), 10.5 * k, false, 'center'); }
@@ -463,7 +461,7 @@ function layoutSheet(doc, groups, { marks, label, lefty, roots } = {}) {
   // Finger key on the first page
   text('Strumble', M, y + 14, 18, true);
   if (doc) FINGERS.slice(1).forEach(([n], i) => { mark(180 + i * 57, y + 8, .8, i + 1, false, String(i + 1)); text(n, 191 + i * 57, y + 11, 9); });
-  if (roots) text(color ? 'Ringed = root note' : 'Solid = root note', PW - M, y + 11, 9, false, 'right');
+  if (roots) text('Solid = root note', PW - M, y + 11, 9, false, 'right');
   y += 32;
   for (const g of groups) {
     if (g.lines) {
@@ -513,7 +511,7 @@ function layoutSheet(doc, groups, { marks, label, lefty, roots } = {}) {
 <script>
 {
 const $ = i => document.getElementById(i);
-const st = { key: 7, minor: false, sev: false, shape: null, label: 'fingers', lefty: false, roots: false, view: 'key', root: 'G', type: 'maj', look: 'maj', genres: [], marks: 'shape', size: {}, picks: {}, guide: false };
+const st = { key: 7, minor: false, sev: false, shape: null, label: 'fingers', lefty: false, roots: false, view: 'key', root: 'G', type: 'maj', look: 'maj', genres: [], size: {}, picks: {}, guide: false };
 try { Object.assign(st, JSON.parse(localStorage.getItem('chord-chart') || '{}')); } catch {}
 delete st.picks.next; // suggestions are lit on the key's chords now, so they no longer print on their own
 const small = matchMedia('(max-width:560px) and (min-height:500px)'); // upright phone: see the PHONES, UPRIGHT styles
@@ -548,12 +546,12 @@ function drawHand() {
   document.querySelectorAll('.hand').forEach(e => { e.innerHTML = ''; });
   if (!st.guide) return;
   const tips = small.matches, spot = $(tips ? 'hand-top' : st.view === 'key' ? 'hand-key' : 'hand-ways');
-  const say = 'Finger guide: ' + FINGERS.slice(1).map(([n, s], i) => `${i + 1} ${n.toLowerCase()} is a ${st.marks === 'color' ? ['blue', 'yellow', 'red', 'purple'][i] + ' circle' : s}`).join(', ');
+  const say = 'Finger guide: ' + FINGERS.slice(1).map(([n, s], i) => `${i + 1} ${n.toLowerCase()} is a ${s}`).join(', ');
   const F = [[66, 58, 84], [116, 36, 106], [166, 48, 94], [214, 80, 62]];
   const pass = (c, d) => `<g style="stroke:${c}" stroke-linecap="round" stroke-linejoin="round" fill="none"><path stroke-width="${32 - d}" d="M76 190L22 132"/>${F.map(([x, y, h]) => `<path stroke-width="${40 - d}" d="M${x} ${y}v${h}"/>`).join('')}<path stroke-width="${30 - d}" style="fill:${c}" d="M61 145H219V230H70z"/></g>`;
   spot.innerHTML = `<svg viewBox="${tips ? (st.lefty ? '2 12 200 104' : '40 12 200 104') : '0 10 242 190'}" role="img" aria-label="${st.lefty ? 'Right' : 'Left'} hand. ${say}"><g ${st.lefty ? 'transform="translate(242 0) scale(-1 1)"' : ''}>${pass('var(--line)', 0)}${pass('var(--bg)', 5)}</g>` +
-    F.map(([x, y], i) => `<g transform="translate(${st.lefty ? 242 - x : x} ${y + 4}) scale(1.75)">${markSvg(0, 0, i + 1, false, String(i + 1), st.marks)}</g>`).join('') + '</svg>' +
-    (st.roots && !tips ? `<small>${st.marks === 'color' ? 'Ringed' : 'Solid'} = root</small>` : '');
+    F.map(([x, y], i) => `<g transform="translate(${st.lefty ? 242 - x : x} ${y + 4}) scale(1.75)">${markSvg(0, 0, i + 1, false, String(i + 1))}</g>`).join('') + '</svg>' +
+    (st.roots && !tips ? '<small>Solid = root</small>' : '');
 }
 // Reads names as they appear on song sheets: "Bbm7", "F#", "Gsus", "CM7", "D/F#"
 const ENDINGS = { maj: '|maj|major|M', min: 'm|min|minor|-', 7: '7|dom7', m7: 'm7|min7|-7', maj7: 'maj7|M7|major7|Δ|Δ7|ma7', 5: '5', sus2: 'sus2|2', sus4: 'sus4|sus', add9: 'add9|add2|(add9)', '7sus4': '7sus4|7sus', 6: '6|maj6', m6: 'm6|min6', 9: '9', dim: 'dim|°|o', dim7: 'dim7|°7|o7', m7b5: 'm7♭5|m7(♭5)|min7♭5|ø|ø7', aug: 'aug|+' };
@@ -587,7 +585,7 @@ const INFO = {
   capo: ['using a capo', () => ({ text: ['A capo clamps across the neck and raises every string. It lets you use easy open shapes in a key that would otherwise need barre chords. "Capo 3, play in E" means: put the capo on fret 3, then play as if the song were in E.', 'At a jam, tell others the key you sound in, not the shapes you are playing.'] })],
   next: ['these suggestions', () => ({ text: ['These come from chord patterns that are common in each genre. The chart finds your chord, shown in orange, and puts a bold outline on the ones that often follow it. They are starting points, so if something else sounds good, play it.'] })],
   roots: ['root notes', () => ({ text: ['The root is the note a chord is named after. In every G chord, the root is G.',
-    st.roots ? `Look for the ${st.marks === 'color' ? 'marks with a ring around them' : 'solid marks'}. An open string that is a root looks bolder.` : 'Turn this on to mark the roots in every chord.',
+    st.roots ? 'Look for the solid marks. An open string that is a root looks bolder.' : 'Turn this on to mark the roots in every chord.',
     'Use it to move a shape. Pick one with no open strings and slide the whole thing up one fret. The root moves up one fret too, and its new note is the name of your new chord. G becomes A♭.'] })],
   guide: ['the finger guide', () => ({ text: ['This adds a small picture of your fretting hand above the chords, with the mark for each finger on it. 1 is your index finger, 2 is middle, 3 is ring and 4 is little.'] })],
   chords: ['the chords shown here', () => ({ text: chordTip })],
@@ -641,8 +639,7 @@ function render() {
   const inKeyView = st.view === 'key';
   $('v-key').hidden = $('keyopts').hidden = !inKeyView; $('v-chord').hidden = inKeyView;
   const set = (name, ...b) => `<div class="set" role="group" aria-label="${name}"><span>${name}</span><div class="pair">${b.join('')}</div></div>`;
-  $('opts').innerHTML = set('Mark with', btn(st.marks === 'shape', 'id="o-s" data-set="marks:shape"', 'Shape'), btn(st.marks === 'color', 'id="o-c" data-set="marks:color"', 'Color')) +
-    set('Label with', btn(st.label === 'fingers', 'id="o-f" data-set="label:fingers"', 'Finger'), btn(st.label === 'notes', 'id="o-n" data-set="label:notes"', 'Note')) +
+  $('opts').innerHTML = set('Label with', btn(st.label === 'fingers', 'id="o-f" data-set="label:fingers"', 'Finger'), btn(st.label === 'notes', 'id="o-n" data-set="label:notes"', 'Note')) +
     set('Strum with', btn(!st.lefty, `id="o-r" ${st.lefty ? 'data-flip="lefty"' : ''}`, 'Right'), btn(st.lefty, `id="o-l" ${st.lefty ? '' : 'data-flip="lefty"'}`, 'Left')) +
     `<div class="with"><div class="pair one">${btn(st.roots, 'id="o-root" data-flip="roots"', 'Show root notes')}</div>${info('roots')}</div><div class="with"><div class="pair one">${btn(st.guide, 'id="o-guide" data-flip="guide"', 'Show finger guide')}</div>${info('guide')}</div>`;
   $('showt').textContent = small.matches && inKeyView ? `Key: ${key} ${mode}${st.shape ? `, capo ${cap()}` : ''}` : 'Key and settings';
