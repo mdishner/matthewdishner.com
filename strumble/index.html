@@ -66,7 +66,6 @@ button:hover{border-color:currentColor}
 .size output{min-width:3.3em;color:var(--ink)}
 .cards{display:flex;flex-wrap:wrap;gap:calc(var(--w)*.08);margin-top:8px}
 .card{width:var(--w);max-width:100%;border:0;padding:4px 0;min-height:0;text-align:center;border-radius:10px}
-.card:hover,.card.on{background:color-mix(in srgb,var(--ink) 9%,transparent)}
 .card b,.card small{display:block;padding-left:calc(var(--w)*.146)}
 .card b{font-weight:600;font-size:clamp(13px,calc(var(--w)*.14),44px);line-height:1.15;white-space:nowrap}
 .card small{font-size:clamp(13px,calc(var(--w)*.08),20px);line-height:1.25;color:var(--soft)}
@@ -89,15 +88,19 @@ svg .pos,svg .open{fill:var(--ink)}svg .open{font-weight:400;font-size:10.5px}sv
 .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:18px;padding:4px;border-radius:12px;background:#00333a;border:1.5px solid var(--rule)}
 .tabs button{border:0;border-radius:8px;padding:6px 4px;font-size:15px;font-weight:500;line-height:1.2;text-wrap:balance} /* labels may wrap to two lines when text is enlarged (zoom, text-only zoom, minimum font size) */
 .tabs button:hover{background:#ffffff1c}.tabs button[aria-pressed=true]{background:#fff;color:#00434a}
-.card.on{outline:2px solid #ff8d76}
-/* What to play next is lit on the chords themselves: a plain outline for the chord you are on, coral for the
-   ones to change to, and the rest step back. Outlines, not pale fills, because dark-mode extensions recolor fills. */
-.card.here{outline:2px solid var(--ink)}
-.card.next{outline:3px solid #ff6d52;background:color-mix(in srgb,#ff6d52 14%,transparent)}
+/* What to play next glows on the fretboard itself, so the light always lines up with the diagram (the card is
+   wider on the left, to leave room for fret numbers). Coral glow = change to this. Bright white = you are here.
+   Lines and glow, not pale fills, because dark-mode extensions recolor fills. */
+.card:not(.hand) svg{overflow:visible}
+.board{fill:none;stroke:none}
+.card:hover .board{fill:color-mix(in srgb,var(--ink) 9%,transparent)}
+.card.here .board{stroke:var(--ink);stroke-width:3.5}.card.here .line{stroke:var(--ink)}
+.card.next .board,.card.on .board{fill:none;stroke:#ff6d52;stroke-width:4;filter:drop-shadow(0 0 3px #ff6d52) drop-shadow(0 0 9px #ff6d52)}
+.card.next .line,.card.on .line{stroke:color-mix(in srgb,#ff6d52 65%,var(--ink))}
 .cards.lit .card:not(.here,.next,.hand):not(:hover,:focus-visible){opacity:.55}
 .card:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-@media (prefers-reduced-motion:no-preference){.card{transition:opacity .2s}.fresh .card.next{animation:lit .35s ease-out}@keyframes lit{from{transform:scale(.94);outline-color:transparent}}}
-.hand{padding:4px 0;display:flex;flex-direction:column}.hand:hover{background:none}.hand b,.hand small{padding-left:0}
+@media (prefers-reduced-motion:no-preference){.card{transition:opacity .2s}.fresh .card.next{animation:lit .35s ease-out}@keyframes lit{from{transform:scale(.94);opacity:.5}}}
+.hand{padding:4px 0;display:flex;flex-direction:column}.hand b,.hand small{padding-left:0}
 .hand svg{margin:auto 0 0}
 .quiet{border-color:transparent;font-size:15px;color:var(--soft);text-decoration:underline;text-underline-offset:4px;padding:6px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -316,7 +319,7 @@ function markSvg(x, y, g, root, t, marks) {
 function diagram(v, root, type, opt = {}) {
   const { ops, h } = steps(v, root, type, opt);
   const say = v.frets.map(f => f === null ? 'x' : f).join(' ');
-  return `<svg viewBox="-14 0 171 ${h}" role="img" aria-label="${root}${TYPES[type][0]}, frets ${say}, fingers ${v.fingers.join(' ')}">` + ops.map(o =>
+  return `<svg viewBox="-14 0 171 ${h}" role="img" aria-label="${root}${TYPES[type][0]}, frets ${say}, fingers ${v.fingers.join(' ')}"><rect class="board" x="24" y="26" width="120" height="${h - 32}" rx="2"/>` + ops.map(o =>
     o.k === 'line' || o.k === 'nut' ? `<path class="${o.k}" d="M${o.a[0]} ${o.a[1]}L${o.a[2]} ${o.a[3]}"/>`
     : o.k === 'bar' ? `<path class="bar"${opt.marks === 'color' ? ` style="stroke:${FINGERS[o.g][2]}"` : ''} d="M${o.a[0]} ${o.a[1]}L${o.a[2]} ${o.a[3]}"/>`
     : o.k === 'pos' ? `<text class="pos" x="${o.x}" y="${o.y}">${o.t}</text><text class="fr" x="${o.x}" y="${o.y + 11}">fret</text>`
