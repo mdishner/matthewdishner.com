@@ -96,10 +96,10 @@ svg .pos,svg .open{fill:var(--ink)}svg .open{font-weight:400;font-size:10.5px}sv
    wider on the left, to leave room for fret numbers). Coral glow = change to this. Bright white = you are here.
    Lines and glow, not pale fills, because dark-mode extensions recolor fills. */
 .card:not(.hand) svg{overflow:visible}
-.board{fill:none;stroke:none}
+.board{fill:none;stroke:none;vector-effect:non-scaling-stroke} /* same edge at every chord size */
 .card:not(.still):hover .board{fill:color-mix(in srgb,var(--ink) 9%,transparent)}
-.card.here .board{stroke:var(--ink);stroke-width:3.5}.card.here .line{stroke:var(--ink)}
-.card.next .board,.card.on .board{fill:none;stroke:#ff6d52;stroke-width:3.5;filter:drop-shadow(0 0 4px #ff6d5299)}
+.card.here .board{stroke:var(--ink);stroke-width:3}.card.here .line{stroke:var(--ink)}
+.card.next .board,.card.on .board{fill:none;stroke:#ff6d52;stroke-width:3;filter:drop-shadow(0 0 4px #ff6d5299)}
 .card.next .line,.card.on .line{stroke:color-mix(in srgb,#ff6d52 65%,var(--ink))}
 .cards.lit .card:not(.here,.next,.hand,.inpat):not(:hover,:focus-visible){opacity:.55}
 .card:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
@@ -135,6 +135,8 @@ svg .pos,svg .open{fill:var(--ink)}svg .open{font-weight:400;font-size:10.5px}sv
    what order, all on one screen. So the genres and patterns dock at the bottom while the chords scroll above them,
    the chosen pattern's chords come first, and settings wait in the side drawer. The chord size slider is always in sight, for tired eyes and small phones. */
 @media(max-width:560px){
+  /* One chord across: center its fretboard, not the card, which is wider on the left for fret numbers */
+  .solo .cards:not(#tip *){justify-content:center}.solo .card{translate:-7.3% 0}
   #app.docked #bar,#bar .paper-only{display:none!important}.cards{column-gap:calc(var(--w)*.05)}
   #done{display:block;position:sticky;bottom:0;margin-top:auto;background:#ff6d52;border-color:#ff6d52;color:#2b0d05;font-weight:600}
   #tip{left:12px!important;right:12px;top:auto!important;bottom:12px;width:auto}
@@ -145,10 +147,11 @@ svg .pos,svg .open{fill:var(--ink)}svg .open{font-weight:400;font-size:10.5px}sv
   #v-key{display:flex;flex-direction:column}#v-key .goes{margin-top:auto}
   #family{margin-bottom:18px}
   /* The dock: a soft sheet in the page's own colors, with filled buttons instead of outlines */
-  #v-key .goes{position:sticky;bottom:0;z-index:1;background:var(--sheet);padding:0 14px 12px;border-radius:22px 22px 0 0;box-shadow:0 -8px 28px light-dark(#0d2b2e26,#0007)}
-  #more{display:block;width:100%;min-height:26px;padding:0;border:0}
-  #more::before{content:"";display:block;width:44px;height:5px;margin:0 auto;border-radius:3px;background:var(--soft);opacity:.55}
-  .goes .size{padding:0 4px}.goes .size label{width:100%;gap:12px;white-space:nowrap;font-size:15px}.goes .size output{font-size:15px;text-align:right}
+  #v-key .goes{position:sticky;bottom:0;z-index:1;background:var(--sheet);padding:0 14px 8px;border-radius:22px 22px 0 0;box-shadow:0 -8px 28px light-dark(#0d2b2e26,#0007)}
+  #more{display:block;width:100%;min-height:40px;padding:0;border:0;touch-action:none}
+  #more::before{content:"";display:block;width:56px;height:6px;margin:0 auto;border-radius:3px;background:var(--soft);opacity:.55}
+  /* The slider sits at the far end from the handle, so neither gets hit by mistake */
+  .goes .size{padding:6px 4px 0;margin-top:6px}#more[hidden]+h2{margin-top:8px}.goes .size label{width:100%;gap:12px;white-space:nowrap;font-size:15px}.goes .size output{font-size:15px;text-align:right}
   .goes h2{font-size:16px;min-height:44px;padding-left:4px;display:flex;align-items:center}.goes h2.quiet-now{display:none}
   .goes #phead{display:none}
   .goes .row button,.goes .seq button{border-color:transparent;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:14px}
@@ -692,7 +695,8 @@ const FULL = () => TYPE_IDS.map(t => ({ title: TYPES[t][1], size: sizeOf('full')
 const chosen = () => (st.view === 'key' ? ['family', 'patterns'] : ['ways', 'everyday', 'color', 'tension', 'full']).filter(prints).flatMap(g => g === 'full' ? FULL() : (groups[g].items || groups[g].lines).length ? [{ ...groups[g], size: sizeOf(g) }] : []);
 // Reset covers sizes and print ticks only; undo lasts until the next size or print change
 let undo = null;
-const setWidth = () => $('page').style.setProperty('--w', sizeOf('all') * 96 + 'px');
+const setWidth = () => { const w = sizeOf('all') * 96; $('page').style.setProperty('--w', w + 'px'); $('page').classList.toggle('solo', w * 2.05 > innerWidth - 32); };
+addEventListener('resize', setWidth);
 const sizers = () => { $('size').innerHTML = slider('all', 'Chord size'); setWidth(); document.querySelectorAll('[data-group]').forEach(e => { e.innerHTML = sizer(e.dataset.group); }); };
 function reset() {
   const before = undo ? null : { size: st.size, picks: st.picks };
@@ -752,7 +756,7 @@ document.addEventListener('click', async e => {
     } catch (err) { $('count').textContent = err?.code === 'declined' ? 'PDF not saved' : 'The PDF could not be saved. Try again.'; }
     return;
   }
-  if (b.id === 'more') { st.less = !st.less; arrange(); return save(); }
+  if (b.id === 'more') { if (!swiped) fold(!st.less); swiped = false; return; }
   if (b.id === 'tip-x') return closeTip(true);
   if (d.info) { open = open === d.info ? null : d.info; return drawTip(); }
   if (d.play) {
@@ -799,12 +803,18 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && open) { cl
 function arrange() {
   const docked = small.matches && st.view === 'key', home = docked ? $('goes') : $('bar');
   $('app').classList.toggle('docked', docked);
-  if ($('size').parentNode !== home) { if (docked) $('more').after($('size')); else home.prepend($('size')); }
+  if ($('size').parentNode !== home) { if (docked) home.append($('size')); else home.prepend($('size')); }
   if (docked) $('show').after($('b-chords')); else $('fh').after($('b-chords'));
   $('goes').classList.toggle('less', !!st.less && st.genres.length > 0); $('more').hidden = !st.genres.length;
   $('more').setAttribute('aria-expanded', !st.less); $('more').setAttribute('aria-label', st.less ? 'Show genres and all patterns' : 'Show only this pattern');
 }
 sizers(); render(); small.addEventListener('change', render);
+// The handle works by tap or by swiping it down and up
+let swiped = false, from = null;
+const fold = less => { st.less = less; arrange(); save(); };
+$('more').addEventListener('pointerdown', e => { from = e.clientY; swiped = false; $('more').setPointerCapture(e.pointerId); });
+$('more').addEventListener('pointerup', e => { const dy = e.clientY - from; if (from !== null && Math.abs(dy) > 14) { swiped = true; fold(dy > 0); } from = null; });
+$('more').addEventListener('pointercancel', () => { from = null; });
 // Phones: slide the bottom bar out of the way while scrolling down, bring it back when scrolling up or at the end of the page.
 const phone = matchMedia('(pointer:coarse) and (max-width:932px)');
 let lastY = scrollY;
