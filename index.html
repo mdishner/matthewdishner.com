@@ -10,11 +10,56 @@
 <meta property="og:title" content="Matthew Dishner">
 <meta property="og:description" content="Product owner. Twenty years helping healthcare software make sense to the people who use it. Now building with AI.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://matthewdishner.com/">
+<link rel="canonical" href="https://matthewdishner.com/">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏁</text></svg>">
 <meta name="claude:search" content="A personal website for a product owner, telling his career story and showing his work. It uses a calm warm-neutral palette with a subtle red accent and racing-stripe dividers, in light and dark, with three alternate retro schemes to preview. It opens with his name beside a photo of him and his dog, then covers what he is doing now, selected projects, an interactive walk through his Design Thinking process, his career path and life off the clock. It reads like a clean, typographic personal portfolio or about page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..700,0..100,0..1&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- STRUCTURED DATA: the machine-readable half of this page (schema.org, JSON-LD). Visitors never see it.
+     Keep it in step with the visible text: name, role, skills, contact links. Only repeat facts the page already shows. -->
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "ProfilePage",
+ "@id": "https://matthewdishner.com/#page",
+ "url": "https://matthewdishner.com/",
+ "name": "Matthew Dishner",
+ "inLanguage": "en",
+ "description": "Matthew Dishner, product owner. Twenty years in healthcare software, now building with AI.",
+ "mainEntity": {
+  "@type": "Person",
+  "@id": "https://matthewdishner.com/#matthew",
+  "name": "Matthew Dishner",
+  "url": "https://matthewdishner.com/",
+  "image": "https://matthewdishner.com/img/matthew-beach.jpg",
+  "jobTitle": "Product owner",
+  "description": "Product owner. Twenty years helping healthcare software make sense to the people who use it. Now building with AI.",
+  "email": "mailto:actual@matthewdishner.com",
+  "homeLocation": {
+   "@type": "Place",
+   "name": "Portland, Oregon"
+  },
+  "knowsAbout": [
+   "Product ownership",
+   "Roadmaps and backlogs",
+   "Design Thinking",
+   "Axure RP",
+   "Figma",
+   "HL7 and FHIR",
+   "EHR workflows",
+   "Revenue cycle",
+   "OAuth2 and SSO",
+   "AI and ML collaboration",
+   "Jira and Confluence"
+  ],
+  "sameAs": [
+   "https://www.linkedin.com/in/mdishner"
+  ]
+ }
+}
+</script>
 <!--
   Matthew Dishner, personal site. One self-contained page: HTML, CSS and a little JavaScript, no build step.
   To edit words: change the text inside the sections below (each starts with a SECTION comment).
@@ -157,6 +202,7 @@ footer{background:var(--foot);color:var(--fink)}
 footer h2{color:var(--fhead)}
 footer a{color:var(--fhead);font-size:clamp(18px,2vw,22px);text-underline-offset:4px} /* footer is dark in both modes, so links use the footer heading color */
 footer p{max-width:60ch}
+footer .links{display:flex;flex-wrap:wrap;gap:8px 32px} /* contact links: side by side, stacked on small phones */
 footer .small{font-size:14px;opacity:.75;margin-top:32px}
 </style>
 </head>
@@ -353,7 +399,7 @@ footer .small{font-size:14px;opacity:.75;margin-top:32px}
 <footer class="band" id="contact"><div class="wrap">
   <h2>Let's talk</h2>
   <p>If you need a product shipped, or a team that ships with AI, I'd like to hear about it.</p>
-  <p><a href="mailto:actual@matthewdishner.com">actual@matthewdishner.com</a></p>
+  <p class="links"><a href="mailto:actual@matthewdishner.com">actual@matthewdishner.com</a> <a href="https://www.linkedin.com/in/mdishner">linkedin.com/in/mdishner</a></p>
 </div></footer>
 
 <script>
