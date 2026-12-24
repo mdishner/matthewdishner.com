@@ -40,6 +40,8 @@ button:hover{border-color:currentColor}
 #hide,#show{display:inline-flex;align-items:center;justify-content:center;gap:10px}#hide{border-color:transparent;padding:0;width:44px;flex:none}
 /* Same place as the button that hides the drawer, so it never jumps */
 #show{padding:0 14px 0 9.5px}
+/* Changing key is the main thing to do from the chords, so this is their solid button: white on dark, teal on light. */
+#show.main{background:light-dark(#00434a,#fff);border-color:light-dark(#00434a,#fff);color:light-dark(#fff,#00434a);font-weight:600}#show.main:hover{background:light-dark(#0a5a62,#dff0ee)}
 #hide svg path,#show svg path,#hide svg rect,#show svg rect{stroke:currentColor;stroke-width:1.8;fill:none}
 #topbar{position:sticky;top:0;z-index:2;background:var(--bg);padding:14px max(16px,calc((100% - 1240px)/2),3vw) 8px 10px;display:flex;align-items:center;gap:12px}
 /* With the drawer open on a wide screen the top bar has nothing to show, so the chords move up */
@@ -107,7 +109,7 @@ svg .pos,svg .open{fill:var(--ink)}svg .open{font-weight:400;font-size:10.5px}sv
 .cards.lit .card:not(.here,.next,.inpat):not(:hover,:focus-visible){opacity:.55}
 .card:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 @media (prefers-reduced-motion:no-preference){.card{transition:opacity .2s}.fresh .card.next{animation:lit .35s ease-out}@keyframes lit{from{transform:scale(.94);opacity:.5}}}
-.hand{margin-left:auto;text-align:center;font-size:14px;color:var(--soft)}.hand:empty{display:none}.hand svg{display:block;height:112px;overflow:hidden}#hand-top svg{height:60px}.hand small{display:block}
+.hand{margin-left:auto;text-align:center;font-size:14px;color:var(--soft)}.hand:empty{display:none}.hand svg{display:block;height:112px;overflow:hidden}#hand-top svg{height:60px}@media(max-width:380px){#hand-top svg{height:50px}}.hand small{display:block}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #app:not(.printing) .tick,#app:not(.printing) #pdf{display:none!important}
 #app:not(.printing) [data-group]{display:none}
@@ -644,6 +646,7 @@ function render() {
     set('Strum with', btn(!st.lefty, `id="o-r" ${st.lefty ? 'data-flip="lefty"' : ''}`, 'Right'), btn(st.lefty, `id="o-l" ${st.lefty ? '' : 'data-flip="lefty"'}`, 'Left')) +
     `<div class="with"><div class="pair one">${btn(st.roots, 'id="o-root" data-flip="roots"', 'Show root notes')}</div>${info('roots')}</div><div class="with"><div class="pair one">${btn(st.guide, 'id="o-guide" data-flip="guide"', 'Show finger guide')}</div>${info('guide')}</div>`;
   $('showt').textContent = small.matches && inKeyView ? `Key: ${key} ${mode}${st.shape ? `, capo ${cap()}` : ''}` : 'Key and settings';
+  $('show').classList.toggle('main', inKeyView);
   $('show').setAttribute('aria-label', small.matches && inKeyView ? `${$('showt').textContent}. Change key and settings` : 'Key and settings');
   $('keycap').textContent = inKeyView ? 'Key' : 'Chord starts with';
   $('keys').innerHTML = (inKeyView ? names : FLAT).map((n, i) => btn(i === st.key, `id="k${i}" data-key="${i}"`, n + (inKeyView && st.minor ? 'm' : ''))).join('');
