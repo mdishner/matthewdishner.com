@@ -6,13 +6,40 @@
   jsPDF (MIT licensed) is served from this folder so Save PDF does not depend on a third-party CDN.
 -->
 <title>Strumble · Start with a chord, find your song</title>
-<meta name="description" content="An interactive guitar chord chart: chords by key, what to play next by genre, chord lookup with sound, and printable PDFs.">
+<meta name="description" content="An interactive guitar chord chart: chords by key, what to play next by genre, chord lookup, and printable PDFs.">
 <meta name="darkreader-lock" content="">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1c1e);--ink:light-dark(#0d2b2e,#eaf5f4);--soft:light-dark(#4a6466,#a5bfc0);--line:light-dark(#6d8788,#6b8b8a);--rule:light-dark(#cfdcdc,#2c4a49);--field:light-dark(#00636a,#04474d)}
+:root{
+  color-scheme: light dark;
+  --bg: light-dark(#f5f1ea, #1c1a19);
+  --ink: light-dark(#1f1d1b, #f1ebe0);
+  --soft: light-dark(#5a554e, #b9b0a2);
+  --line: light-dark(#857c70, #8a8078);
+  --rule: light-dark(#ddd5c8, #3f3936);
+  --sheet: light-dark(#ebe4d8, #292523);
+  --focus: light-dark(#2b3a42, #b9c8d0);
+  --shade: light-dark(#1f1d1b26, #0007);
+  --field: light-dark(#2b3a42, #262c30);
+  --well: light-dark(#1c282e, #191e21);
+  --field-soft: light-dark(#d3dbdf, #c9d1d5);
+  --field-rule: light-dark(#8397a1, #74858e);
+  --cta: #fbf3e4;
+  --act: light-dark(#2b3a42, #fbf3e4);
+  --act-ink: light-dark(#ffffff, #2b3a42);
+  --act-hover: light-dark(#1c282e, #efe0c6);
+  --cta-ink: #2b3a42;
+  --cta-hover: #efe0c6;
+  --hot: light-dark(#c4211c, #f0413a);
+  --field-hot: #ff5246;
+  --on: #c4211c;
+  --on-ink: #ffffff;
+  --field-on: #c4211c;
+  --field-on-ink: #ffffff;
+  --page-ink: var(--ink); --page-soft: var(--soft); --page-hot: var(--hot); --page-focus: var(--focus);
+}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip}
@@ -23,11 +50,14 @@ h2{font-size:clamp(24px,3.4vw,32px);line-height:1.1;margin:0;font-weight:600}
 h3{font-size:19px;margin:0;font-weight:600}
 p{margin:4px 0 14px;max-width:66ch;color:var(--soft)}
 button{font:inherit;color:inherit;background:none;border:1.5px solid var(--rule);border-radius:8px;min-height:44px;min-width:44px;padding:6px 12px;cursor:pointer}
-button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.top button[aria-pressed=true]{background:var(--on);color:var(--on-ink)}
+/* THE COLOR RULE: --hot always means selected or active, on buttons, chords and patterns alike.
+   What to play next is bold in the text color. A solid white button is the one thing we want tapped now (.cta); use one per view. */
+button[aria-pressed=true]{background:var(--on);border-color:var(--hot);color:var(--on-ink)}
 button:hover{border-color:currentColor}
-:focus-visible{outline:3px solid #ff6d52;outline-offset:2px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.top{background:var(--field);color:#fff;--ink:#fff;--bg:#00535a;--soft:#d5ecea;--rule:#3f8f93}
+.top{background:var(--field);color:#fff;--hot:var(--field-hot);--on:var(--field-on);--on-ink:var(--field-on-ink);--ink:#fff;--bg:var(--field);--soft:var(--field-soft);--rule:var(--field-rule);--focus:#fff}
 #app{display:grid;grid-template-columns:clamp(316px,20rem,400px) minmax(0,1fr)} /* drawer grows with the reader's text size */
 #app.shut{grid-template-columns:minmax(0,1fr)}#app.shut #drawer,#app:not(.shut) #show{display:none}
 #page{display:flex;flex-direction:column;min-height:100vh}#page main{flex:1}
@@ -36,11 +66,12 @@ button:hover{border-color:currentColor}
 #hide,#show{display:inline-flex;align-items:center;justify-content:center;gap:10px}#hide{border-color:transparent;padding:0;width:44px;flex:none}
 /* Same place as the button that hides the drawer, so it never jumps */
 #show{padding:0 14px 0 9.5px}
+/* Changing key is the main thing to do from the chords, so this is their solid button: cream on dark, slate on light. */
+#show.main{background:var(--act);border-color:var(--act);color:var(--act-ink);font-weight:600}#show.main:hover{background:var(--act-hover)}
 #hide svg path,#show svg path,#hide svg rect,#show svg rect{stroke:currentColor;stroke-width:1.8;fill:none}
 #topbar{position:sticky;top:0;z-index:2;background:var(--bg);padding:14px max(16px,calc((100% - 1240px)/2),3vw) 8px 10px;display:flex;align-items:center;gap:12px}
-#marks{display:flex;align-items:center;gap:12px;margin-left:auto;color:var(--soft);font-size:15px}
-#marks .tabs{margin:0;padding:3px;background:none;color:var(--ink)}#marks .tabs button{min-width:72px;min-height:38px}
-#marks .tabs button:hover{background:var(--rule)}#marks .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+/* With the drawer open on a wide screen the top bar has nothing to show, so the chords move up */
+@media(min-width:900px){#app:not(.shut) #topbar{display:none}#app:not(.shut) main>section:first-child{padding-top:26px}}
 .with{display:flex;align-items:flex-start;gap:4px;margin-bottom:10px}.with .i{margin-right:-10px}
 .pair{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pair.one{grid-template-columns:minmax(0,1fr)}
 .pair button{padding:6px 4px;line-height:1.25}.pair small{display:block;font-size:14px}
@@ -50,19 +81,26 @@ button:hover{border-color:currentColor}
 .find input::placeholder{color:var(--soft);opacity:.7}
 #opts{border-top:1.5px solid var(--rule);margin-top:8px;padding-top:14px}.set{display:flex;align-items:center;gap:10px;margin-bottom:10px}.set>span{width:92px;color:var(--soft);font-size:15px}
 #scrim{display:none}
-#hand{width:100%;max-width:230px;display:block;margin:auto auto 0;padding-top:6px}
-#hand text:not(.in){font:500 14px Lexend,sans-serif}
+#drawer{padding-bottom:18px}
+/* A drawer section that opens on tap. Its current value stays readable while it is shut. */
+.fold{display:flex;align-items:center;gap:8px;width:100%;text-align:left;margin-bottom:10px;font-weight:500}
+.fold span{margin-left:auto;color:var(--soft);font-weight:400;font-size:15px}
+.fold svg{width:14px;height:14px;flex:none;transition:transform .2s}.fold svg path{stroke:currentColor;stroke-width:2}
+.fold[aria-expanded=true] svg{transform:rotate(180deg)}
 .key{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
 .key button{padding:6px 2px;font-weight:500}
 .gh{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;justify-content:space-between}
 .size{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:14px;color:var(--soft)}
 .size label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
-.size input[type=range]{width:130px;accent-color:#ff6d52;height:44px}
-.size input[type=checkbox]{width:20px;height:20px;accent-color:#ff6d52}
+.size input[type=range]{width:130px;accent-color:var(--hot);height:44px}
+@media(max-width:560px){.size input[type=range]{appearance:none;-webkit-appearance:none;background:none}
+.size input::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:color-mix(in srgb,var(--ink) 22%,transparent)}.size input::-moz-range-track{height:8px;border-radius:4px;background:color-mix(in srgb,var(--ink) 22%,transparent)}
+.size input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:var(--hot)}.size input::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:var(--hot)}}
+.size input[type=checkbox]{width:20px;height:20px;accent-color:var(--hot)}
 .size output{min-width:3.3em;color:var(--ink)}
+.still{cursor:default}#answer:focus{outline:none}
 .cards{display:flex;flex-wrap:wrap;gap:calc(var(--w)*.08);margin-top:8px}
 .card{width:var(--w);max-width:100%;border:0;padding:4px 0;min-height:0;text-align:center;border-radius:10px}
-.card:hover,.card.on{background:color-mix(in srgb,var(--ink) 9%,transparent)}
 .card b,.card small{display:block;padding-left:calc(var(--w)*.146)}
 .card b{font-weight:600;font-size:clamp(13px,calc(var(--w)*.14),44px);line-height:1.15;white-space:nowrap}
 .card small{font-size:clamp(13px,calc(var(--w)*.08),20px);line-height:1.25;color:var(--soft)}
@@ -71,22 +109,40 @@ svg path{fill:none}svg .line{stroke:var(--line);stroke-width:1.2}
 svg .nut{stroke:var(--ink);stroke-width:4}svg .mute{stroke:var(--soft);stroke-width:1.5}
 svg .bar{stroke:var(--line);stroke-width:8;stroke-linecap:round}
 svg .root{stroke:var(--ink);stroke-width:2.6;stroke-linejoin:round}
-svg .plain.mark{fill:var(--bg);stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round}svg .plain.mark.root{fill:var(--ink)}
-svg .in.plain{fill:var(--ink)}svg .in.plain.root{fill:var(--bg)}svg text.in{font-weight:600;stroke:none}
+svg .mark{fill:var(--bg);stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round}svg .mark.root{fill:var(--ink)}
+svg text.in{fill:var(--ink);font-weight:600;stroke:none}svg text.in.root{fill:var(--bg)}
 svg .ring{fill:none;stroke:var(--ink);stroke-width:1.4}svg .ring.root{stroke-width:3}
 svg text{font:600 11.5px Lexend,sans-serif;text-anchor:middle}
 svg .pos,svg .open{fill:var(--ink)}svg .open{font-weight:400;font-size:10.5px}svg .open.root{font-weight:600;stroke:none;text-decoration:underline}svg .pos{font-size:21px}svg .fr{font-weight:400;font-size:10.5px;fill:var(--ink)}
-.prog{border-top:1px solid var(--rule);padding:12px 0}.prog>b{display:block;margin-bottom:6px;font-weight:600}.prog>p{margin:0 0 6px}
+.prog{padding:8px 0;display:flex;flex-wrap:wrap;gap:2px 36px;align-items:flex-start}.prog+.prog{border-top:1px solid var(--rule)}.prog>b{flex:1 0 100%;font-weight:600}
+.seq .here{background:var(--on);border-color:var(--hot);color:var(--on-ink);border-width:2px}
 .seq{display:flex;flex-wrap:wrap;gap:6px 4px;align-items:center;margin-bottom:8px}
-.seq button{font-weight:600;font-size:17px;min-width:64px}.seq.blues{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:420px}
+.seq button{font-weight:600;font-size:17px;min-width:64px}.seq.blues{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,420px)}
 .seq span{color:var(--soft)}
 .grp{padding:14px 0 26px}.grp+.grp{border-top:1px solid var(--rule)}
-.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:18px;padding:4px;border-radius:12px;background:#00333a;border:1.5px solid var(--rule)}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:18px;padding:4px;border-radius:12px;background:var(--well);border:1.5px solid var(--rule)}
 .tabs button{border:0;border-radius:8px;padding:6px 4px;font-size:15px;font-weight:500;line-height:1.2;text-wrap:balance} /* labels may wrap to two lines when text is enlarged (zoom, text-only zoom, minimum font size) */
-.tabs button:hover{background:#ffffff1c}.tabs button[aria-pressed=true]{background:#fff;color:#00434a}
-.card.on{outline:2px solid #ff8d76}
-#bar{position:sticky;bottom:0;margin-top:36px;background:var(--field);color:#fff;--ink:#fff;--bg:#00535a;--rule:#3f8f93;padding:8px max(16px,calc((100% - 1240px)/2),3vw);display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
-#bar .size{color:#fff}#bar .size input{width:clamp(110px,16vw,220px)}#bar span{flex:1 1 150px;font-size:15px}.row i{width:12px}#reset{border-color:transparent;text-decoration:underline;text-underline-offset:4px}#pdf{background:#ff6d52;border-color:#ff6d52;color:#2b0d05;font-weight:600}
+.tabs button:not([aria-pressed=true]):hover{background:#ffffff1c}.tabs button[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--hot)}
+/* The light is on the fretboard itself, so it always lines up with the diagram (the card is wider on the left, to
+   leave room for fret numbers). Glow (--hot) = your chord. Bold = change to this. Lines, not pale fills, because
+   dark-mode extensions recolor fills. */
+.card svg{overflow:visible}
+.board{fill:none;stroke:none;vector-effect:non-scaling-stroke} /* same edge at every chord size */
+.card:not(.still):hover .board{fill:color-mix(in srgb,var(--ink) 9%,transparent)}
+.card.next .board{stroke:var(--ink);stroke-width:3}.card.next .line{stroke:var(--ink)}
+.card.here .board,.card.on .board{fill:none;stroke:var(--hot);stroke-width:3;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--hot) 60%,transparent))}
+.card.here .line,.card.on .line{stroke:color-mix(in srgb,var(--hot) 65%,var(--ink))}
+.cards.lit .card:not(.here,.next,.inpat):not(:hover,:focus-visible){opacity:.55}
+.card:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media (prefers-reduced-motion:no-preference){.card{transition:opacity .2s}.fresh .card.next{animation:lit .35s ease-out}@keyframes lit{from{transform:scale(.94);opacity:.5}}}
+.hand{margin-left:auto;text-align:center;font-size:14px;color:var(--soft)}.hand:empty{display:none}.hand svg{display:block;height:112px;overflow:hidden}#hand-top svg{height:60px}@media(max-width:380px){#hand-top svg{height:50px}}.hand small{display:block}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#app:not(.printing) .tick,#app:not(.printing) #pdf{display:none!important}
+#app:not(.printing) [data-group]{display:none}
+#prep{border-color:var(--soft);margin-left:auto}
+#family{margin-bottom:8px}#v-key .goes{padding-top:20px}.goes h2{font-size:clamp(21px,2.6vw,27px);line-height:1.25}.goes .row{margin-top:10px}
+#bar{position:sticky;bottom:0;margin-top:36px;background:var(--field);color:#fff;--ink:#fff;--bg:var(--field);--hot:var(--field-hot);--soft:var(--field-soft);--rule:var(--field-rule);--focus:#fff;padding:8px max(16px,calc((100% - 1240px)/2),3vw);display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+#bar .size{color:#fff}#bar .size input{width:clamp(110px,16vw,220px)}#bar span{flex:1 1 150px;font-size:15px}.row i{width:12px}#reset{border-color:transparent;text-decoration:underline;text-underline-offset:4px}
 [hidden]{display:none!important}
 @media(max-width:899px){
   #app{grid-template-columns:minmax(0,1fr)}#app:not(.shut) #show{display:inline-flex}
@@ -97,12 +153,55 @@ svg .pos,svg .open{fill:var(--ink)}svg .open{font-weight:400;font-size:10.5px}sv
 .i::before{content:"i";width:24px;height:24px;border:1.8px solid currentColor;border-radius:50%;font-weight:600;font-size:15px;line-height:21px;text-align:center}
 .i[aria-expanded=true]::before{background:var(--ink);color:var(--bg)}
 .i:hover::before{border-width:3px;line-height:18px}
-.info{border:1.5px solid var(--soft);border-radius:10px;padding:14px 16px;margin:2px 0 14px;max-width:850px}
-.info p{color:var(--ink);margin:0 0 10px}.info .cards{margin:0}
+/* THE TIP: one floating panel shared by every "i" button. To add a tip, add a topic to INFO and place info('topic').
+   It opens beside its button on wide screens and as a sheet at the bottom on phones. */
+#tip{position:fixed;z-index:10;width:min(400px,calc(100vw - 24px));max-height:min(70vh,560px);overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border:1.5px solid var(--soft);border-radius:12px;padding:16px 18px 8px;box-shadow:0 10px 34px #0007}
+#tip p{color:var(--ink);margin:0 0 10px}#tip .cards{margin:0 0 8px;--w:80px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 4px}#tip .card{width:auto}
+#tip-x{float:right;border:0;font-size:24px;line-height:1;padding:0;margin:-10px -12px 0 6px}
+#donebar{display:none}
+.cta{background:var(--cta);border-color:var(--cta);color:var(--cta-ink);font-weight:600}.cta:hover{background:var(--cta-hover)}
+/* Points right, toward the chords waiting behind the drawer */
+@media(max-width:899px){
+  #donebar{display:block;position:sticky;bottom:-18px;margin:auto -18px -18px;padding:10px 38px 18px 18px;background:var(--field)}
+  #done{position:relative;width:100%;height:48px;border:0;border-radius:12px 0 0 12px}
+  #done::after{content:"";position:absolute;top:0;right:-21px;width:22px;height:48px;background:inherit;clip-path:path("M0 0H1Q5 0 8 3L20 20Q23 24 20 28L8 45Q5 48 1 48H0Z")}
+}
 .gh h2,.gh h3{display:flex;align-items:center}
-@media(max-width:560px){#marks>span{display:none}
-  #bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}#reset{grid-area:1/2;justify-self:end}#count{grid-area:2/1}#pdf{grid-area:2/2}
-  #bar .size{grid-area:1/1/2/3;padding-right:66px}#reset{z-index:1}#bar .size label{width:100%;white-space:nowrap}#bar .size input{flex:1;width:auto}}
+/* PHONES, UPRIGHT. The person is out with a guitar and wants help now: pick a key, see what goes together and in
+   what order, all on one screen. So the genres and patterns dock at the bottom while the chords scroll above them,
+   the chosen pattern's chords come first, and settings wait in the side drawer. The chord size slider is always in sight, for tired eyes and small phones. */
+@media(max-width:560px){
+  /* One chord across: center its fretboard, not the card, which is wider on the left for fret numbers */
+  .solo .cards:not(#tip *){justify-content:center}.solo .card{translate:-7.3% 0}
+  #app.docked #bar,#bar .paper-only{display:none!important}.cards{column-gap:calc(var(--w)*.05)}
+  #tip{left:12px!important;right:12px;top:auto!important;bottom:12px;width:auto}
+}
+@media(max-width:560px) and (min-height:500px){
+  #topbar{padding:8px 12px;gap:4px}
+  #v-key .gh:has(#fh){display:none}#topbar+main>section:first-child{padding-top:4px}
+  #v-key{display:flex;flex-direction:column}#v-key .goes{margin-top:auto}
+  #family{margin-bottom:18px}
+  /* The dock: a soft sheet in the page's own colors, with filled buttons instead of outlines */
+  #v-key .goes{position:sticky;bottom:0;z-index:1;background:var(--sheet);padding:0 14px 8px;border-radius:22px 22px 0 0;box-shadow:0 -8px 28px var(--shade)}
+  #more{display:block;width:100%;min-height:40px;padding:0;border:0;touch-action:none}
+  #more::before{content:"";display:block;width:56px;height:6px;margin:0 auto;border-radius:3px;background:var(--soft);opacity:.55}
+  /* The slider sits at the far end from the handle, so neither gets hit by mistake */
+  .goes .size{padding:6px 4px 0;margin-top:6px}#more[hidden]+h2{margin-top:8px}.goes .size label{width:100%;gap:12px;white-space:nowrap;font-size:15px}.goes .size output{font-size:15px;text-align:right}
+  .goes h2{font-size:16px;min-height:44px;padding-left:4px;display:flex;align-items:center}.goes h2.quiet-now{display:none}
+  .goes #phead{display:none}
+  .goes .row button,.goes .seq button{border-color:transparent;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:14px}
+  .goes .row{flex-wrap:nowrap;overflow-x:auto;margin:0 -14px;padding:2px 14px 10px;scrollbar-width:none;mask-image:linear-gradient(90deg,transparent,#000 14px calc(100% - 28px),transparent)}.goes .row button{flex:none}
+  .goes .row button[aria-pressed=true],.goes .seq .here{background:var(--on);border-color:var(--hot);color:var(--on-ink)}
+  #patterns{max-height:174px;overflow-y:auto;overscroll-behavior:contain}
+  .prog{padding:0;gap:2px}.prog+.prog{border:0;padding-top:6px}.prog>b{font-size:15px;padding-left:6px}
+  .goes .seq{flex-wrap:nowrap;margin:0;width:100%;gap:4px;padding:4px;border-radius:18px}.goes .seq.sel{background:color-mix(in srgb,var(--hot) 13%,transparent)}
+  .goes .seq button{flex:1;min-width:0;padding:4px 2px;font-size:16px}.goes .seq .here{border-width:2px}
+  /* Pulled down: just the chord size and the pattern being played */
+  .goes.less .row,.goes.less .prog>b,.goes.less .seq:not(.sel){display:none}.goes.less .prog{padding:0}
+}
+@media(min-width:561px),(max-height:499px){#more{display:none}}
+@media(max-width:560px){
+  #bar{background:var(--sheet);--ink:var(--page-ink);--soft:var(--page-soft);--hot:var(--page-hot);--focus:var(--page-focus);color:var(--ink);border-radius:22px 22px 0 0;box-shadow:0 -8px 28px var(--shade);flex-wrap:nowrap;padding:8px 18px}#bar .size{flex:1;color:var(--soft)}#bar .size label{width:100%;white-space:nowrap}#bar .size input{flex:1;width:auto}.goes .size input{flex:1;width:auto}}
 #pdf:disabled{opacity:.45;cursor:default}
 /* PHONES (touch screens up to landscape-phone width): printing is a desktop job, so Print ticks, the
    paper-only chart and Save PDF are hidden. The bottom bar slides away while scrolling down the page and
@@ -122,23 +221,19 @@ svg .pos,svg .open{fill:var(--ink)}svg .open{font-weight:400;font-size:10.5px}sv
   <div class="tabs" id="tabs" role="group" aria-label="View"></div>
   <span class="cap" id="keycap"></span>
   <div class="key" id="keys" role="group" aria-label="Note"></div>
-  <div id="keyopts"><div id="mode"></div><div id="i-mode"></div>
-  <div id="capo" role="group" aria-label="Capo"></div><div id="i-capo"></div></div>
+  <div id="keyopts"><div id="mode"></div>
+  <div id="capo" role="group" aria-label="Capo"></div></div>
   <div id="opts"></div>
-  <svg id="hand" viewBox="0 -6 270 206" role="img"></svg>
+  <div id="donebar"><button id="done" class="cta">OK, I’m done</button></div>
 </aside>
 <button id="scrim" aria-label="Close the drawer"></button>
 <div id="page">
-<div id="topbar"><button id="show" aria-controls="drawer"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="3" width="18" height="16" rx="3"/><path d="M8.5 3v16"/></svg>Key and settings</button><div id="marks"></div></div>
+<div id="topbar"><button id="show" aria-controls="drawer"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="3" width="18" height="16" rx="3"/><path d="M8.5 3v16"/></svg><span id="showt">Key and settings</span></button><span class="hand" id="hand-top"></span></div>
 <main id="v-key">
-<section><div class="gh"><h2 id="fh"></h2><div class="size" data-group="family"></div></div>
-  <p id="hint"></p><div class="cards" id="family"></div></section>
-<section><h2>What goes with it</h2>
-  <p>Songs move from one chord to another. Pick a genre and tap the chord you are on, and this shows the chords that songs in that style often change to.</p>
+<section><div class="gh"><h2><span id="fh"></span><span id="b-chords"></span></h2><span class="hand" id="hand-key"></span><div class="size" data-group="family"></div></div><div class="cards" id="family"></div></section>
+<section class="goes" id="goes"><button id="more"></button><h2 id="say" aria-live="polite"><span id="nh"></span><span id="b-next"></span></h2>
   <div class="row" id="genres" role="group" aria-label="Genres"></div>
-  <div class="gh"><h3><span id="nh"></span><span id="b-next"></span></h3><div class="size" data-group="next"></div></div><div id="i-next"></div>
-  <div class="cards" id="next" style="margin-bottom:24px"></div>
-  <div class="gh"><h3 id="ph"></h3><div class="size" data-group="patterns"></div></div>
+  <div class="gh" id="phead"><h3 id="ph"></h3><div class="size" data-group="patterns"></div></div>
   <div id="patterns"></div></section>
 </main>
 <main id="v-chord" hidden>
@@ -147,8 +242,9 @@ svg .pos,svg .open{fill:var(--ink)}svg .open{font-weight:400;font-size:10.5px}sv
   <div class="find"><label for="find">Chord name</label><input id="find" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Am7" aria-describedby="found"><p id="found" role="status"></p></div>
   <div id="look"></div></section>
 </main>
-<div id="bar"><div class="size" id="size"></div><span id="count" class="paper-only" role="status"></span><button id="reset" hidden title="Reset chord size and print ticks">Reset</button><button id="pdf" class="paper-only" hidden>Save PDF to print</button></div>
+<div id="bar"><div class="size" id="size"></div><span id="count" class="paper-only" role="status"></span><button id="prep" class="paper-only"></button><button id="reset" hidden title="Reset chord size and print ticks">Reset</button><button id="pdf" class="cta paper-only" hidden>Save PDF to print</button></div>
 </div></div>
+<div id="tip" hidden><button id="tip-x" aria-label="Close tip">×</button><div id="tip-body" aria-live="polite"></div></div>
 <script src="jspdf.umd.min.js"></script>
 <script>
 // Chord data and drawing shared by the web page and the printable PDF.
@@ -252,8 +348,8 @@ function voicings(root, type) {
   return out;
 }
 
-// Marks show the finger by shape or by color, never both: [name, shape, fill, number color].
-const FINGERS = [null, ['Index', 'circle', '#1d5fd0', '#ffffff'], ['Middle', 'square', '#ffc62e', '#1d1600'], ['Ring', 'triangle', '#c62f1a', '#ffffff'], ['Little', 'diamond', '#7a3ccc', '#ffffff']];
+// Each finger has its own shape: [name, shape]. Color marks were tried and put away on Dec 24, 2026; see the history before that date.
+const FINGERS = [null, ['Index', 'circle'], ['Middle', 'square'], ['Ring', 'triangle'], ['Little', 'diamond']];
 
 // A diagram as plain drawing steps, used for both the screen and the PDF.
 // Root notes stand out only when `roots` is on (the "Show root notes" button).
@@ -284,28 +380,27 @@ function steps(v, root, type, { label = 'fingers', lefty = false, roots = false 
 const MARK = .88;
 const POLY = { triangle: [[0, -12], [10.8, 8.4], [-10.8, 8.4]], diamond: [[0, -11.6], [11.6, 0], [0, 11.6], [-11.6, 0]] };
 
-const shapeOf = (g, marks) => marks === 'color' ? 'circle' : FINGERS[g][1];
 const numberSize = (shape, t) => t.length > 1 ? (shape === 'triangle' ? 9 : 10.5) : shape === 'triangle' ? 12.5 : 14;
 const numberDrop = (shape, t) => numberSize(shape, t) * .36 + (shape === 'triangle' ? 1.8 : 0);
 
-function markSvg(x, y, g, root, t, marks) {
-  const color = marks === 'color', shape = shapeOf(g, marks), [, , fill, ink] = FINGERS[g];
-  const c = `class="mark${color ? '' : ' plain'}${root ? ' root' : ''}"${color ? ` fill="${fill}"` : ''}`;
-  const s = shape === 'circle' ? `<circle ${c} r="${color ? 9.6 : 9}"/>`
+function markSvg(x, y, g, root, t) {
+  const shape = FINGERS[g][1];
+  const c = `class="mark${root ? ' root' : ''}"`;
+  const s = shape === 'circle' ? `<circle ${c} r="9"/>`
     : shape === 'square' ? `<rect ${c} x="-8.4" y="-8.4" width="16.8" height="16.8" rx="1"/>`
     : `<polygon ${c} points="${POLY[shape].join(' ')}"/>`;
-  return `<g transform="translate(${x} ${y}) scale(${MARK})">${s}<text class="in${color ? '' : ' plain'}${root ? ' root' : ''}" style="font-size:${numberSize(shape, t)}px" y="${numberDrop(shape, t)}"${color ? ` fill="${ink}"` : ''}>${t}</text></g>`;
+  return `<g transform="translate(${x} ${y}) scale(${MARK})">${s}<text class="in${root ? ' root' : ''}" style="font-size:${numberSize(shape, t)}px" y="${numberDrop(shape, t)}">${t}</text></g>`;
 }
 function diagram(v, root, type, opt = {}) {
   const { ops, h } = steps(v, root, type, opt);
   const say = v.frets.map(f => f === null ? 'x' : f).join(' ');
-  return `<svg viewBox="-14 0 171 ${h}" role="img" aria-label="${root}${TYPES[type][0]}, frets ${say}, fingers ${v.fingers.join(' ')}">` + ops.map(o =>
+  return `<svg viewBox="-14 0 171 ${h}" role="img" aria-label="${root}${TYPES[type][0]}, frets ${say}, fingers ${v.fingers.join(' ')}"><rect class="board" x="24" y="26" width="120" height="${h - 32}" rx="2"/>` + ops.map(o =>
     o.k === 'line' || o.k === 'nut' ? `<path class="${o.k}" d="M${o.a[0]} ${o.a[1]}L${o.a[2]} ${o.a[3]}"/>`
-    : o.k === 'bar' ? `<path class="bar"${opt.marks === 'color' ? ` style="stroke:${FINGERS[o.g][2]}"` : ''} d="M${o.a[0]} ${o.a[1]}L${o.a[2]} ${o.a[3]}"/>`
+    : o.k === 'bar' ? `<path class="bar" d="M${o.a[0]} ${o.a[1]}L${o.a[2]} ${o.a[3]}"/>`
     : o.k === 'pos' ? `<text class="pos" x="${o.x}" y="${o.y}">${o.t}</text><text class="fr" x="${o.x}" y="${o.y + 11}">fret</text>`
     : o.k === 'mute' ? `<path class="mute" d="M${o.x - 4} ${o.y - 4}l8 8m0-8l-8 8"/>`
     : o.k === 'open' ? (o.t ? `<text class="open${o.r ? ' root' : ''}" x="${o.x}" y="${o.y + 5}">${o.t}</text>` : `<circle class="ring${o.r ? ' root' : ''}" cx="${o.x}" cy="${o.y}" r="4.5"/>`)
-    : markSvg(o.x, o.y, o.g, o.r, o.t, opt.marks)).join('') + '</svg>';
+    : markSvg(o.x, o.y, o.g, o.r, o.t)).join('') + '</svg>';
 }
 
 const MAJOR = [[1,0,'maj','I'],[2,2,'min','ii'],[3,4,'min','iii'],[4,5,'maj','IV'],[5,7,'maj','V'],[6,9,'min','vi'],[7,11,'dim','vii°']];
@@ -355,8 +450,7 @@ function pairings(genres, minor, s, type) {
 // Lays out groups of diagrams on letter paper. With doc = null it only counts pages.
 // group: { title, size (inches), items: [{ name, sub, v, root, type }] } ; or { title, lines: [[genre, [chord names]]] }
 const plain = s => s.replaceAll('♭', 'b').replaceAll('♯', '#');
-function layoutSheet(doc, groups, { marks, label, lefty, roots } = {}) {
-  const color = marks === 'color';
+function layoutSheet(doc, groups, { label, lefty, roots } = {}) {
   const PW = 612, PH = 792, M = 34;
   let y = M, pages = 1;
   const next = () => { pages++; y = M; doc?.addPage(); };
@@ -365,20 +459,20 @@ function layoutSheet(doc, groups, { marks, label, lefty, roots } = {}) {
     doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(size); doc.setTextColor(c); doc.text(plain(t), x, yy, { align });
   };
   const mark = (x, yy, k, g, root, t) => {
-    const [, , fill, ink] = FINGERS[g], shape = shapeOf(g, marks);
-    doc.setFillColor(color ? fill : root ? '#111111' : '#ffffff');
-    doc.setDrawColor(color && !root ? fill : '#111111'); doc.setLineWidth((root ? 2.4 : 1.3) * k);
-    if (shape === 'circle') doc.circle(x, yy, (color ? 9.6 : 9) * k, 'FD');
+    const shape = FINGERS[g][1];
+    doc.setFillColor(root ? '#111111' : '#ffffff');
+    doc.setDrawColor('#111111'); doc.setLineWidth((root ? 2.4 : 1.3) * k);
+    if (shape === 'circle') doc.circle(x, yy, 9 * k, 'FD');
     else if (shape === 'square') doc.rect(x - 8.4 * k, yy - 8.4 * k, 16.8 * k, 16.8 * k, 'FD');
     else { const p = POLY[shape]; doc.lines(p.slice(1).map(([a, b], i) => [(a - p[i][0]) * k, (b - p[i][1]) * k]), x + p[0][0] * k, yy + p[0][1] * k, [1, 1], 'FD', true); }
-    text(t, x, yy + numberDrop(shape, t) * k, numberSize(shape, t) * k, true, 'center', color ? ink : root ? '#ffffff' : '#111111');
+    text(t, x, yy + numberDrop(shape, t) * k, numberSize(shape, t) * k, true, 'center', root ? '#ffffff' : '#111111');
   };
   const draw = (it, x0, y0, k) => {
     for (const o of steps(it.v, it.root, it.type, { label, lefty, roots }).ops) {
       const X = n => x0 + (n + 14) * k, Y = n => y0 + n * k;
       if (o.a) {
         doc.setLineCap(o.k === 'bar' ? 'round' : 'butt');
-        doc.setDrawColor(o.k === 'line' ? '#666666' : o.k === 'nut' ? '#111111' : color ? FINGERS[o.g][2] : '#bbbbbb');
+        doc.setDrawColor(o.k === 'line' ? '#666666' : o.k === 'nut' ? '#111111' : '#bbbbbb');
         doc.setLineWidth({ line: 1, nut: 4, bar: 9 }[o.k] * k); doc.line(X(o.a[0]), Y(o.a[1]), X(o.a[2]), Y(o.a[3])); doc.setLineCap('butt');
       } else if (o.k === 'mark') mark(X(o.x), Y(o.y), k * MARK, o.g, o.r, o.t);
       else if (o.k === 'pos') { text(o.t, X(o.x), Y(o.y), 21 * k, true, 'center'); text('fret', X(o.x), Y(o.y + 11), 10.5 * k, false, 'center'); }
@@ -393,7 +487,7 @@ function layoutSheet(doc, groups, { marks, label, lefty, roots } = {}) {
   // Finger key on the first page
   text('Strumble', M, y + 14, 18, true);
   if (doc) FINGERS.slice(1).forEach(([n], i) => { mark(180 + i * 57, y + 8, .8, i + 1, false, String(i + 1)); text(n, 191 + i * 57, y + 11, 9); });
-  if (roots) text(color ? 'Ringed = root note' : 'Solid = root note', PW - M, y + 11, 9, false, 'right');
+  if (roots) text('Solid = root note', PW - M, y + 11, 9, false, 'right');
   y += 32;
   for (const g of groups) {
     if (g.lines) {
@@ -443,13 +537,17 @@ function layoutSheet(doc, groups, { marks, label, lefty, roots } = {}) {
 <script>
 {
 const $ = i => document.getElementById(i);
-const st = { key: 7, minor: false, sev: false, shape: null, label: 'fingers', lefty: false, roots: false, view: 'key', root: 'G', type: 'maj', look: 'maj', genres: ['Rock'], marks: 'shape', size: {}, picks: {} };
+const st = { key: 7, minor: false, sev: false, shape: null, label: 'fingers', lefty: false, roots: false, view: 'key', root: 'G', type: 'maj', look: 'maj', genres: [], size: {}, picks: {}, guide: false };
 try { Object.assign(st, JSON.parse(localStorage.getItem('chord-chart') || '{}')); } catch {}
+delete st.picks.next; // suggestions are lit on the key's chords now, so they no longer print on their own
+const small = matchMedia('(max-width:560px) and (min-height:500px)'); // upright phone: see the PHONES, UPRIGHT styles
+let printing = false; // print ticks and Save PDF show only after "Print chords" is tapped
 const save = () => { try { localStorage.setItem('chord-chart', JSON.stringify(st)); } catch {} };
 const btn = (on, attrs, text) => `<button aria-pressed="${on}" ${attrs}>${text}</button>`;
 const full = (r, t) => r + TYPES[t][0];
 // One size for every chord on the page. The full chart is paper-only, so it keeps its own.
-const SIZE = { all: 1.5, full: 1.1 };
+// Phones start with two chords across: big enough to read at arm's length on a small screen.
+const SIZE = { all: innerWidth > 560 ? 1.5 : Math.max(1.2, Math.floor((innerWidth - 32) / 2.05 / 9.6) / 10), full: 1.1 };
 const SETS = [['everyday', 'Everyday chords', ['maj','min','7','m7','maj7','5']], ['color', 'Extra color', ['sus2','sus4','add9','7sus4','6','m6','9']], ['tension', 'Tense chords', ['dim','dim7','m7b5','aug']]];
 const sizeKey = g => g === 'full' ? 'full' : 'all';
 const sizeOf = g => st.size[sizeKey(g)] ?? SIZE[sizeKey(g)];
@@ -459,42 +557,27 @@ const groups = {}; // what each group currently shows, for the PDF
 
 const slider = (g, name) => `<label for="s-${g}">${name} <input type="range" id="s-${g}" data-size="${g}" min="0.7" max="4" step="0.1" value="${sizeOf(g)}"><output id="o-${g}">${inches(sizeOf(g))}</output></label>`;
 function sizer(g) {
-  return (g === 'full' ? slider(g, 'Size on paper') : '') + `<label class="paper-only" for="p-${g}"><input type="checkbox" id="p-${g}" data-print="${g}" ${prints(g) ? 'checked' : ''}> Print</label>`;
+  return (g === 'full' ? slider(g, 'Size on paper') : '') + `<label class="paper-only tick" for="p-${g}"><input type="checkbox" id="p-${g}" data-print="${g}" ${prints(g) ? 'checked' : ''}> Print</label>`;
 }
-const cardHtml = it => `<button class="card${it.on ? ' on' : ''}" data-play="${it.root}|${it.type}|${it.i || 0}"><b>${it.name}</b>${diagram(it.v, it.root, it.type, st)}${it.sub ? `<small>${it.sub}</small>` : ''}</button>`;
+const cardHtml = it => it.still ? `<div class="card still"><b>${it.name}</b>${diagram(it.v, it.root, it.type, st)}${it.sub ? `<small>${it.sub}</small>` : ''}</div>` : `<button class="card${it.on ? ' on' : ''}${it.mark ? ' ' + it.mark : ''}${it.keep ? ' inpat' : ''}" data-play="${it.root}|${it.type}"><b>${it.name}</b>${it.mark ? `<span class="vh">${it.mark === 'here' ? 'You are here' : 'Try next'}</span>` : ''}${diagram(it.v, it.root, it.type, st)}${it.sub ? `<small>${it.sub}</small>` : ''}</button>`;
 function show(id, title, items) {
   groups[id] = { title, items };
   $(id).innerHTML = items.map(cardHtml).join('');
 }
 const item = (root, type, extra) => ({ root, type, v: voicings(root, type)[0], name: full(root, type), ...extra });
 
-// Plucked-string sound (Karplus-Strong), built when first needed.
-let ac, playing = [];
-function strum(frets) {
-  try {
-    ac ||= new AudioContext(); ac.resume();
-    playing.forEach(n => { try { n.stop(); } catch {} }); playing = [];
-    frets.map((f, s) => f === null ? null : TUNING[s] + f).filter(n => n !== null).forEach((m, k) => {
-      const sr = ac.sampleRate, N = Math.round(sr / (440 * 2 ** ((m - 69) / 12))), len = sr * 2.2 | 0;
-      const b = ac.createBuffer(1, len, sr), d = b.getChannelData(0);
-      for (let i = 0; i < N; i++) d[i] = Math.random() * 2 - 1;
-      for (let i = N; i < len; i++) d[i] = .498 * (d[i - N] + d[i - N + 1]);
-      const src = ac.createBufferSource(), g = ac.createGain();
-      src.buffer = b; g.gain.setValueAtTime(.16, ac.currentTime); g.gain.linearRampToValueAtTime(0, ac.currentTime + 2.2);
-      src.connect(g).connect(ac.destination); src.start(ac.currentTime + k * .035); playing.push(src);
-    });
-  } catch {}
-}
-
-function hand() {
-  $('hand').setAttribute('aria-label', 'Finger key: ' + FINGERS.slice(1).map(([n, s], i) => `${i + 1} ${n.toLowerCase()} is a ${st.marks === 'color' ? ['blue', 'yellow', 'red', 'purple'][i] + ' circle' : s}`).join(', '));
-  // An outlined hand: everything is light on the dark field, in both themes and under dark-mode extensions
+// The finger guide: the fretting hand, at the top beside the heading so it never splits the row of chords.
+// Upright phones show just the fingers, in the top bar, where they stay in sight while the chords scroll.
+function drawHand() {
+  document.querySelectorAll('.hand').forEach(e => { e.innerHTML = ''; });
+  if (!st.guide) return;
+  const tips = small.matches, spot = $(tips ? 'hand-top' : st.view === 'key' ? 'hand-key' : 'hand-ways');
+  const say = 'Finger guide: ' + FINGERS.slice(1).map(([n, s], i) => `${i + 1} ${n.toLowerCase()} is a ${s}`).join(', ');
   const F = [[66, 58, 84], [116, 36, 106], [166, 48, 94], [214, 80, 62]];
-  const tx = x => st.lefty ? 270 - x : x;
-  const pass = (c, d) => `<g stroke="${c}" stroke-linecap="round" stroke-linejoin="round" fill="none"><path stroke-width="${32 - d}" d="M76 190L22 132"/>${F.map(([x, y, h]) => `<path stroke-width="${40 - d}" d="M${x} ${y}v${h}"/>`).join('')}<path stroke-width="${30 - d}" style="fill:${c}" d="M61 145H219V230H70z"/></g>`;
-  $('hand').innerHTML = `<g ${st.lefty ? 'transform="translate(270 0) scale(-1 1)"' : ''}>${pass('#ffffff', 0)}${pass('#003f45', 5)}</g>` +
-    F.map(([x, y], i) => `<g transform="translate(${tx(x)} ${y + 2}) scale(1.5)">${markSvg(0, 0, i + 1, false, String(i + 1), st.marks)}</g><text x="${tx(x)}" y="${y - 26}" fill="#ffffff">${FINGERS[i + 1][0]}</text>`).join('') +
-    (st.roots ? `<text x="${tx(142)}" y="176" fill="#ffffff">${st.marks === 'color' ? 'Ringed' : 'Solid'} = root note</text>` : '');
+  const pass = (c, d) => `<g style="stroke:${c}" stroke-linecap="round" stroke-linejoin="round" fill="none"><path stroke-width="${32 - d}" d="M76 190L22 132"/>${F.map(([x, y, h]) => `<path stroke-width="${40 - d}" d="M${x} ${y}v${h}"/>`).join('')}<path stroke-width="${30 - d}" style="fill:${c}" d="M61 145H219V230H70z"/></g>`;
+  spot.innerHTML = `<svg viewBox="${tips ? (st.lefty ? '2 12 200 104' : '40 12 200 104') : '0 10 242 190'}" role="img" aria-label="${st.lefty ? 'Right' : 'Left'} hand. ${say}"><g ${st.lefty ? 'transform="translate(242 0) scale(-1 1)"' : ''}>${pass('var(--line)', 0)}${pass('var(--bg)', 5)}</g>` +
+    F.map(([x, y], i) => `<g transform="translate(${st.lefty ? 242 - x : x} ${y + 4}) scale(1.75)">${markSvg(0, 0, i + 1, false, String(i + 1))}</g>`).join('') + '</svg>' +
+    (st.roots && !tips ? '<small>Solid = root</small>' : '');
 }
 // Reads names as they appear on song sheets: "Bbm7", "F#", "Gsus", "CM7", "D/F#"
 const ENDINGS = { maj: '|maj|major|M', min: 'm|min|minor|-', 7: '7|dom7', m7: 'm7|min7|-7', maj7: 'maj7|M7|major7|Δ|Δ7|ma7', 5: '5', sus2: 'sus2|2', sus4: 'sus4|sus', add9: 'add9|add2|(add9)', '7sus4': '7sus4|7sus', 6: '6|maj6', m6: 'm6|min6', 9: '9', dim: 'dim|°|o', dim7: 'dim7|°7|o7', m7b5: 'm7♭5|m7(♭5)|min7♭5|ø|ø7', aug: 'aug|+' };
@@ -508,87 +591,146 @@ function readChord(text) {
 function look() {
   const root = t => rootName(st.key, t), name = full(root(st.look), st.look);
   if (document.activeElement !== $('find')) $('find').value = name;
-  $('look').innerHTML = `<div class="grp" id="answer"><div class="gh"><h3>Ways to play ${name}</h3><div class="size">${sizer('ways')}</div></div><p>Notes: ${chordNotes(root(st.look), st.look).join('  ')}</p><div class="cards" id="ways"></div></div>
+  $('look').innerHTML = `<div class="grp" id="answer" tabindex="-1"><div class="gh"><h3>Ways to play ${name}</h3><span class="hand" id="hand-ways"></span><div class="size">${sizer('ways')}</div></div><p>Notes: ${chordNotes(root(st.look), st.look).join('  ')}</p><div class="cards" id="ways"></div></div>
     <h2>More ${FLAT[st.key]} chords</h2><p>Tap one to see every way to play it.</p>` +
-    SETS.map(([g, n]) => `<div class="grp"><div class="gh"><h3>${n}${INFO[g] ? info(g) : ''}</h3><div class="size">${sizer(g)}</div></div>${INFO[g] ? panel(g) : ''}<div class="cards" id="${g}"></div></div>`).join('') +
-    `<div class="grp paper-only"><div class="gh"><h3>Full chart for paper</h3><div class="size">${sizer('full')}</div></div><p style="margin:0">Adds all 204 chords, every root and type, to your PDF.</p></div>`;
+    SETS.map(([g, n]) => `<div class="grp"><div class="gh"><h3>${n}${INFO[g] ? info(g) : ''}</h3><div class="size">${sizer(g)}</div></div><div class="cards" id="${g}"></div></div>`).join('') +
+    `<div class="grp paper-only tick"><div class="gh"><h3>Full chart for paper</h3><div class="size">${sizer('full')}</div></div><p style="margin:0">Adds all 204 chords, every root and type, to your PDF.</p></div>`;
   for (const [g, n, ts] of SETS) show(g, `${FLAT[st.key]}: ${n.toLowerCase()}`, ts.map(t => item(root(t), t, { on: t === st.look })));
-  show('ways', `Ways to play ${name}`, voicings(root(st.look), st.look).map((v, i) => item(root(st.look), st.look, { v, i })));
+  show('ways', `Ways to play ${name}`, voicings(root(st.look), st.look).map(v => item(root(st.look), st.look, { v, still: true })));
 }
-// Plain-language help. Each topic returns its text and, where it helps, chords to hear.
+// Plain-language help. Each topic returns its text and, where it helps, example chords to show.
 let open = null;
 const INFO = {
-  mode: ['major and minor keys', () => ({ text: ['A key is a home chord plus the chords that sit well around it. Major keys tend to sound bright and settled, minor keys darker or moodier. If a song feels finished when it lands on Em, it is probably in E minor.'], hear: [[FLAT[st.key], 'maj'], [SHARP[st.key], 'min']] })],
+  mode: ['major and minor keys', () => ({ text: ['A key is a home chord plus the chords that sit well around it. Major keys tend to sound bright and settled, minor keys darker or moodier. If a song feels finished when it lands on Em, it is probably in E minor.'], show: [[FLAT[st.key], 'maj'], [SHARP[st.key], 'min']] })],
   sevenths: ['7ths', from => {
     const c = st.minor ? [[3, 3, 'maj', 'maj7'], [7, 10, 'maj', '7'], [1, 0, 'min', 'm7']] : [[1, 0, 'maj', 'maj7'], [5, 7, 'maj', '7'], [6, 9, 'min', 'm7']];
     return { text: ['A basic chord has three different notes. A 7th chord adds a fourth, which makes it sound richer and a little less settled. There are three kinds to know: maj7 is soft and dreamy, plain 7 is bluesy and wants to move on, and m7 is mellow.',
-      'They are common in blues, jazz and soul. They are also optional: if one is hard to play, the basic chord nearly always works in its place. Tap to hear each pair.'],
-      hear: c.flatMap(([d, n, a, b]) => [[spell(from, d, n), a], [spell(from, d, n), b]]) };
+      'They are common in blues, jazz and soul. They are also optional: if one is hard to play, the basic chord nearly always works in its place. Here is each pair.'],
+      show: c.flatMap(([d, n, a, b]) => [[spell(from, d, n), a], [spell(from, d, n), b]]) };
   }],
   capo: ['using a capo', () => ({ text: ['A capo clamps across the neck and raises every string. It lets you use easy open shapes in a key that would otherwise need barre chords. "Capo 3, play in E" means: put the capo on fret 3, then play as if the song were in E.', 'At a jam, tell others the key you sound in, not the shapes you are playing.'] })],
-  next: ['these suggestions', () => ({ text: ['These come from chord patterns that are common in each genre. The chart finds your chord in those patterns and shows what follows it. They are starting points, so if something else sounds good, play it.'] })],
+  next: ['these suggestions', () => ({ text: ['These come from chord patterns that are common in each genre. The chart finds your chord, shown in red, and puts a bold outline on the ones that often follow it. They are starting points, so if something else sounds good, play it.'] })],
   roots: ['root notes', () => ({ text: ['The root is the note a chord is named after. In every G chord, the root is G.',
-    st.roots ? `Look for the ${st.marks === 'color' ? 'marks with a ring around them' : 'solid marks'}. An open string that is a root looks bolder.` : 'Turn this on to mark the roots in every chord.',
+    st.roots ? 'Look for the solid marks. An open string that is a root looks bolder.' : 'Turn this on to mark the roots in every chord.',
     'Use it to move a shape. Pick one with no open strings and slide the whole thing up one fret. The root moves up one fret too, and its new note is the name of your new chord. G becomes A♭.'] })],
-  color: ['extra color chords', () => { const n = FLAT[st.key]; return { text: ['These swap or add a note to make a basic chord more interesting. sus2 and sus4 replace the note that makes a chord major or minor, so they sound open and unfinished. add9 and 6 sound sweeter, and 9 is a funkier 7.', 'Try sus4 just before the plain major chord and hear it settle.'], hear: [[n, 'sus4'], [n, 'maj'], [n, 'add9'], [n, '9']] }; }],
-  tension: ['tense chords', () => { const n = t => [rootName(st.key, t), t]; return { text: ['These sound uneasy on purpose. They are usually passing chords: play one briefly on the way to a chord that feels like home. dim is short for diminished and aug for augmented, meaning one note has been squeezed down or stretched up. m7♭5 shows up mostly in jazz and bossa nova.'], hear: [n('dim'), n('dim7'), n('aug')] }; }],
+  guide: ['the finger guide', () => ({ text: ['This adds a small picture of your fretting hand above the chords, with the mark for each finger on it. 1 is your index finger, 2 is middle, 3 is ring and 4 is little.'] })],
+  chords: ['the chords shown here', () => ({ text: chordTip })],
+  color: ['extra color chords', () => { const n = FLAT[st.key]; return { text: ['These swap or add a note to make a basic chord more interesting. sus2 and sus4 replace the note that makes a chord major or minor, so they sound open and unfinished. add9 and 6 sound sweeter, and 9 is a funkier 7.', 'Try sus4 just before the plain major chord and notice how it settles.'], show: [[n, 'sus4'], [n, 'maj'], [n, 'add9'], [n, '9']] }; }],
+  tension: ['tense chords', () => { const n = t => [rootName(st.key, t), t]; return { text: ['These sound uneasy on purpose. They are usually passing chords: play one briefly on the way to a chord that feels like home. dim is short for diminished and aug for augmented, meaning one note has been squeezed down or stretched up. m7♭5 shows up mostly in jazz and bossa nova.'], show: [n('dim'), n('dim7'), n('aug')] }; }],
 };
 const info = id => `<button class="i" id="ib-${id}" data-info="${id}" aria-expanded="${open === id}" aria-label="About ${INFO[id][0]}"></button>`;
-function panel(id, from) {
-  if (open !== id) return '';
-  const { text, hear = [] } = INFO[id][1](from);
-  return `<div class="info" role="note">${text.map(t => `<p>${t}</p>`).join('')}${hear.length ? `<div class="cards" style="--w:${id === 'color' || id === 'tension' ? 120 : 98}px">${hear.map(([a, t]) => cardHtml(item(a, t, { sub: chordNotes(a, t).join(' ') })).replace('data-play="', 'data-hear="')).join('')}</div>` : ''}</div>`;
+// Fills and places the one shared tip for whichever "i" button is open
+function drawTip() {
+  const at = open && $('ib-' + open);
+  document.querySelectorAll('.i').forEach(b => b.setAttribute('aria-expanded', b === at));
+  if (!at || !at.getClientRects().length) { open = null; $('tip').hidden = true; return; }
+  const { text, show: ex = [] } = INFO[open][1](st.shape || (st.minor ? SHARP : FLAT)[st.key]);
+  $('tip-body').innerHTML = text.map(t => `<p>${t}</p>`).join('') + (ex.length ? `<div class="cards">${ex.map(([a, t]) => cardHtml(item(a, t, { sub: chordNotes(a, t).join(' '), still: true }))).join('')}</div>` : '');
+  $('tip').hidden = false; placeTip();
 }
+function placeTip() {
+  const at = open && $('ib-' + open); if (!at) return;
+  const b = at.getBoundingClientRect(), t = $('tip').getBoundingClientRect(), below = b.bottom + 6;
+  $('tip').style.left = Math.max(12, Math.min(b.left - 20, innerWidth - t.width - 12)) + 'px';
+  $('tip').style.top = Math.max(12, below + t.height < innerHeight - 12 ? below : b.top - t.height - 6 > 12 ? b.top - t.height - 6 : innerHeight - t.height - 12) + 'px';
+}
+const closeTip = focus => { const id = open; open = null; drawTip(); if (focus) $('ib-' + id)?.focus({ preventScroll: true }); };
+addEventListener('scroll', placeTip, { passive: true, capture: true }); addEventListener('resize', placeTip);
 const cap = () => st.shape ? mod(st.key - pc(st.shape)) : 0;
 
+// Same root and same flavor. Power chords have no third, so they stand in for major or minor.
+const alike = (k, root, type) => pc(k.root) === pc(root) && (family(k.type) === family(type) || k.type === '5' || type === '5');
+// The card that shows a chord: the exact one, or failing that its close relative (D for D7)
+const cardFor = (cards, root, type) => cards.find(k => pc(k.root) === pc(root) && k.type === type) || cards.find(k => alike(k, root, type));
+// The seven chords of the key, adjusted to the chosen genres so nothing needs drawing twice:
+// - swapped: the genre never plays the plain chord, only a version of it (blues plays D7, not D), so the card changes in place
+// - guests: chords the genre uses that have no card among the seven (C in a rock song in D), added after them
+// With "Add 7ths" on, the reader's 7ths stand in for the plain chords and are left alone.
+function keyCards(from, mode, pats) {
+  const cards = (st.minor ? MINOR : MAJOR).map(([d, s, t], i) => ({ d, root: spell(from, d, s), type: st.sev ? SEVENTH[mode][i] : t }));
+  const used = pats.flatMap(p => p[1]).map(([root, type]) => ({ root, type }));
+  const shows = (k, u) => pc(k.root) === pc(u.root) && (k.type === u.type || (st.sev && /^(maj|min)$/.test(u.type) && alike(k, u.root, u.type)));
+  const swapped = [], guests = [];
+  for (const k of cards) {
+    const forms = used.filter(u => alike(k, u.root, u.type));
+    if (forms.length && !forms.some(u => shows(k, u))) { k.type = forms[0].type; swapped.push(k); }
+  }
+  for (const u of used) if (![...cards, ...guests].some(k => shows(k, u))) guests.push({ ...u, d: (LETTERS.indexOf(u.root[0]) - LETTERS.indexOf(from[0]) + 7) % 7 + 1 });
+  return { cards: [...cards, ...guests], swapped, guests };
+}
+let lastLit = '', newGenre = false, chordTip = [], pat = 0;
 function render() {
   const names = st.minor ? SHARP : FLAT, mode = st.minor ? 'minor' : 'major', key = names[st.key];
   $('tabs').innerHTML = btn(st.view === 'key', 'id="v-k" data-set="view:key"', 'Play in a key') + btn(st.view === 'chord', 'id="v-c" data-set="view:chord"', 'Look up a chord');
   const inKeyView = st.view === 'key';
   $('v-key').hidden = $('keyopts').hidden = !inKeyView; $('v-chord').hidden = inKeyView;
   const set = (name, ...b) => `<div class="set" role="group" aria-label="${name}"><span>${name}</span><div class="pair">${b.join('')}</div></div>`;
-  $('marks').innerHTML = `<span>Finger marks</span><div class="tabs" role="group" aria-label="Finger marks">${btn(st.marks === 'shape', 'id="o-s" data-set="marks:shape"', 'Shape')}${btn(st.marks === 'color', 'id="o-c" data-set="marks:color"', 'Color')}</div>`;
   $('opts').innerHTML = set('Label with', btn(st.label === 'fingers', 'id="o-f" data-set="label:fingers"', 'Finger'), btn(st.label === 'notes', 'id="o-n" data-set="label:notes"', 'Note')) +
     set('Strum with', btn(!st.lefty, `id="o-r" ${st.lefty ? 'data-flip="lefty"' : ''}`, 'Right'), btn(st.lefty, `id="o-l" ${st.lefty ? '' : 'data-flip="lefty"'}`, 'Left')) +
-    `<div class="with"><div class="pair one">${btn(st.roots, 'id="o-root" data-flip="roots"', 'Show root notes')}</div>${info('roots')}</div>` + panel('roots');
+    `<div class="with"><div class="pair one">${btn(st.roots, 'id="o-root" data-flip="roots"', 'Show root notes')}</div>${info('roots')}</div><div class="with"><div class="pair one">${btn(st.guide, 'id="o-guide" data-flip="guide"', 'Show finger guide')}</div>${info('guide')}</div>`;
+  $('showt').textContent = small.matches && inKeyView ? `Key: ${key} ${mode}${st.shape ? `, capo ${cap()}` : ''}` : 'Key and settings';
+  $('show').classList.toggle('main', inKeyView);
+  $('show').setAttribute('aria-label', small.matches && inKeyView ? `${$('showt').textContent}. Change key and settings` : 'Key and settings');
   $('keycap').textContent = inKeyView ? 'Key' : 'Chord starts with';
   $('keys').innerHTML = (inKeyView ? names : FLAT).map((n, i) => btn(i === st.key, `id="k${i}" data-key="${i}"`, n + (inKeyView && st.minor ? 'm' : ''))).join('');
   $('mode').innerHTML = `<div class="with"><div class="pair">${btn(!st.minor, 'id="m-a" data-mode=""', 'Major')}${btn(st.minor, 'id="m-i" data-mode="1"', 'Minor')}</div>${info('mode')}</div><div class="with"><div class="pair one">${btn(st.sev, 'id="m-7" data-flip="sev"', 'Add 7ths')}</div>${info('sevenths')}</div>`;
   const easy = (st.minor ? ['A','E','D'] : ['C','G','D','A','E']).map(s => [mod(st.key - pc(s)), s]).filter(([c]) => c > 0 && c <= 7).sort((a, b) => a[0] - b[0]);
   if (!easy.some(e => e[1] === st.shape)) st.shape = null;
-  $('capo').innerHTML = `<div class="with"><div class="pair">${btn(!st.shape, 'id="c-0" data-shape=""', 'No capo')}${easy.map(([c, s]) => btn(st.shape === s, `id="c-${s}" data-shape="${s}"`, `Capo ${c}<small>play in ${s}${st.minor ? 'm' : ''}</small>`)).join('')}</div>${info('capo')}</div>`;
+  const capoNow = st.shape ? `Capo ${cap()}, play in ${st.shape}${st.minor ? 'm' : ''}` : 'None';
+  $('capo').innerHTML = `<button class="fold" id="f-capo" data-flip="capoOpen" aria-expanded="${!!st.capoOpen}">Capo<span>${capoNow}</span><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 4.5l5 5 5-5"/></svg></button>` + (!st.capoOpen ? '' : `<div class="with"><div class="pair">${btn(!st.shape, 'id="c-0" data-shape=""', 'No capo')}${easy.map(([c, s]) => btn(st.shape === s, `id="c-${s}" data-shape="${s}"`, `Capo ${c}<small>play in ${s}${st.minor ? 'm' : ''}</small>`)).join('')}</div>${info('capo')}</div>`);
   const from = st.shape || key;
-  $('i-mode').innerHTML = panel('mode', from) + panel('sevenths', from); $('i-capo').innerHTML = panel('capo'); $('b-next').innerHTML = info('next'); $('i-next').innerHTML = panel('next');
+  $('b-next').innerHTML = info('next'); $('b-chords').innerHTML = info('chords');
   const c = cap(), inKey = `${key} ${mode}${c ? `, capo ${c}` : ''}`;
-  const sounds = (d, s, t) => c ? `sounds ${full(spell(key, d, s), t)}` : '';
   $('fh').textContent = `Chords in ${inKey}`;
-  $('hint').textContent = (c ? `Put the capo on fret ${c}, play these shapes, and you sound in ${key} ${mode}.` : 'These seven belong to the key, so they sound right together.') + (st.minor ? ` Many minor songs swap ${full(spell(from, 5, 7), 'min')} for ${full(spell(from, 5, 7), 'maj')} or ${full(spell(from, 5, 7), '7')}.` : '');
-  show('family', `Chords in ${inKey}`, (st.minor ? MINOR : MAJOR).map(([d, s, t], i) => { const ty = st.sev ? SEVENTH[mode][i] : t; return item(spell(from, d, s), ty, { sub: sounds(d, s, ty) }); }));
-
-  // Pairings, measured from the key the shapes are in
   $('genres').innerHTML = Object.keys(GENRES).map(g => btn(st.genres.includes(g), `id="g-${g}" data-genre="${g}"`, g)).join('');
-  let at = mod(pc(st.root) - pc(from)), ty = st.type, name = full(st.root, st.type), note = '';
-  let next = pairings(st.genres, st.minor, at, ty);
-  if (st.genres.length && !next.length) { at = 0; ty = st.minor ? 'min' : 'maj'; note = `${name} isn't in these patterns, so starting at home. `; name = full(from, ty); next = pairings(st.genres, st.minor, 0, ty); }
-  const title = `From ${name}, change to`;
-  $('nh').textContent = st.genres.length ? note + title : 'Pick a genre above to see suggestions';
-  show('next', title, next.map(n => item(spell(from, n.d, n.s), n.t, { sub: st.genres.length > 1 ? [...n.genres].join(', ') : '' })));
-  $('ph').textContent = st.genres.length ? `Common patterns in ${inKey}` : '';
+
+  // One row of chords does two jobs: it shows the key, and once a genre is picked it lights up what to play next.
+  // Patterns are measured from the key the shapes are in.
   const pats = st.genres.flatMap(g => GENRES[g][mode].map(p => [g, p.split(' ').map(n => numeral(n, st.minor)).map(n => [spell(from, n.d, n.s), n.t])]));
-  $('patterns').innerHTML = st.genres.map(g => `<div class="prog"><b>${g}</b>${pats.filter(p => p[0] === g).map(([, ch]) => {
-    const b = ch.map(([r, t]) => `<button data-play="${r}|${t}|0">${full(r, t)}</button>`);
-    return ch.length > 4 ? `<div class="seq blues" role="group" aria-label="12 bars, one box per bar">${b.join('')}</div>` : `<div class="seq">${b.join('<span aria-hidden="true">→</span>')}</div>`;
+  const { cards, swapped, guests } = keyCards(from, mode, pats);
+  const on = st.genres.length > 0, follow = k => pairings(st.genres, st.minor, mod(pc(k.root) - pc(from)), k.type);
+  let here = cardFor(cards, st.root, st.type) || cards[0];
+  if (newGenre && on && !follow(here).length) { here = cards[0]; st.root = here.root; st.type = here.type; } // a fresh genre always has something to show
+  newGenre = false;
+  const next = on ? follow(here) : [];
+  const lit = new Set(next.map(n => cardFor(cards, spell(from, n.d, n.s), n.t)).filter(k => k && k !== here));
+  const names1 = l => l.map(k => full(k.root, k.type)), list = (l, w) => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ` ${w} ` + l.at(-1);
+  const style = list(st.genres, 'and');
+  chordTip = [(c ? `Put the capo on fret ${c}, play these shapes, and you sound in ${key} ${mode}.` : ''), `${list(names1((st.minor ? MINOR : MAJOR).map(([d, n, t], i) => ({ root: spell(from, d, n), type: st.sev ? SEVENTH[mode][i] : t }))), 'and')} belong to the key, so they sound right together.`,
+    swapped.length ? `${style} usually plays ${list(names1(swapped), 'and')} in place of the plain chord${swapped.length > 1 ? 's' : ''}.` : '',
+    guests.length ? `${list(names1(guests), 'and')} ${guests.length > 1 ? 'are extras' : 'is an extra'} that ${style} often add${st.genres.length > 1 ? '' : 's'} to this key.` : '',
+    st.minor && !on ? `Many minor songs swap ${full(spell(from, 5, 7), 'min')} for ${full(spell(from, 5, 7), 'maj')} or ${full(spell(from, 5, 7), '7')}.` : ''].filter(Boolean);
+  const semis = k => mod(pc(k.root) - pc(from));
+  // On an upright phone the chosen pattern's chords come first, in playing order
+  if (pat >= pats.length) pat = 0;
+  const inPat = new Set(small.matches && on ? pats[pat][1].map(([r, t]) => cardFor(cards, r, t)) : []);
+  const order = [...inPat, ...cards.filter(k => !inPat.has(k))];
+  show('family', `Chords in ${inKey}`, order.map(k => item(k.root, k.type, { sub: c ? `sounds ${full(spell(key, k.d, semis(k)), k.type)}` : '', mark: k === here ? 'here' : lit.has(k) ? 'next' : '', keep: inPat.has(k) })));
+  $('family').classList.toggle('lit', on);
+  const lamp = [...lit].map(k => full(k.root, k.type)).join();
+  $('family').classList.toggle('fresh', lamp !== lastLit); lastLit = lamp;
+
+  const hereName = full(here.root, here.type);
+  $('say').classList.toggle('quiet-now', lit.size > 0); // the glow already says it on phones
+  $('nh').textContent = !on ? `Pick a genre to see what goes with ${hereName}` : lit.size ? `From ${hereName}, change to ${list(names1([...lit]), 'or')}` : `${hereName} isn't in these patterns. Tap another chord.`;
+  $('phead').hidden = !on;
+  $('ph').textContent = on ? `Common ${st.genres.length === 1 ? st.genres[0] + ' ' : ''}patterns in ${inKey}` : '';
+  $('patterns').innerHTML = st.genres.map(g => `<div class="prog">${st.genres.length > 1 ? `<b>${g}</b>` : ''}${pats.filter(p => p[0] === g).map(([, ch]) => {
+    const i = pats.findIndex(p => p[1] === ch), sel = i === pat ? ' sel' : '';
+    const b = ch.map(([r, t]) => `<button data-pat="${i}"${cardFor(cards, r, t) === here ? ' class="here"' : ''} data-play="${r}|${t}">${full(r, t)}</button>`);
+    return ch.length > 4 ? `<div class="seq blues${sel}" role="group" aria-label="12 bars, one box per bar">${b.join('')}</div>` : `<div class="seq${sel}">${b.join('<span aria-hidden="true">→</span>')}</div>`;
   }).join('')}</div>`).join('');
   groups.patterns = { title: `Common patterns in ${inKey}`, lines: pats.map(([g, ch]) => [g, ch.map(([r, t]) => full(r, t))]) };
 
   look();
-  hand(); tally(); save();
+  drawHand(); arrange(); tally(); save(); drawTip();
 }
 const FULL = () => TYPE_IDS.map(t => ({ title: TYPES[t][1], size: sizeOf('full'), items: FLAT.map((_, p) => item(rootName(p, t), t)) }));
-const chosen = () => (st.view === 'key' ? ['family', 'next', 'patterns'] : ['ways', 'everyday', 'color', 'tension', 'full']).filter(prints).flatMap(g => g === 'full' ? FULL() : (groups[g].items || groups[g].lines).length ? [{ ...groups[g], size: sizeOf(g) }] : []);
+const chosen = () => (st.view === 'key' ? ['family', 'patterns'] : ['ways', 'everyday', 'color', 'tension', 'full']).filter(prints).flatMap(g => g === 'full' ? FULL() : (groups[g].items || groups[g].lines).length ? [{ ...groups[g], size: sizeOf(g) }] : []);
 // Reset covers sizes and print ticks only; undo lasts until the next size or print change
 let undo = null;
-const setWidth = () => $('page').style.setProperty('--w', sizeOf('all') * 96 + 'px');
+const setWidth = () => { const w = sizeOf('all') * 96; $('page').style.setProperty('--w', w + 'px'); $('page').classList.toggle('solo', w * 2.05 > innerWidth - 32); };
+addEventListener('resize', setWidth);
 const sizers = () => { $('size').innerHTML = slider('all', 'Chord size'); setWidth(); document.querySelectorAll('[data-group]').forEach(e => { e.innerHTML = sizer(e.dataset.group); }); };
 function reset() {
   const before = undo ? null : { size: st.size, picks: st.picks };
@@ -599,6 +741,8 @@ function reset() {
 function tally() {
   const g = chosen(), n = g.length ? layoutSheet(null, g) : 0;
   $('count').textContent = n ? `Your PDF: ${n} page${n > 1 ? 's' : ''}` : 'Tick Print beside anything you want on paper';
+  $('app').classList.toggle('printing', printing); $('count').hidden = !printing;
+  $('prep').textContent = printing ? 'Done printing' : 'Print chords';
   $('pdf').disabled = !n;
   const changed = Object.keys(SIZE).some(k => sizeOf(k) !== SIZE[k]) || Object.keys(st.picks).some(prints);
   $('reset').hidden = !changed && !undo;
@@ -617,7 +761,7 @@ function find(done) {
   say([shown !== c.root ? `${full(c.root, c.type)} is the same chord as ${full(shown, c.type)}.` : '', c.bass ? `The /${c.bass} means the bass plays that note. You can play the plain chord shown here.` : ''].join(' ').trim());
 }
 $('find').addEventListener('focus', e => e.target.select());
-$('find').addEventListener('keydown', e => { if (e.key === 'Enter') { find(true); if (readChord(e.target.value)?.type) strum(voicings(rootName(st.key, st.look), st.look)[0].frets); } });
+$('find').addEventListener('keydown', e => { if (e.key === 'Enter') { find(true); } });
 $('find').addEventListener('change', () => find(true));
 document.addEventListener('input', e => {
   if (e.target.id === 'find') return find(false);
@@ -632,10 +776,12 @@ document.addEventListener('input', e => {
   tally(); save();
 });
 document.addEventListener('click', async e => {
+  if (open && !e.target.closest('#tip,.i')) closeTip(); // tapping anywhere else puts the tip away
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
-  if (/^(hide|show|scrim)$/.test(b.id)) return;
+  if (/^(hide|show|scrim|done)$/.test(b.id)) return;
   if (b.id === 'reset') return reset();
+  if (b.id === 'prep') { printing = !printing; return tally(); }
   if (b.id === 'pdf') {
     try {
       const doc = new jspdf.jsPDF({ unit: 'pt', format: 'letter' });
@@ -644,31 +790,33 @@ document.addEventListener('click', async e => {
     } catch (err) { $('count').textContent = err?.code === 'declined' ? 'PDF not saved' : 'The PDF could not be saved. Try again.'; }
     return;
   }
-  if (d.hear) { const [r, t] = d.hear.split('|'), up = b.closest('#i-mode') && open === 'sevenths' ? cap() : 0; strum(voicings(r, t)[0].frets.map(f => f === null ? null : f + up)); return; }
-  if (d.info) { open = open === d.info ? null : d.info; const id = b.id; render(); $(id)?.focus({ preventScroll: true }); return; }
+  if (b.id === 'more') { if (!swiped) fold(!st.less); swiped = false; return; }
+  if (b.id === 'tip-x') return closeTip(true);
+  if (d.info) { open = open === d.info ? null : d.info; return drawTip(); }
   if (d.play) {
-    const [r, t, i] = d.play.split('|');
-    // Shapes tied to the key sound at the capo; look-ups do not.
-    const up = b.closest('#family,#next,#patterns') ? cap() : 0;
-    strum(voicings(r, t)[i].frets.map(f => f === null ? null : f + up));
+    const [r, t] = d.play.split('|');
     const box = b.closest('.cards,#patterns'), y = b.getBoundingClientRect().top, id = box.id, n = [...box.querySelectorAll('[data-play]')].indexOf(b);
-    if (id === 'ways') return;
-    if (st.view === 'key') { if (st.root === r && st.type === t) return; st.root = r; st.type = t; }
-    else { $('found').textContent = ''; st.look = t; render(); $('answer').scrollIntoView({ block: 'start' }); $('ways').querySelector('.card').focus({ preventScroll: true }); return; }
+    if (st.view === 'key') { const p = +(d.pat ?? pat); if (st.root === r && st.type === t && p === pat) return; st.root = r; st.type = t; pat = p; }
+    else { $('found').textContent = ''; st.look = t; render(); $('answer').scrollIntoView({ block: 'start' }); $('answer').focus({ preventScroll: true }); return; }
     render();
+    if (small.matches && id === 'patterns') { $(id).querySelectorAll('[data-play]')[n].focus({ preventScroll: true }); scrollTo(0, 0); return; } // the pattern's chords are now at the top
     // Keep the tapped chord still if the page above it changed height
-    const same = id && id !== 'next' ? $(id).querySelectorAll('[data-play]')[n] : null;
+    const same = id ? $(id).querySelectorAll('[data-play]')[n] : null;
     if (same) { scrollBy(0, same.getBoundingClientRect().top - y); same.focus({ preventScroll: true }); }
     return;
   }
   if (d.set) { const [k, v] = d.set.split(':'); st[k] = v; }
   if (d.flip) st[d.flip] = !st[d.flip];
+  if (d.genre) { newGenre = true; pat = 0; }
   if (d.genre) st.genres = st.genres.includes(d.genre) ? st.genres.filter(g => g !== d.genre) : [...st.genres, d.genre];
   if (d.key) { st.key = +d.key; home(); $('found').textContent = ''; }
   if ('mode' in d) { st.minor = !!d.mode; home(); }
   if ('shape' in d) { home(); if (d.shape) st.root = st.shape = d.shape; }
-  const id = b.id;
+  const id = b.id, top = b.getBoundingClientRect().top;
   render(); if (id) $(id)?.focus({ preventScroll: true });
+  // A genre can add chords above its own button: keep the button under the finger
+  if (d.genre && small.matches) scrollTo(0, 0);
+  else if (d.genre) scrollBy(0, $(id).getBoundingClientRect().top - top);
 });
 // The drawer remembers being hidden on wide screens. On narrow ones it opens over the page and starts closed.
 const narrow = matchMedia('(max-width:899px)');
@@ -680,11 +828,27 @@ const drawer = (on, focus) => {
 const fit = () => drawer(narrow.matches ? false : st.drawer !== false);
 narrow.addEventListener('change', fit); fit();
 $('hide').addEventListener('click', () => drawer(false, true));
+$('done').addEventListener('click', () => { drawer(false, true); scrollTo(0, 0); });
 $('show').addEventListener('click', () => drawer(true, true));
 $('scrim').addEventListener('click', () => drawer(false, true));
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !open && narrow.matches && !$('app').classList.contains('shut')) drawer(false, true); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && open) { const id = 'ib-' + open; open = null; render(); $(id)?.focus(); } });
-sizers(); render();
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && open) { closeTip(true); } });
+// Upright phones: the slider sits in the dock (or the bottom bar when there is no dock), the chords' tip in the top bar
+function arrange() {
+  const docked = small.matches && st.view === 'key', home = docked ? $('goes') : $('bar');
+  $('app').classList.toggle('docked', docked);
+  if ($('size').parentNode !== home) { if (docked) home.append($('size')); else home.prepend($('size')); }
+  if (docked) $('show').after($('b-chords')); else $('fh').after($('b-chords'));
+  $('goes').classList.toggle('less', !!st.less && st.genres.length > 0); $('more').hidden = !st.genres.length;
+  $('more').setAttribute('aria-expanded', !st.less); $('more').setAttribute('aria-label', st.less ? 'Show genres and all patterns' : 'Show only this pattern');
+}
+sizers(); render(); small.addEventListener('change', render);
+// The handle works by tap or by swiping it down and up
+let swiped = false, from = null;
+const fold = less => { st.less = less; arrange(); save(); };
+$('more').addEventListener('pointerdown', e => { from = e.clientY; swiped = false; $('more').setPointerCapture(e.pointerId); });
+$('more').addEventListener('pointerup', e => { const dy = e.clientY - from; if (from !== null && Math.abs(dy) > 14) { swiped = true; fold(dy > 0); } from = null; });
+$('more').addEventListener('pointercancel', () => { from = null; });
 // Phones: slide the bottom bar out of the way while scrolling down, bring it back when scrolling up or at the end of the page.
 const phone = matchMedia('(pointer:coarse) and (max-width:932px)');
 let lastY = scrollY;
