@@ -135,8 +135,8 @@ svg .pos,svg .open{fill:var(--ink)}svg .open{font-weight:400;font-size:10.5px}sv
 /* Points right, toward the chords waiting behind the drawer */
 @media(max-width:899px){
   #donebar{display:block;position:sticky;bottom:-18px;margin:auto -18px -18px;padding:10px 38px 18px 18px;background:var(--field)}
-  #done{position:relative;width:100%;height:48px;border:0;border-radius:12px 4px 4px 12px}
-  #done::after{content:"";position:absolute;top:7px;right:-17px;width:34px;height:34px;border-radius:5px;background:inherit;rotate:45deg}
+  #done{position:relative;width:100%;height:48px;border:0;border-radius:12px 0 0 12px}
+  #done::after{content:"";position:absolute;top:0;right:-21px;width:22px;height:48px;background:inherit;clip-path:path("M0 0H1Q5 0 8 3L20 20Q23 24 20 28L8 45Q5 48 1 48H0Z")}
 }
 .gh h2,.gh h3{display:flex;align-items:center}
 /* PHONES, UPRIGHT. The person is out with a guitar and wants help now: pick a key, see what goes together and in
@@ -196,7 +196,7 @@ svg .pos,svg .open{fill:var(--ink)}svg .open{font-weight:400;font-size:10.5px}sv
   <div id="keyopts"><div id="mode"></div>
   <div id="capo" role="group" aria-label="Capo"></div></div>
   <div id="opts"></div>
-  <div id="donebar"><button id="done" class="cta">Show my chords</button></div>
+  <div id="donebar"><button id="done" class="cta">OK, I’m done</button></div>
 </aside>
 <button id="scrim" aria-label="Close the drawer"></button>
 <div id="page">
