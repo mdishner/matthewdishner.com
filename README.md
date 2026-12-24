@@ -8,6 +8,8 @@ A one-page personal website. Plain HTML, CSS and a small script in a single file
 |---|---|
 | `index.html` | The whole site: content, styles and script. Comments mark each section. |
 | `claude-limits/` | A 56-second cartoon that explains Claude's usage limits. One self-contained page. |
+| `wanderlick/` | Wanderlick, the interactive guitar chord chart. jsPDF is served from the same folder. |
+| `strumble/` | Forwards old links to `wanderlick/`. The app used this address until Dec 24, 2026. Keep it so old bookmarks work. |
 | `brand/` | The brand sheet: inspiration, color directions, approved palette, contrast tests and sign-off. If you change a site color, update the `SCHEMES` list in its script too. |
 | `img/` | Photos. All are resized, and location data is stripped. |
 | `README.md` | This guide. |
