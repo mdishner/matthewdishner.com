@@ -12,7 +12,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1c1e);--ink:light-dark(#0d2b2e,#eaf5f4);--soft:light-dark(#4a6466,#a5bfc0);--line:light-dark(#6d8788,#6b8b8a);--rule:light-dark(#cfdcdc,#2c4a49);--field:light-dark(#00636a,#04474d);--sheet:light-dark(#edf4f3,#142a2c);--hot:light-dark(#d9431f,#ff6d52)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1c1e);--ink:light-dark(#0d2b2e,#eaf5f4);--soft:light-dark(#4a6466,#a5bfc0);--line:light-dark(#6d8788,#6b8b8a);--rule:light-dark(#cfdcdc,#2c4a49);--field:light-dark(#00636a,#04474d);--sheet:light-dark(#edf4f3,#142a2c);--hot:light-dark(#c74e00,#ff7d1f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip}
@@ -24,14 +24,14 @@ h3{font-size:19px;margin:0;font-weight:600}
 p{margin:4px 0 14px;max-width:66ch;color:var(--soft)}
 button{font:inherit;color:inherit;background:none;border:1.5px solid var(--rule);border-radius:8px;min-height:44px;min-width:44px;padding:6px 12px;cursor:pointer}
 /* On teal a see-through orange turns gray, so the drawer uses the same orange mixed over the dark page color */
-.top button[aria-pressed=true]{background:color-mix(in srgb,#ff6d52 34%,#0b1c1e)}
+.top button[aria-pressed=true]{background:color-mix(in srgb,#ff7d1f 34%,#0b1c1e)}
 /* THE COLOR RULE: orange (--hot) always means selected or active, on buttons, chords and patterns alike.
-   What to play next is bold in the text color. Nothing else on the page uses these two looks. */
+   What to play next is bold in the text color. A solid white button is the one thing we want tapped now (.cta); use one per view. */
 button[aria-pressed=true]{background:color-mix(in srgb,var(--hot) 26%,transparent);border-color:var(--hot);color:var(--ink)}
 button:hover{border-color:currentColor}
-:focus-visible{outline:3px solid #ff6d52;outline-offset:2px}
+:focus-visible{outline:3px solid #ff7d1f;outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.top{background:var(--field);color:#fff;--hot:#ff8d76;--ink:#fff;--bg:#00535a;--soft:#d5ecea;--rule:#3f8f93}
+.top{background:var(--field);color:#fff;--hot:#ff9a4d;--ink:#fff;--bg:#00535a;--soft:#d5ecea;--rule:#3f8f93}
 #app{display:grid;grid-template-columns:clamp(316px,20rem,400px) minmax(0,1fr)} /* drawer grows with the reader's text size */
 #app.shut{grid-template-columns:minmax(0,1fr)}#app.shut #drawer,#app:not(.shut) #show{display:none}
 #page{display:flex;flex-direction:column;min-height:100vh}#page main{flex:1}
@@ -42,9 +42,8 @@ button:hover{border-color:currentColor}
 #show{padding:0 14px 0 9.5px}
 #hide svg path,#show svg path,#hide svg rect,#show svg rect{stroke:currentColor;stroke-width:1.8;fill:none}
 #topbar{position:sticky;top:0;z-index:2;background:var(--bg);padding:14px max(16px,calc((100% - 1240px)/2),3vw) 8px 10px;display:flex;align-items:center;gap:12px}
-#marks{display:flex;align-items:center;gap:12px;margin-left:auto;color:var(--soft);font-size:15px}
-#marks .tabs{margin:0;padding:3px;background:none;color:var(--ink)}#marks .tabs button{min-width:72px;min-height:38px}
-#marks .tabs button:not([aria-pressed=true]):hover{background:var(--rule)}
+/* With the drawer open on a wide screen the top bar has nothing to show, so the chords move up */
+@media(min-width:900px){#app:not(.shut) #topbar{display:none}#app:not(.shut) main>section:first-child{padding-top:26px}}
 .with{display:flex;align-items:flex-start;gap:4px;margin-bottom:10px}.with .i{margin-right:-10px}
 .pair{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pair.one{grid-template-columns:minmax(0,1fr)}
 .pair button{padding:6px 4px;line-height:1.25}.pair small{display:block;font-size:14px}
@@ -65,11 +64,11 @@ button:hover{border-color:currentColor}
 .gh{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;justify-content:space-between}
 .size{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:14px;color:var(--soft)}
 .size label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
-.size input[type=range]{width:130px;accent-color:#ff6d52;height:44px}
+.size input[type=range]{width:130px;accent-color:#ff7d1f;height:44px}
 @media(max-width:560px){.size input[type=range]{appearance:none;-webkit-appearance:none;background:none}
 .size input::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:color-mix(in srgb,var(--ink) 22%,transparent)}.size input::-moz-range-track{height:8px;border-radius:4px;background:color-mix(in srgb,var(--ink) 22%,transparent)}
-.size input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:#ff6d52}.size input::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:#ff6d52}}
-.size input[type=checkbox]{width:20px;height:20px;accent-color:#ff6d52}
+.size input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:#ff7d1f}.size input::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:#ff7d1f}}
+.size input[type=checkbox]{width:20px;height:20px;accent-color:#ff7d1f}
 .size output{min-width:3.3em;color:var(--ink)}
 .still{cursor:default}#answer:focus{outline:none}
 .cards{display:flex;flex-wrap:wrap;gap:calc(var(--w)*.08);margin-top:8px}
@@ -99,25 +98,23 @@ svg .pos,svg .open{fill:var(--ink)}svg .open{font-weight:400;font-size:10.5px}sv
 /* The light is on the fretboard itself, so it always lines up with the diagram (the card is wider on the left, to
    leave room for fret numbers). Orange glow = your chord. Bold = change to this. Lines, not pale fills, because
    dark-mode extensions recolor fills. */
-.card:not(.hand) svg{overflow:visible}
+.card svg{overflow:visible}
 .board{fill:none;stroke:none;vector-effect:non-scaling-stroke} /* same edge at every chord size */
 .card:not(.still):hover .board{fill:color-mix(in srgb,var(--ink) 9%,transparent)}
 .card.next .board{stroke:var(--ink);stroke-width:3}.card.next .line{stroke:var(--ink)}
 .card.here .board,.card.on .board{fill:none;stroke:var(--hot);stroke-width:3;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--hot) 60%,transparent))}
 .card.here .line,.card.on .line{stroke:color-mix(in srgb,var(--hot) 65%,var(--ink))}
-.cards.lit .card:not(.here,.next,.hand,.inpat):not(:hover,:focus-visible){opacity:.55}
+.cards.lit .card:not(.here,.next,.inpat):not(:hover,:focus-visible){opacity:.55}
 .card:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 @media (prefers-reduced-motion:no-preference){.card{transition:opacity .2s}.fresh .card.next{animation:lit .35s ease-out}@keyframes lit{from{transform:scale(.94);opacity:.5}}}
-.hand{padding:4px 0;display:flex;flex-direction:column}.hand b,.hand small{padding-left:0}
-.hand svg{margin:auto 0 0}
-.quiet{border-color:transparent;font-size:15px;color:var(--soft);text-decoration:underline;text-underline-offset:4px;padding:6px}
+.hand{margin-left:auto;text-align:center;font-size:14px;color:var(--soft)}.hand:empty{display:none}.hand svg{display:block;height:112px;overflow:hidden}#hand-top svg{height:60px}.hand small{display:block}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #app:not(.printing) .tick,#app:not(.printing) #pdf{display:none!important}
 #app:not(.printing) [data-group]{display:none}
 #prep{border-color:var(--soft);margin-left:auto}
 #family{margin-bottom:8px}#v-key .goes{padding-top:20px}.goes h2{font-size:clamp(21px,2.6vw,27px);line-height:1.25}.goes .row{margin-top:10px}
 #bar{position:sticky;bottom:0;margin-top:36px;background:var(--field);color:#fff;--ink:#fff;--bg:#00535a;--rule:#3f8f93;padding:8px max(16px,calc((100% - 1240px)/2),3vw);display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
-#bar .size{color:#fff}#bar .size input{width:clamp(110px,16vw,220px)}#bar span{flex:1 1 150px;font-size:15px}.row i{width:12px}#reset{border-color:transparent;text-decoration:underline;text-underline-offset:4px}#pdf{background:#ff6d52;border-color:#ff6d52;color:#2b0d05;font-weight:600}
+#bar .size{color:#fff}#bar .size input{width:clamp(110px,16vw,220px)}#bar span{flex:1 1 150px;font-size:15px}.row i{width:12px}#reset{border-color:transparent;text-decoration:underline;text-underline-offset:4px}
 [hidden]{display:none!important}
 @media(max-width:899px){
   #app{grid-template-columns:minmax(0,1fr)}#app:not(.shut) #show{display:inline-flex}
@@ -133,7 +130,14 @@ svg .pos,svg .open{fill:var(--ink)}svg .open{font-weight:400;font-size:10.5px}sv
 #tip{position:fixed;z-index:10;width:min(400px,calc(100vw - 24px));max-height:min(70vh,560px);overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border:1.5px solid var(--soft);border-radius:12px;padding:16px 18px 8px;box-shadow:0 10px 34px #0007}
 #tip p{color:var(--ink);margin:0 0 10px}#tip .cards{margin:0 0 8px;--w:80px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 4px}#tip .card{width:auto}
 #tip-x{float:right;border:0;font-size:24px;line-height:1;padding:0;margin:-10px -12px 0 6px}
-#done{display:none}
+#donebar{display:none}
+.cta{background:#fff;border-color:#fff;color:#00434a;font-weight:600}.cta:hover{background:#dff0ee}
+/* Points right, toward the chords waiting behind the drawer */
+@media(max-width:899px){
+  #donebar{display:block;position:sticky;bottom:-18px;margin:auto -18px -18px;padding:10px 38px 18px 18px;background:var(--field)}
+  #done{position:relative;width:100%;height:48px;border:0;border-radius:12px 4px 4px 12px}
+  #done::after{content:"";position:absolute;top:7px;right:-17px;width:34px;height:34px;border-radius:5px;background:inherit;rotate:45deg}
+}
 .gh h2,.gh h3{display:flex;align-items:center}
 /* PHONES, UPRIGHT. The person is out with a guitar and wants help now: pick a key, see what goes together and in
    what order, all on one screen. So the genres and patterns dock at the bottom while the chords scroll above them,
@@ -142,11 +146,10 @@ svg .pos,svg .open{fill:var(--ink)}svg .open{font-weight:400;font-size:10.5px}sv
   /* One chord across: center its fretboard, not the card, which is wider on the left for fret numbers */
   .solo .cards:not(#tip *){justify-content:center}.solo .card{translate:-7.3% 0}
   #app.docked #bar,#bar .paper-only{display:none!important}.cards{column-gap:calc(var(--w)*.05)}
-  #done{display:block;position:sticky;bottom:0;margin-top:auto;box-shadow:0 0 0 10px var(--field),0 12px 0 10px var(--field);background:#ff6d52;border-color:#ff6d52;color:#2b0d05;font-weight:600}
   #tip{left:12px!important;right:12px;top:auto!important;bottom:12px;width:auto}
 }
 @media(max-width:560px) and (min-height:500px){
-  #topbar{padding:8px 12px;gap:4px}#marks .tabs button{min-width:62px}
+  #topbar{padding:8px 12px;gap:4px}
   #v-key .gh:has(#fh){display:none}#topbar+main>section:first-child{padding-top:4px}
   #v-key{display:flex;flex-direction:column}#v-key .goes{margin-top:auto}
   #family{margin-bottom:18px}
@@ -169,7 +172,7 @@ svg .pos,svg .open{fill:var(--ink)}svg .open{font-weight:400;font-size:10.5px}sv
   .goes.less .row,.goes.less .prog>b,.goes.less .seq:not(.sel){display:none}.goes.less .prog{padding:0}
 }
 @media(min-width:561px),(max-height:499px){#more{display:none}}
-@media(max-width:560px){#marks>span{display:none}
+@media(max-width:560px){
   #bar{background:var(--sheet);--ink:light-dark(#0d2b2e,#eaf5f4);color:var(--ink);border-radius:22px 22px 0 0;box-shadow:0 -8px 28px light-dark(#0d2b2e26,#0007);flex-wrap:nowrap;padding:8px 18px}#bar .size{flex:1;color:var(--soft)}#bar .size label{width:100%;white-space:nowrap}#bar .size input{flex:1;width:auto}.goes .size input{flex:1;width:auto}}
 #pdf:disabled{opacity:.45;cursor:default}
 /* PHONES (touch screens up to landscape-phone width): printing is a desktop job, so Print ticks, the
@@ -193,13 +196,13 @@ svg .pos,svg .open{fill:var(--ink)}svg .open{font-weight:400;font-size:10.5px}sv
   <div id="keyopts"><div id="mode"></div>
   <div id="capo" role="group" aria-label="Capo"></div></div>
   <div id="opts"></div>
-  <button id="done">Show my chords</button>
+  <div id="donebar"><button id="done" class="cta">Show my chords</button></div>
 </aside>
 <button id="scrim" aria-label="Close the drawer"></button>
 <div id="page">
-<div id="topbar"><button id="show" aria-controls="drawer"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="3" width="18" height="16" rx="3"/><path d="M8.5 3v16"/></svg><span id="showt">Key and settings</span></button><div id="marks"></div></div>
+<div id="topbar"><button id="show" aria-controls="drawer"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="3" width="18" height="16" rx="3"/><path d="M8.5 3v16"/></svg><span id="showt">Key and settings</span></button><span class="hand" id="hand-top"></span></div>
 <main id="v-key">
-<section><div class="gh"><h2><span id="fh"></span><span id="b-chords"></span></h2><div class="size" data-group="family"></div></div><div class="cards" id="family"></div></section>
+<section><div class="gh"><h2><span id="fh"></span><span id="b-chords"></span></h2><span class="hand" id="hand-key"></span><div class="size" data-group="family"></div></div><div class="cards" id="family"></div></section>
 <section class="goes" id="goes"><button id="more"></button><h2 id="say" aria-live="polite"><span id="nh"></span><span id="b-next"></span></h2>
   <div class="row" id="genres" role="group" aria-label="Genres"></div>
   <div class="gh" id="phead"><h3 id="ph"></h3><div class="size" data-group="patterns"></div></div>
@@ -211,7 +214,7 @@ svg .pos,svg .open{fill:var(--ink)}svg .open{font-weight:400;font-size:10.5px}sv
   <div class="find"><label for="find">Chord name</label><input id="find" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Am7" aria-describedby="found"><p id="found" role="status"></p></div>
   <div id="look"></div></section>
 </main>
-<div id="bar"><div class="size" id="size"></div><span id="count" class="paper-only" role="status"></span><button id="prep" class="paper-only"></button><button id="reset" hidden title="Reset chord size and print ticks">Reset</button><button id="pdf" class="paper-only" hidden>Save PDF to print</button></div>
+<div id="bar"><div class="size" id="size"></div><span id="count" class="paper-only" role="status"></span><button id="prep" class="paper-only"></button><button id="reset" hidden title="Reset chord size and print ticks">Reset</button><button id="pdf" class="cta paper-only" hidden>Save PDF to print</button></div>
 </div></div>
 <div id="tip" hidden><button id="tip-x" aria-label="Close tip">×</button><div id="tip-body" aria-live="polite"></div></div>
 <script src="jspdf.umd.min.js"></script>
@@ -531,23 +534,24 @@ function sizer(g) {
   return (g === 'full' ? slider(g, 'Size on paper') : '') + `<label class="paper-only tick" for="p-${g}"><input type="checkbox" id="p-${g}" data-print="${g}" ${prints(g) ? 'checked' : ''}> Print</label>`;
 }
 const cardHtml = it => it.still ? `<div class="card still"><b>${it.name}</b>${diagram(it.v, it.root, it.type, st)}${it.sub ? `<small>${it.sub}</small>` : ''}</div>` : `<button class="card${it.on ? ' on' : ''}${it.mark ? ' ' + it.mark : ''}${it.keep ? ' inpat' : ''}" data-play="${it.root}|${it.type}"><b>${it.name}</b>${it.mark ? `<span class="vh">${it.mark === 'here' ? 'You are here' : 'Try next'}</span>` : ''}${diagram(it.v, it.root, it.type, st)}${it.sub ? `<small>${it.sub}</small>` : ''}</button>`;
-// handAt puts the finger guide after that many chords, so it sits with them and never moves
-function show(id, title, items, handAt) {
+function show(id, title, items) {
   groups[id] = { title, items };
-  const cards = items.map(cardHtml);
-  if (handAt !== undefined && st.guide) cards.splice(handAt, 0, handCard());
-  $(id).innerHTML = cards.join('');
+  $(id).innerHTML = items.map(cardHtml).join('');
 }
 const item = (root, type, extra) => ({ root, type, v: voicings(root, type)[0], name: full(root, type), ...extra });
 
-// The finger guide: the fretting hand, drawn as one more card beside the chords
-function handCard() {
+// The finger guide: the fretting hand, at the top beside the heading so it never splits the row of chords.
+// Upright phones show just the fingers, in the top bar, where they stay in sight while the chords scroll.
+function drawHand() {
+  document.querySelectorAll('.hand').forEach(e => { e.innerHTML = ''; });
+  if (!st.guide) return;
+  const tips = small.matches, spot = $(tips ? 'hand-top' : st.view === 'key' ? 'hand-key' : 'hand-ways');
   const say = 'Finger guide: ' + FINGERS.slice(1).map(([n, s], i) => `${i + 1} ${n.toLowerCase()} is a ${st.marks === 'color' ? ['blue', 'yellow', 'red', 'purple'][i] + ' circle' : s}`).join(', ');
   const F = [[66, 58, 84], [116, 36, 106], [166, 48, 94], [214, 80, 62]];
   const pass = (c, d) => `<g style="stroke:${c}" stroke-linecap="round" stroke-linejoin="round" fill="none"><path stroke-width="${32 - d}" d="M76 190L22 132"/>${F.map(([x, y, h]) => `<path stroke-width="${40 - d}" d="M${x} ${y}v${h}"/>`).join('')}<path stroke-width="${30 - d}" style="fill:${c}" d="M61 145H219V230H70z"/></g>`;
-  return `<div class="card hand"><b>${st.lefty ? 'Right' : 'Left'} hand</b><svg viewBox="0 10 242 190" role="img" aria-label="${say}"><g ${st.lefty ? 'transform="translate(242 0) scale(-1 1)"' : ''}>${pass('var(--line)', 0)}${pass('var(--bg)', 5)}</g>` +
+  spot.innerHTML = `<svg viewBox="${tips ? (st.lefty ? '2 12 200 104' : '40 12 200 104') : '0 10 242 190'}" role="img" aria-label="${st.lefty ? 'Right' : 'Left'} hand. ${say}"><g ${st.lefty ? 'transform="translate(242 0) scale(-1 1)"' : ''}>${pass('var(--line)', 0)}${pass('var(--bg)', 5)}</g>` +
     F.map(([x, y], i) => `<g transform="translate(${st.lefty ? 242 - x : x} ${y + 4}) scale(1.75)">${markSvg(0, 0, i + 1, false, String(i + 1), st.marks)}</g>`).join('') + '</svg>' +
-    (st.roots ? `<small>${st.marks === 'color' ? 'Ringed' : 'Solid'} = root</small>` : '') + '</div>';
+    (st.roots && !tips ? `<small>${st.marks === 'color' ? 'Ringed' : 'Solid'} = root</small>` : '');
 }
 // Reads names as they appear on song sheets: "Bbm7", "F#", "Gsus", "CM7", "D/F#"
 const ENDINGS = { maj: '|maj|major|M', min: 'm|min|minor|-', 7: '7|dom7', m7: 'm7|min7|-7', maj7: 'maj7|M7|major7|Δ|Δ7|ma7', 5: '5', sus2: 'sus2|2', sus4: 'sus4|sus', add9: 'add9|add2|(add9)', '7sus4': '7sus4|7sus', 6: '6|maj6', m6: 'm6|min6', 9: '9', dim: 'dim|°|o', dim7: 'dim7|°7|o7', m7b5: 'm7♭5|m7(♭5)|min7♭5|ø|ø7', aug: 'aug|+' };
@@ -561,12 +565,12 @@ function readChord(text) {
 function look() {
   const root = t => rootName(st.key, t), name = full(root(st.look), st.look);
   if (document.activeElement !== $('find')) $('find').value = name;
-  $('look').innerHTML = `<div class="grp" id="answer" tabindex="-1"><div class="gh"><h3>Ways to play ${name}</h3><div class="size">${sizer('ways')}</div></div><p>Notes: ${chordNotes(root(st.look), st.look).join('  ')}</p><div class="cards" id="ways"></div></div>
+  $('look').innerHTML = `<div class="grp" id="answer" tabindex="-1"><div class="gh"><h3>Ways to play ${name}</h3><span class="hand" id="hand-ways"></span><div class="size">${sizer('ways')}</div></div><p>Notes: ${chordNotes(root(st.look), st.look).join('  ')}</p><div class="cards" id="ways"></div></div>
     <h2>More ${FLAT[st.key]} chords</h2><p>Tap one to see every way to play it.</p>` +
     SETS.map(([g, n]) => `<div class="grp"><div class="gh"><h3>${n}${INFO[g] ? info(g) : ''}</h3><div class="size">${sizer(g)}</div></div><div class="cards" id="${g}"></div></div>`).join('') +
     `<div class="grp paper-only tick"><div class="gh"><h3>Full chart for paper</h3><div class="size">${sizer('full')}</div></div><p style="margin:0">Adds all 204 chords, every root and type, to your PDF.</p></div>`;
   for (const [g, n, ts] of SETS) show(g, `${FLAT[st.key]}: ${n.toLowerCase()}`, ts.map(t => item(root(t), t, { on: t === st.look })));
-  show('ways', `Ways to play ${name}`, voicings(root(st.look), st.look).map(v => item(root(st.look), st.look, { v, still: true })), voicings(root(st.look), st.look).length);
+  show('ways', `Ways to play ${name}`, voicings(root(st.look), st.look).map(v => item(root(st.look), st.look, { v, still: true })));
 }
 // Plain-language help. Each topic returns its text and, where it helps, example chords to show.
 let open = null;
@@ -583,7 +587,7 @@ const INFO = {
   roots: ['root notes', () => ({ text: ['The root is the note a chord is named after. In every G chord, the root is G.',
     st.roots ? `Look for the ${st.marks === 'color' ? 'marks with a ring around them' : 'solid marks'}. An open string that is a root looks bolder.` : 'Turn this on to mark the roots in every chord.',
     'Use it to move a shape. Pick one with no open strings and slide the whole thing up one fret. The root moves up one fret too, and its new note is the name of your new chord. G becomes A♭.'] })],
-  guide: ['the finger guide', () => ({ text: ['This adds a small picture of your fretting hand beside the chords, with the mark for each finger on it. 1 is your index finger, 2 is middle, 3 is ring and 4 is little.'] })],
+  guide: ['the finger guide', () => ({ text: ['This adds a small picture of your fretting hand above the chords, with the mark for each finger on it. 1 is your index finger, 2 is middle, 3 is ring and 4 is little.'] })],
   chords: ['the chords shown here', () => ({ text: chordTip })],
   color: ['extra color chords', () => { const n = FLAT[st.key]; return { text: ['These swap or add a note to make a basic chord more interesting. sus2 and sus4 replace the note that makes a chord major or minor, so they sound open and unfinished. add9 and 6 sound sweeter, and 9 is a funkier 7.', 'Try sus4 just before the plain major chord and notice how it settles.'], show: [[n, 'sus4'], [n, 'maj'], [n, 'add9'], [n, '9']] }; }],
   tension: ['tense chords', () => { const n = t => [rootName(st.key, t), t]; return { text: ['These sound uneasy on purpose. They are usually passing chords: play one briefly on the way to a chord that feels like home. dim is short for diminished and aug for augmented, meaning one note has been squeezed down or stretched up. m7♭5 shows up mostly in jazz and bossa nova.'], show: [n('dim'), n('dim7'), n('aug')] }; }],
@@ -635,11 +639,11 @@ function render() {
   const inKeyView = st.view === 'key';
   $('v-key').hidden = $('keyopts').hidden = !inKeyView; $('v-chord').hidden = inKeyView;
   const set = (name, ...b) => `<div class="set" role="group" aria-label="${name}"><span>${name}</span><div class="pair">${b.join('')}</div></div>`;
-  $('marks').innerHTML = `<span>Finger marks</span><div class="tabs" role="group" aria-label="Finger marks">${btn(st.marks === 'shape', 'id="o-s" data-set="marks:shape"', 'Shape')}${btn(st.marks === 'color', 'id="o-c" data-set="marks:color"', 'Color')}</div>`;
-  $('opts').innerHTML = set('Label with', btn(st.label === 'fingers', 'id="o-f" data-set="label:fingers"', 'Finger'), btn(st.label === 'notes', 'id="o-n" data-set="label:notes"', 'Note')) +
+  $('opts').innerHTML = set('Mark with', btn(st.marks === 'shape', 'id="o-s" data-set="marks:shape"', 'Shape'), btn(st.marks === 'color', 'id="o-c" data-set="marks:color"', 'Color')) +
+    set('Label with', btn(st.label === 'fingers', 'id="o-f" data-set="label:fingers"', 'Finger'), btn(st.label === 'notes', 'id="o-n" data-set="label:notes"', 'Note')) +
     set('Strum with', btn(!st.lefty, `id="o-r" ${st.lefty ? 'data-flip="lefty"' : ''}`, 'Right'), btn(st.lefty, `id="o-l" ${st.lefty ? '' : 'data-flip="lefty"'}`, 'Left')) +
     `<div class="with"><div class="pair one">${btn(st.roots, 'id="o-root" data-flip="roots"', 'Show root notes')}</div>${info('roots')}</div><div class="with"><div class="pair one">${btn(st.guide, 'id="o-guide" data-flip="guide"', 'Show finger guide')}</div>${info('guide')}</div>`;
-  $('showt').textContent = small.matches && inKeyView ? `Key: ${key}${st.minor ? 'm' : ''}${st.shape ? `, capo ${cap()}` : ''}` : 'Key and settings';
+  $('showt').textContent = small.matches && inKeyView ? `Key: ${key} ${mode}${st.shape ? `, capo ${cap()}` : ''}` : 'Key and settings';
   $('show').setAttribute('aria-label', small.matches && inKeyView ? `${$('showt').textContent}. Change key and settings` : 'Key and settings');
   $('keycap').textContent = inKeyView ? 'Key' : 'Chord starts with';
   $('keys').innerHTML = (inKeyView ? names : FLAT).map((n, i) => btn(i === st.key, `id="k${i}" data-key="${i}"`, n + (inKeyView && st.minor ? 'm' : ''))).join('');
@@ -675,7 +679,7 @@ function render() {
   if (pat >= pats.length) pat = 0;
   const inPat = new Set(small.matches && on ? pats[pat][1].map(([r, t]) => cardFor(cards, r, t)) : []);
   const order = [...inPat, ...cards.filter(k => !inPat.has(k))];
-  show('family', `Chords in ${inKey}`, order.map(k => item(k.root, k.type, { sub: c ? `sounds ${full(spell(key, k.d, semis(k)), k.type)}` : '', mark: k === here ? 'here' : lit.has(k) ? 'next' : '', keep: inPat.has(k) })), 7);
+  show('family', `Chords in ${inKey}`, order.map(k => item(k.root, k.type, { sub: c ? `sounds ${full(spell(key, k.d, semis(k)), k.type)}` : '', mark: k === here ? 'here' : lit.has(k) ? 'next' : '', keep: inPat.has(k) })));
   $('family').classList.toggle('lit', on);
   const lamp = [...lit].map(k => full(k.root, k.type)).join();
   $('family').classList.toggle('fresh', lamp !== lastLit); lastLit = lamp;
@@ -693,7 +697,7 @@ function render() {
   groups.patterns = { title: `Common patterns in ${inKey}`, lines: pats.map(([g, ch]) => [g, ch.map(([r, t]) => full(r, t))]) };
 
   look();
-  arrange(); tally(); save(); drawTip();
+  drawHand(); arrange(); tally(); save(); drawTip();
 }
 const FULL = () => TYPE_IDS.map(t => ({ title: TYPES[t][1], size: sizeOf('full'), items: FLAT.map((_, p) => item(rootName(p, t), t)) }));
 const chosen = () => (st.view === 'key' ? ['family', 'patterns'] : ['ways', 'everyday', 'color', 'tension', 'full']).filter(prints).flatMap(g => g === 'full' ? FULL() : (groups[g].items || groups[g].lines).length ? [{ ...groups[g], size: sizeOf(g) }] : []);
