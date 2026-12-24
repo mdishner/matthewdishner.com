@@ -25,6 +25,7 @@ Opening `index.html` by double-clicking also works for a quick look.
 - **Words:** find the section's `<!-- SECTION: ... -->` comment in `index.html` and edit the text under it.
 - **How I work steps:** edit the `steps` list near the bottom of `index.html`.
 - **Colors:** edit the variables in the `COLOR SCHEMES` block at the top of the styles. After a change, check contrast with any WCAG checker. Body text needs 4.5:1, and large text needs 3:1.
+- **Name, role, skills or links:** also update the `STRUCTURED DATA` block near the top of `index.html`, so search engines read the same facts people see.
 - **Photos:** put the image in `img/`, resize it to 1200–2000px wide, save it as JPEG at quality 70–80, and write alt text that describes it.
 
 ## Before going live
