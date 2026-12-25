@@ -172,6 +172,27 @@ nav .scroll a:hover{color:var(--clay)}
 @media(max-width:760px){.loop,.verbs{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#ring circle.dot{transition:none}}
 
+/* ===== INVITING LIGHT: a glint crosses each button as it scrolls into view, so people notice it can be clicked.
+   The button itself never moves. The script at the bottom adds .lit. Each run is under 5 seconds,
+   and nothing plays for visitors whose device asks for reduced motion. Tune the look here:
+   --glint is the color of the light. Buttons get two passes. The How I work steps get one slow trip:
+   1.8s is how long each step glows, .6s is the wait before the next one starts. */
+:root{--glint:light-dark(#d96a5f,#ffe3d6)}
+.btn,#moreRuby{background-image:linear-gradient(105deg,transparent 38%,var(--glint) 50%,transparent 62%);background-size:260% 100%;background-position:130% 0;background-repeat:no-repeat;transition:box-shadow .25s ease}
+.btn:hover,.btn:focus-visible,#moreRuby:hover,#moreRuby:focus-visible{box-shadow:0 0 0 4px color-mix(in srgb,var(--clay) 35%,transparent)}
+.steps button{transition:box-shadow .25s ease,border-color .25s ease}
+.steps button:hover{border-color:var(--clay);box-shadow:0 0 0 3px color-mix(in srgb,var(--clay) 30%,transparent)}
+#ring .halo{fill:var(--clay);opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+  .btn.lit,#moreRuby.lit{animation:glint 2.3s ease-in-out 2}
+  /* How I work: the light travels step by step, on the circle and the matching buttons together */
+  .loop.lit .steps button{animation:step 1.8s ease-in-out calc(var(--i)*.6s) 1}
+  .loop.lit #ring .halo{animation:halo 1.8s ease-in-out calc(var(--i)*.6s) 1}
+}
+@keyframes glint{0%{background-position:130% 0;box-shadow:0 0 0 0 transparent}25%{box-shadow:0 0 18px 2px color-mix(in srgb,var(--clay) 60%,transparent)}55%,100%{background-position:-30% 0;box-shadow:0 0 0 0 transparent}}
+@keyframes step{0%,100%{box-shadow:0 0 0 0 transparent}45%{border-color:color-mix(in srgb,var(--clay) 65%,var(--line));box-shadow:0 0 0 2px color-mix(in srgb,var(--clay) 25%,transparent)}}
+@keyframes halo{0%,100%{opacity:0}45%{opacity:.3}}
+
 /* ===== CAREER PATH: horizontal road above 1100px, vertical list below ===== */
 .path{background:var(--deep);color:var(--bink)}
 .path h2{color:var(--bink)}
@@ -420,8 +441,8 @@ let cur=0;
 function draw(){
   ring.innerHTML='<circle cx="180" cy="180" r="120" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="6 6"/>'+
   pos.map(([x,y],i)=>{const on=i===cur,lx=x+(x>200?-0:0),ly=y+(y<180?-24:34);
-    return `<circle class="dot" data-i="${i}" cx="${x}" cy="${y}" r="${on?16:10}" fill="${on?'var(--clay)':'var(--sky)'}"/><text x="${x}" y="${ly}" text-anchor="middle" font-weight="${on?600:400}">${steps[i].k}</text>`}).join('');
-  tabs.innerHTML=steps.map((s,i)=>`<button role="tab" id="tab-${i}" aria-selected="${i===cur}" data-i="${i}">${s.k}</button>`).join('');
+    return `<circle class="halo" style="--i:${i}" cx="${x}" cy="${y}" r="${on?25:19}"/><circle class="dot" data-i="${i}" cx="${x}" cy="${y}" r="${on?16:10}" fill="${on?'var(--clay)':'var(--sky)'}"/><text x="${x}" y="${ly}" text-anchor="middle" font-weight="${on?600:400}">${steps[i].k}</text>`}).join('');
+  tabs.innerHTML=steps.map((s,i)=>`<button role="tab" style="--i:${i}" id="tab-${i}" aria-selected="${i===cur}" data-i="${i}">${s.k}</button>`).join('');
   const s=steps[cur];
   panel.innerHTML=`<h3>${s.t}</h3><p>${s.d}</p><div class="ex"><b>On the map project</b>${s.ex}</div>`;
 }
@@ -430,6 +451,15 @@ function pick(e){const i=e.target.closest('[data-i]');if(i){cur=+i.dataset.i;dra
 ring.addEventListener('click',pick);tabs.addEventListener('click',pick);
 tabs.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){cur=(cur+(e.key==='ArrowRight'?1:steps.length-1))%steps.length;draw();document.getElementById('tab-'+cur).focus()}});
 draw();
+}
+// Inviting light: play the glint each time a button (or the How I work steps) scrolls into view.
+// Once someone uses one, its light stops for the rest of the visit.
+{
+const watch=[...document.querySelectorAll('.btn,#moreRuby')].map(b=>[b,b]);
+watch.push([document.getElementById('tabs'),document.querySelector('.loop')]); // seen, then lit
+const lights=new Map(watch);
+const seen=new IntersectionObserver(es=>es.forEach(e=>lights.get(e.target).classList.toggle('lit',e.isIntersecting)),{threshold:1,rootMargin:'0px 0px -10% 0px'});
+lights.forEach((lit,el)=>{seen.observe(el);lit.addEventListener('click',e=>{if(lit===el||e.target.closest('[data-i]')){seen.unobserve(el);lit.classList.remove('lit')}})});
 }
 // More Ruby: each click shows a random Ruby photo (never the same one twice in a row).
 // To add a photo: put a 1200px JPEG in img/ruby/ and add a line here with its file name and a short description.
