@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matthew Dishner brand sheet</title>
-<meta name="claude:search" content="A brand sheet (style guide, brand board) for a personal website, the kind a marketing team approves before UI design starts. It shows the inspiration photo and vintage motorcycle tank colors, five color directions to compare in light and dark, the approved palette with copyable hex values, measured contrast results, typefaces, stripes, shapes, voice and the sign-off. Turquoise and New Mexico red clay with soft 1970s serif headings.">
+<meta name="claude:search" content="A brand sheet (style guide, brand board) for a personal website, the kind a marketing team approves before UI design starts. It shows the inspiration photo and vintage motorcycle tank colors, five color directions to compare in light and dark, a second round of ten options with the client's call on each, the approved palette with copyable hex values, measured contrast results, typefaces, stripes, shapes, voice and the sign-off. Turquoise and New Mexico red clay with soft 1970s serif headings.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -95,6 +95,15 @@ figcaption{font-size:15px;color:var(--bsoft);margin-top:12px}
 .mini footer{background:var(--foot);color:var(--fink);padding:18px 28px;font-size:15px}.mini footer b{color:var(--fhead)}
 .modes{font-weight:600;margin-bottom:8px}
 
+/* Round two: the ten options, grouped by pass, with the client's call on each group */
+#round2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 28px;margin-top:20px}
+#round2 ul{list-style:none;margin:0;padding:0}
+#round2 li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:16px}
+#round2 i{display:grid;grid-template-columns:2fr 1fr;height:34px;border-radius:10px;overflow:hidden}
+#round2 li.won{font-weight:600}
+#round2 p{font-size:16px;color:var(--soft);margin:10px 0 0}
+@media(max-width:900px){#round2{grid-template-columns:minmax(0,1fr)}}
+
 /* Palette: two boards, one paint chip per role. Chips copy their hex. */
 .board{border:1px solid var(--line);border-radius:28px;overflow:hidden;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .board button{font:inherit;font-size:15px;line-height:1.35;text-align:left;border:0;cursor:pointer;padding:16px 20px;min-height:92px;display:flex;flex-direction:column;justify-content:flex-end}
@@ -173,24 +182,32 @@ pre{overflow-x:auto;background:var(--foot);color:var(--fink);border-radius:20px;
 <div class="stripes" aria-hidden="true"></div>
 
 <section class="band" id="inspiration"><div class="wrap">
-  <h2>It started with motorcycle paint</h2>
-  <p class="lede">The brief was retro-futurism in a 1970s palette, "think old school Tupperware", that works in light and dark. I sent the studio photos of vintage Hondas with one instruction: only look at the paint.</p>
+  <h2>Motorcycle paint, then New Mexico</h2>
+  <p class="lede">The brief was retro-futurism in a 1970s palette, "think old school Tupperware", that works in light and dark. I sent the studio photos of vintage Hondas with one instruction: only look at the paint. For the second round I sent turquoise, silver and two green cars from 1970 ads.</p>
   <ul id="tanks"></ul>
   <p class="small" style="margin-top:24px">Colors sampled from the reference photos. The photos belong to other people, so the tanks are drawn here instead.</p>
   <div class="two">
     <div class="pull"><h3>What we took</h3><p>The stripes. Three bands of paint became the divider that runs through the whole site, and the only decoration it needs. The soft headings and rounded shapes come from the same era.</p></div>
     <div class="pull"><h3>What we left out</h3><p>Lime, blue and candy red all at once. Every tank color together reads as a toy box, so the first round held them back. Red came back on its own, much quieter, and later moved to my guitar app. This site took turquoise and red clay.</p></div>
   </div>
-  <div class="pull" style="margin-top:36px"><h3>The swatch that led round one</h3>
-    <div class="swatches" role="img" aria-label="Five client colors: slate #1b3035, deep teal #074552, harvest gold #a77715, copper #88561b and near-black #242520"><i style="background:#1b3035"></i><i style="background:#074552"></i><i style="background:#a77715"></i><i style="background:#88561b"></i><i style="background:#242520"></i></div>
-    <p class="small" style="margin-top:10px">Slate #1b3035, deep teal #074552, harvest gold #a77715, copper #88561b, near-black #242520</p></div>
+  <div class="two">
+    <div class="pull"><h3>The swatch that led round one</h3>
+      <div class="swatches" role="img" aria-label="Five client colors: slate, deep teal, harvest gold, copper and near-black"><i style="background:#1b3035"></i><i style="background:#074552"></i><i style="background:#a77715"></i><i style="background:#88561b"></i><i style="background:#242520"></i></div>
+      <p class="small" style="margin-top:10px">Slate #1b3035, deep teal #074552, harvest gold #a77715, copper #88561b, near-black #242520</p></div>
+    <div class="pull"><h3>The colors that won round two</h3>
+      <div class="swatches" style="grid-template-columns:repeat(4,minmax(0,1fr))" role="img" aria-label="Four colors: turquoise, sand, bright clay and deep red clay"><i style="background:#2bb8dc"></i><i style="background:#f3dfc4"></i><i style="background:#e56f2c"></i><i style="background:#8c3a1f"></i></div>
+      <p class="small" style="margin-top:10px">Turquoise #2bb8dc, sand #f3dfc4, bright clay #e56f2c, deep red clay #8c3a1f</p></div>
+  </div>
 </div></section>
 
 <section class="band tint" id="directions"><div class="wrap">
-  <h2>Five directions, one choice</h2>
-  <p class="lede">Each one was built on the real page, not on a mood board, so the comparison was fair. The fifth came later, when this site and Wanderlick started to look alike. Pick one to see it in both modes.</p>
+  <h2>Two rounds, one choice</h2>
+  <p class="lede">Every option was built on the real page, not on a mood board, so the comparison was fair. Round one had four directions and Subtle red won. Then Wanderlick, my guitar app, started wearing the same red, so round two gave this site its own colors. Pick one to see it in both modes.</p>
   <div id="options"></div>
   <div id="previews" aria-live="polite"></div>
+  <div class="pull"><h3>Round two: ten options, live in about 20 minutes</h3>
+    <p>Three quick passes on the live page's own layout. Each one started from what I said about the last.</p>
+    <div id="round2"></div></div>
 </div></section>
 
 <section class="band" id="palette"><div class="wrap">
@@ -275,7 +292,7 @@ pre{overflow-x:auto;background:var(--foot);color:var(--fink);border-radius:20px;
         <li>Contrast results they can test against</li>
         <li>Two typefaces with sizes and weights</li>
         <li>Rules for stripes, buttons, corners, photos and voice</li>
-        <li>The directions we turned down, and why</li>
+        <li>The options we turned down, and why</li>
       </ul>
       <p style="margin-top:20px"><button class="pill" id="copyCss" type="button">Copy the color code</button></p>
     </div>
@@ -316,6 +333,12 @@ const options=[
  ['red','Subtle red','Calm and professional. Red only where it counts.','Now belongs to Wanderlick, so the two looked alike.'],
  ['mesa','Sleeping Beauty mesa','Strong sense of place: turquoise on New Mexico sandstone.','The theme can upstage the work.'],
  ['gaga','Gaga 70s','The most memorable: disco pink, chrome and lime.','Risky with conservative healthcare teams.']];
+// Round two passes: title, options [name, band color, button color, won?], what the client said
+const passes=[
+ ['Pass one: change the buttons',[['Teal buttons only','#2b3a42','#0b6570'],['Avocado','#2c4a32','#adc05f'],['Harvest gold','#4d3719','#dda02b'],['Turquoise + adobe','#6a3c2b','#2bb8dc'],['Avocado + turquoise','#2c4a32','#2bb8dc']],'My call: the turquoise is right, the browns are boring.'],
+ ['Pass two: brighter greens',[['Avocado, turquoise + clay','#33573a','#2bb8dc']],'My call: step back. Avocado works with harvest gold, not with turquoise. So what does?'],
+ ['Pass three: what goes with turquoise',[['Silver','#25272a','#2bb8dc'],['Desert dusk','#55305e','#2bb8dc'],['Deep blue','#0a566a','#2bb8dc'],['Red clay','#8c3a1f','#2bb8dc',1]],'My call: red clay. The studio had recommended deep blue. I then asked for a deeper clay, so the bright stripe would stand out.']];
+$('round2').innerHTML=passes.map(([t,o,say])=>`<div><div class="modes">${t}</div><ul>${o.map(([n,a,b,w])=>`<li${w?' class="won"':''}><i><span style="background:${a}"></span><span style="background:${b}"></span></i><span>${n}${w?', approved':''}</span></li>`).join('')}</ul><p>${say}</p></div>`).join('');
 let pick='clay';
 $('options').innerHTML=options.map(([k,n,good,bad])=>`<button type="button" id="opt-${k}" data-k="${k}"><i class="stripes" style="${vars(k,0)}"></i><span class="serif">${n}</span><span class="why"><em>For:</em> ${good}</span><span><em>Against:</em> ${bad}</span>${k==='clay'?'<span class="ok">Approved</span>':k==='red'?'<span class="ok">Approved first, then replaced</span>':''}</button>`).join('');
 const mini=dark=>`<div><div class="modes">${dark?'Dark':'Light'}</div><div class="mini" style="${vars(pick,dark)}">
