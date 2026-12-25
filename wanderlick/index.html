@@ -194,10 +194,13 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
   .goes .row button,.goes .seq button{border-color:transparent;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:14px}
   .goes .row{flex-wrap:nowrap;overflow-x:auto;margin:0 -14px;padding:2px 14px 10px;scrollbar-width:none;mask-image:linear-gradient(90deg,transparent,#000 14px calc(100% - 28px),transparent)}.goes .row button{flex:none}
   .goes .row button[aria-pressed=true],.goes .seq .here{background:var(--on);border-color:var(--hot);color:var(--on-ink)}
-  #patterns{max-height:174px;overflow-y:auto;overscroll-behavior:contain}
+  #patterns{max-height:174px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}#patterns.cut{mask-image:linear-gradient(#000 calc(100% - 34px),transparent)}
   .prog{padding:0;gap:2px}.prog+.prog{border:0;padding-top:6px}.prog>b{font-size:15px;padding-left:6px}
   .goes .seq{flex-wrap:nowrap;margin:0;width:100%;gap:4px;padding:4px;border-radius:18px}.goes .seq.sel{background:color-mix(in srgb,var(--hot) 13%,transparent)}
   .goes .seq button{flex:1;min-width:0;padding:4px 2px;font-size:16px}.goes .seq .here{border-width:2px}
+  /* A long pattern in one row. Names shrink a little so seven boxes fit a small phone */
+  .goes .runs{gap:3px}.goes .runs button{min-height:48px;font-size:14px;line-height:1.2;letter-spacing:-.02em}.goes .runs small{display:block;font-size:11px;letter-spacing:0;white-space:nowrap}
+  @media(max-width:380px){.goes .seq button{padding-inline:0;font-size:15px;letter-spacing:-.02em}.goes .runs button{font-size:14px}}
   /* Pulled down: just the chord size and the pattern being played */
   .goes.less .row,.goes.less .prog>b,.goes.less .seq:not(.sel){display:none}.goes.less .prog{padding:0}
 }
@@ -716,13 +719,19 @@ function render() {
   $('ph').textContent = on ? `Common ${st.genres.length === 1 ? st.genres[0] + ' ' : ''}patterns in ${inKey}` : '';
   $('patterns').innerHTML = st.genres.map(g => `<div class="prog">${st.genres.length > 1 ? `<b>${g}</b>` : ''}${pats.filter(p => p[0] === g).map(([, ch]) => {
     const i = pats.findIndex(p => p[1] === ch), sel = i === pat ? ' sel' : '';
+    // Twelve boxes fill half a phone, so there a long pattern is one row: a box per chord change, with how many bars it lasts
+    if (ch.length > 4 && small.matches) {
+      const runs = [];
+      for (const [r, t] of ch) { const l = runs.at(-1); if (l && l.r === r && l.t === t) l.n++; else runs.push({ r, t, n: 1 }); }
+      return `<div class="seq runs${sel}" role="group" aria-label="${ch.length} bars">${runs.map(({ r, t, n }) => `<button data-pat="${i}"${cardFor(cards, r, t) === here ? ' class="here"' : ''} data-play="${r}|${t}">${full(r, t)}<small>${n} bar${n > 1 ? 's' : ''}</small></button>`).join('')}</div>`;
+    }
     const b = ch.map(([r, t]) => `<button data-pat="${i}"${cardFor(cards, r, t) === here ? ' class="here"' : ''} data-play="${r}|${t}">${full(r, t)}</button>`);
     return ch.length > 4 ? `<div class="seq blues${sel}" role="group" aria-label="12 bars, one box per bar">${b.join('')}</div>` : `<div class="seq${sel}">${b.join('<span aria-hidden="true">→</span>')}</div>`;
   }).join('')}</div>`).join('');
   groups.patterns = { title: `Common patterns in ${inKey}`, lines: pats.map(([g, ch]) => [g, ch.map(([r, t]) => full(r, t))]) };
 
   look();
-  arrange(); tally(); save(); drawTip();
+  arrange(); fade(); tally(); save(); drawTip();
 }
 const FULL = () => TYPE_IDS.map(t => ({ title: TYPES[t][1], size: sizeOf('full'), items: FLAT.map((_, p) => item(rootName(p, t), t)) }));
 const chosen = () => (st.view === 'key' ? ['family', 'patterns'] : ['ways', 'everyday', 'color', 'tension', 'full']).filter(prints).flatMap(g => g === 'full' ? FULL() : (groups[g].items || groups[g].lines).length ? [{ ...groups[g], size: sizeOf(g) }] : []);
@@ -825,10 +834,10 @@ document.addEventListener('click', async e => {
   if (d.play) {
     const [r, t] = d.play.split('|');
     const box = b.closest('.cards,#patterns'), y = b.getBoundingClientRect().top, id = box.id, n = [...box.querySelectorAll('[data-play]')].indexOf(b);
-    if (st.view === 'key') { const p = +(d.pat ?? pat); if (st.root === r && st.type === t && p === pat) return; st.root = r; st.type = t; pat = p; }
+    if (st.view === 'key') { const p = +(d.pat ?? pat); if (st.root === r && st.type === t && p === pat) { if (small.matches && id === 'patterns') toChord(); return; } st.root = r; st.type = t; pat = p; }
     else { $('found').textContent = ''; st.look = t; render(); $('answer').scrollIntoView({ block: 'start' }); $('answer').focus({ preventScroll: true }); return; }
     render();
-    if (small.matches && id === 'patterns') { $(id).querySelectorAll('[data-play]')[n].focus({ preventScroll: true }); scrollTo(0, 0); return; } // the pattern's chords are now at the top
+    if (small.matches && id === 'patterns') { $(id).querySelectorAll('[data-play]')[n].focus({ preventScroll: true }); toChord(); return; }
     // Keep the tapped chord still if the page above it changed height
     const same = id ? $(id).querySelectorAll('[data-play]')[n] : null;
     if (same) { scrollBy(0, same.getBoundingClientRect().top - y); same.focus({ preventScroll: true }); }
@@ -843,9 +852,18 @@ document.addEventListener('click', async e => {
   const id = b.id, top = b.getBoundingClientRect().top;
   render(); if (id) $(id)?.focus({ preventScroll: true });
   // A genre can add chords above its own button: keep the button under the finger
-  if (d.genre && small.matches) scrollTo(0, 0);
+  if (d.genre && small.matches) toChord();
   else if (d.genre) scrollBy(0, $(id).getBoundingClientRect().top - top);
 });
+// Several genres make a list longer than the dock: fade its last row while there is more to scroll to
+const fade = () => { const p = $('patterns'); p.classList.toggle('cut', p.scrollHeight - p.clientHeight - p.scrollTop > 4); };
+$('patterns').addEventListener('scroll', fade, { passive: true });
+// Upright phones: bring the chosen chord into the space between the top bar and the dock. The top of the page wins if it shows there.
+function toChord() {
+  const card = $('family').querySelector('.card.here') || $('family').querySelector('.here'); scrollTo(0, 0); if (!card) return;
+  const c = card.getBoundingClientRect(), top = $('topbar').getBoundingClientRect().bottom;
+  if (c.bottom > $('goes').getBoundingClientRect().top) scrollBy(0, c.top - top - 4);
+}
 // The drawer remembers being hidden on wide screens. On narrow ones it opens over the page and starts closed.
 const narrow = matchMedia('(max-width:899px)');
 const drawer = (on, focus) => {
@@ -874,7 +892,7 @@ sizers(); render(); small.addEventListener('change', render);
 if (isNew) openStart();
 // The handle works by tap or by swiping it down and up
 let swiped = false, from = null;
-const fold = less => { st.less = less; arrange(); save(); };
+const fold = less => { st.less = less; arrange(); fade(); save(); };
 $('more').addEventListener('pointerdown', e => { from = e.clientY; swiped = false; $('more').setPointerCapture(e.pointerId); });
 $('more').addEventListener('pointerup', e => { const dy = e.clientY - from; if (from !== null && Math.abs(dy) > 14) { swiped = true; fold(dy > 0); } from = null; });
 $('more').addEventListener('pointercancel', () => { from = null; });
