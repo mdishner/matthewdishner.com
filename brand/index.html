@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matthew Dishner brand sheet</title>
-<meta name="claude:search" content="A brand sheet (style guide, brand board) for a personal website, the kind a marketing team approves before UI design starts. It shows the inspiration photo and vintage motorcycle tank colors, four color directions to compare in light and dark, the approved palette with copyable hex values, measured contrast results, typefaces, stripes, shapes, voice and the sign-off. Warm paper and charcoal with a subtle red and soft 1970s serif headings.">
+<meta name="claude:search" content="A brand sheet (style guide, brand board) for a personal website, the kind a marketing team approves before UI design starts. It shows the inspiration photo and vintage motorcycle tank colors, five color directions to compare in light and dark, the approved palette with copyable hex values, measured contrast results, typefaces, stripes, shapes, voice and the sign-off. Turquoise and New Mexico red clay with soft 1970s serif headings.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..700,0..100,0..1&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <!--
   Brand sheet for matthewdishner.com. One page, no build step. Lives at /brand/ beside the main site.
-  Colors: the SCHEMES object in the script holds all four directions and must match the main site's COLOR SCHEMES block.
+  Colors: the SCHEMES object in the script holds all five directions and must match the main site's COLOR SCHEMES block.
   The script turns SCHEMES into CSS variables, so the palette, previews and contrast table always show the same values.
   Motorcycle tanks are drawn here (the #tank symbol). The reference photos belong to other people, so they are not published.
 -->
 <style>
-/* This page wears the approved scheme (Subtle red). Same variables as the main site. */
-:root{color-scheme:light dark;--bg:light-dark(#f5f1ea,#1c1a19);--ink:light-dark(#1f1d1b,#f1ebe0);--soft:light-dark(#5a554e,#b9b0a2);--sky:light-dark(#2b3a42,#b9c8d0);--clay:light-dark(#a3201d,#ef6a5e);--gold:light-dark(#6e5a3a,#d9c29a);--deep:light-dark(#2b3a42,#262c30);--foot:light-dark(#1c1a19,#121110);--line:light-dark(#ddd5c8,#3a3532);--tint:light-dark(#ebe4d8,#262321);--bink:#f1ebe0;--bsoft:#c9d1d5;--bhi:light-dark(#f0a29b,#ef8a80);--fink:#f1ebe0;--fhead:light-dark(#f0a29b,#ef8a80);--s1:#a3201d;--s2:#e8dcc4;--s3:#2b3a42}
+/* This page wears the approved scheme (Turquoise and red clay). Same variables as the main site. */
+:root{color-scheme:light dark;--bg:light-dark(#fbf1e6,#1b1a1d);--ink:light-dark(#241a18,#f5ece2);--soft:light-dark(#62504a,#bfb5b0);--sky:light-dark(#8f3a18,#f2a57c);--clay:light-dark(#0a6076,#4cc4e4);--gold:light-dark(#9a3f18,#f29a68);--deep:light-dark(#8c3a1f,#74301c);--foot:light-dark(#2a2126,#100e10);--line:light-dark(#ecd3bd,#3b373c);--tint:light-dark(#f8e0cb,#26242a);--bink:#fff5ea;--bsoft:#ffe9d9;--bhi:#ffeccb;--fink:#f3f1ea;--fhead:#74d4ec;--cta:#2bb8dc;--ctaink:#0c242c;--glint:#c9f2fc;--s1:#2bb8dc;--s2:#f3dfc4;--s3:#e56f2c}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:76px}
@@ -36,7 +36,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .deep{background:var(--deep);color:var(--bink)}.deep .lede{color:var(--bsoft)}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px)}
 .small{font-size:15px;color:var(--soft)}
-.stripes{height:24px;background:linear-gradient(180deg,var(--s1) 0 8px,var(--s2) 8px 16px,var(--s3) 16px 24px)}
+.stripes{height:24px;background:linear-gradient(180deg,var(--s1) 0 8px,var(--s2) 8px 13px,var(--s3) 13px 24px)}
 
 /* Top bar */
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
@@ -68,7 +68,7 @@ figcaption{font-size:15px;color:var(--bsoft);margin-top:12px}
 .pull h3{margin-top:4px}
 
 /* Directions: four choices, then the same page in light and dark */
-#options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:32px 0 24px}
+#options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:32px 0 24px}
 #options button{font:inherit;font-size:15px;line-height:1.45;text-align:left;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:22px;padding:0 0 16px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
 #options button[aria-pressed=true]{border-color:var(--ink)}
 #options .stripes{align-self:stretch;margin-bottom:14px}
@@ -91,7 +91,7 @@ figcaption{font-size:15px;color:var(--bsoft);margin-top:12px}
 .mini .n{font-size:38px;color:var(--gold)}
 .mini p{font-size:16px;color:var(--soft);margin:0 0 12px}
 .mini .link{color:var(--sky);text-decoration:underline}
-.mini .go{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:999px;background:var(--clay);color:var(--bg);font-weight:600;font-size:15px}
+.mini .go{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:999px;background:var(--cta);color:var(--ctaink);font-weight:600;font-size:15px}
 .mini footer{background:var(--foot);color:var(--fink);padding:18px 28px;font-size:15px}.mini footer b{color:var(--fhead)}
 .modes{font-weight:600;margin-bottom:8px}
 
@@ -117,7 +117,7 @@ figcaption{font-size:15px;color:var(--bsoft);margin-top:12px}
 /* Type and shape */
 .spec{border-top:1px solid var(--line);padding:18px 0}
 .spec small{color:var(--soft);font-size:14px;display:block;margin-bottom:4px}
-.pill{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:999px;background:var(--clay);color:var(--bg);font-weight:600;font-size:15px;border:0;cursor:pointer;font-family:inherit}
+.pill{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:999px;background:var(--cta);color:var(--ctaink);font-weight:600;font-size:15px;border:0;cursor:pointer;font-family:inherit}
 .shape{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px;align-items:center;padding:22px 0;border-top:1px solid var(--line)}
 .shape p{margin:0}
 @media(max-width:480px){.shape{grid-template-columns:minmax(0,1fr)}}
@@ -130,7 +130,7 @@ details{margin-top:22px}summary{cursor:pointer;padding:10px 0;font-weight:600}
 pre{overflow-x:auto;background:var(--foot);color:var(--fink);border-radius:20px;padding:20px;font-size:14px;line-height:1.55}
 #say{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 20px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s}
 #say.on{opacity:1}
-.end{background:var(--foot);color:var(--fink)}.end a{color:var(--fhead)}
+.end{background:var(--foot);color:var(--fink)}.end a{color:var(--fhead)}.end a:focus-visible{outline-color:var(--fhead)}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#say{transition:none}}
 </style>
 </head>
@@ -160,14 +160,14 @@ pre{overflow-x:auto;background:var(--foot);color:var(--fink);border-radius:20px;
     <h1>Brand sheet</h1>
     <p>What a marketing team approves before anyone designs a screen: where the look comes from, the colors, the tests and the rules. This one is for matthewdishner.com.</p>
     <dl>
-      <dt>Scheme</dt><dd>Subtle red</dd>
-      <dt>Status</dt><dd>Approved December 20, 2026</dd>
+      <dt>Scheme</dt><dd>Turquoise and red clay</dd>
+      <dt>Status</dt><dd>Approved December 24, 2026. Replaces Subtle red, December 20.</dd>
       <dt>Roles</dt><dd>I played the client. Claude was the design studio.</dd>
     </dl>
   </div>
   <figure>
     <img src="img/beanie.jpg" width="1400" height="1050" alt="Snowy selfie of Matthew in a red knit beanie and charcoal jacket, with Ruby smiling beside him against a pale stone wall">
-    <figcaption>Ruby's first snow. Pale stone, charcoal and one red hat: that's the scheme that won.</figcaption>
+    <figcaption>Ruby's first snow. Pale stone, charcoal and one red hat led to the first approved scheme. My guitar app wears those colors now.</figcaption>
   </figure>
 </div></header>
 <div class="stripes" aria-hidden="true"></div>
@@ -179,7 +179,7 @@ pre{overflow-x:auto;background:var(--foot);color:var(--fink);border-radius:20px;
   <p class="small" style="margin-top:24px">Colors sampled from the reference photos. The photos belong to other people, so the tanks are drawn here instead.</p>
   <div class="two">
     <div class="pull"><h3>What we took</h3><p>The stripes. Three bands of paint became the divider that runs through the whole site, and the only decoration it needs. The soft headings and rounded shapes come from the same era.</p></div>
-    <div class="pull"><h3>What we left out</h3><p>Lime, blue and candy red all at once. Every tank color together reads as a toy box, so the first round held them back. Red came back later, on its own and much quieter.</p></div>
+    <div class="pull"><h3>What we left out</h3><p>Lime, blue and candy red all at once. Every tank color together reads as a toy box, so the first round held them back. Red came back on its own, much quieter, and later moved to my guitar app. This site took turquoise and red clay.</p></div>
   </div>
   <div class="pull" style="margin-top:36px"><h3>The swatch that led round one</h3>
     <div class="swatches" role="img" aria-label="Five client colors: slate #1b3035, deep teal #074552, harvest gold #a77715, copper #88561b and near-black #242520"><i style="background:#1b3035"></i><i style="background:#074552"></i><i style="background:#a77715"></i><i style="background:#88561b"></i><i style="background:#242520"></i></div>
@@ -187,15 +187,15 @@ pre{overflow-x:auto;background:var(--foot);color:var(--fink);border-radius:20px;
 </div></section>
 
 <section class="band tint" id="directions"><div class="wrap">
-  <h2>Four directions, one choice</h2>
-  <p class="lede">Each direction was built on the real page, not on a mood board, so the comparison was fair. Pick one to see it in both modes.</p>
+  <h2>Five directions, one choice</h2>
+  <p class="lede">Each one was built on the real page, not on a mood board, so the comparison was fair. The fifth came later, when this site and Wanderlick started to look alike. Pick one to see it in both modes.</p>
   <div id="options"></div>
   <div id="previews" aria-live="polite"></div>
 </div></section>
 
 <section class="band" id="palette"><div class="wrap">
   <h2>The approved palette</h2>
-  <p class="lede">Calm neutrals do most of the work. Red appears only where it counts: labels, the main button and the stripes. Select a color to copy it.</p>
+  <p class="lede">Red clay sets the place. Turquoise is saved for what you can press, plus small labels and a stripe, so buttons are easy to spot. Select a color to copy it.</p>
   <div class="two" id="boards" style="margin-top:32px"></div>
 </div></section>
 
@@ -239,7 +239,7 @@ pre{overflow-x:auto;background:var(--foot);color:var(--fink);border-radius:20px;
   <h2>Shape, photos and voice</h2>
   <div class="two">
     <div>
-      <div class="shape"><div class="stripes"></div><p><b>Tank stripes.</b> Three flat bands, 8px each: red, cream, charcoal blue. Full width, under the opening and above the footer.</p></div>
+      <div class="shape"><div class="stripes"></div><p><b>Tank stripes.</b> Three flat bands: turquoise 8px, sand 5px and red clay 11px. Uneven on purpose. Full width, under the opening and above the footer.</p></div>
       <div class="shape"><div><span class="pill">Explore the map</span></div><p><b>Pill buttons.</b> Fully rounded and at least 44px tall, so they're easy to tap.</p></div>
       <div class="shape"><div style="height:110px;background:var(--bg);border-radius:28px"></div><p><b>Soft corners.</b> 28px on cards and photos, like the lid of a Tupperware bowl.</p></div>
     </div>
@@ -262,9 +262,9 @@ pre{overflow-x:auto;background:var(--foot);color:var(--fink);border-radius:20px;
     <div class="sign">
       <div class="serif">Approved</div>
       <dl>
-        <dt>Decision</dt><dd>Subtle red is the default scheme, in light and dark.</dd>
-        <dt>Approved by</dt><dd>Matthew Dishner, as the client, December 20, 2026</dd>
-        <dt>Why this one</dt><dd>The site's first job is to land a product role. Calm neutrals let the work and the photos lead, and one accent is simple to apply everywhere.</dd>
+        <dt>Decision</dt><dd>Turquoise and red clay is the scheme, in light and dark.</dd>
+        <dt>Approved by</dt><dd>Matthew Dishner, as the client, December 24, 2026</dd>
+        <dt>Why this one</dt><dd>This site and Wanderlick shared the same red, slate and paper. Now each has its own look. Turquoise and red clay sit across from each other on the color wheel, so the buttons stand out.</dd>
         <dt>Before any change</dt><dd style="margin:0">A new color gets a contrast test before it ships.</dd>
       </dl>
     </div>
@@ -275,7 +275,7 @@ pre{overflow-x:auto;background:var(--foot);color:var(--fink);border-radius:20px;
         <li>Contrast results they can test against</li>
         <li>Two typefaces with sizes and weights</li>
         <li>Rules for stripes, buttons, corners, photos and voice</li>
-        <li>The three directions we turned down, and why</li>
+        <li>The directions we turned down, and why</li>
       </ul>
       <p style="margin-top:20px"><button class="pill" id="copyCss" type="button">Copy the color code</button></p>
     </div>
@@ -288,13 +288,16 @@ pre{overflow-x:auto;background:var(--foot);color:var(--fink);border-radius:20px;
 <script>
 {
 const $=id=>document.getElementById(id);
-// All four directions: token:[light,dark]. A single value is used in both modes. s1-s3 are the stripes.
+// All five directions: token:[light,dark]. A single value is used in both modes. s1-s3 are the stripes.
 const SCHEMES={
+ clay:{bg:['#fbf1e6','#1b1a1d'],ink:['#241a18','#f5ece2'],soft:['#62504a','#bfb5b0'],sky:['#8f3a18','#f2a57c'],clay:['#0a6076','#4cc4e4'],gold:['#9a3f18','#f29a68'],deep:['#8c3a1f','#74301c'],foot:['#2a2126','#100e10'],line:['#ecd3bd','#3b373c'],tint:['#f8e0cb','#26242a'],bink:['#fff5ea'],bsoft:['#ffe9d9'],bhi:['#ffeccb'],fink:['#f3f1ea'],fhead:['#74d4ec'],cta:['#2bb8dc'],ctaink:['#0c242c'],glint:['#c9f2fc'],s1:['#2bb8dc'],s2:['#f3dfc4'],s3:['#e56f2c']},
  red:{bg:['#f5f1ea','#1c1a19'],ink:['#1f1d1b','#f1ebe0'],soft:['#5a554e','#b9b0a2'],sky:['#2b3a42','#b9c8d0'],clay:['#a3201d','#ef6a5e'],gold:['#6e5a3a','#d9c29a'],deep:['#2b3a42','#262c30'],foot:['#1c1a19','#121110'],line:['#ddd5c8','#3a3532'],tint:['#ebe4d8','#262321'],bink:['#f1ebe0'],bsoft:['#c9d1d5'],bhi:['#f0a29b','#ef8a80'],fink:['#f1ebe0'],fhead:['#f0a29b','#ef8a80'],s1:['#a3201d'],s2:['#e8dcc4'],s3:['#2b3a42']},
  tupperware:{bg:['#f3ead7','#1b3035'],ink:['#242520','#f1e5cc'],soft:['#5b5444','#b8ae97'],sky:['#074552','#6cc3c9'],clay:['#9c3f0c','#f08a3c'],gold:['#80590e','#e0a93a'],deep:['#074552','#0f2428'],foot:['#1b3035','#121b1d'],line:['#dccdab','#2e4a51'],tint:['#eadcbd','#223b41'],bink:['#f1e5cc'],bsoft:['#c9d6cf'],bhi:['#e0a93a'],fink:['#f1e5cc'],fhead:['#e0a93a'],s1:['#a77715'],s2:['#d4691c'],s3:['#88561b']},
  mesa:{bg:['#f1e2c9','#1e1612'],ink:['#2b1d14','#f3e4cc'],soft:['#6a4e3a','#c4ad90'],sky:['#0b6467','#5cc6c4'],clay:['#943a18','#e8835a'],gold:['#7a5518','#e6b765'],deep:['#0c5457','#123b3b'],foot:['#2b1d14','#140e0b'],line:['#d9c19b','#47362a'],tint:['#e8d0ab','#2a1f19'],bink:['#f6ead6','#f3e4cc'],bsoft:['#cfe6e3','#bfdcd8'],bhi:['#f2b38a'],fink:['#f3e4cc'],fhead:['#5cc6c4'],s1:['#5cc6c4'],s2:['#b5532f'],s3:['#e9d3b4']},
  gaga:{bg:['#fff5f9','#120a10'],ink:['#1a1018','#fbe9f2'],soft:['#5e4a58','#c9a9bd'],sky:['#a8106a','#ff5cb8'],clay:['#5b2aa0','#c9f24d'],gold:['#7a5c00','#f4c95d'],deep:['#1d0d18','#1f0d1a'],foot:['#0d0509','#070306'],line:['#f0c6d8','#3d2234'],tint:['#fbe1ec','#22121d'],bink:['#fbe9f2'],bsoft:['#e3c7d8'],bhi:['#ff7cc5','#c9f24d'],fink:['#fbe9f2'],fhead:['#c9f24d','#ff5cb8'],s1:['#ff4fb0'],s2:['#c4c4cc'],s3:['#c9f24d']}
 };
+// Older directions had no button colors of their own: they used the accent with page-color text.
+Object.values(SCHEMES).forEach(s=>{s.cta??=s.clay;s.ctaink??=s.bg});
 const val=(s,t,dark)=>SCHEMES[s][t][dark]||SCHEMES[s][t][0];
 const vars=(s,dark)=>Object.keys(SCHEMES[s]).map(t=>`--${t}:${val(s,t,dark)}`).join(';');
 // WCAG contrast ratio between two hex colors
@@ -308,12 +311,13 @@ $('tanks').innerHTML=tanks.map(([n,p,b])=>`<li><svg viewBox="0 0 224 116" style=
 
 // Direction picker and live previews
 const options=[
+ ['clay','Turquoise + red clay','Buttons that stand out, and a New Mexico sense of place.','The loudest of the five.'],
  ['tupperware','70s Tupperware','Warm and distinctive, tied to the tank colors.','Three accents compete.'],
- ['red','Subtle red','Calm and professional. Red only where it counts.','Less playful than the others.'],
+ ['red','Subtle red','Calm and professional. Red only where it counts.','Now belongs to Wanderlick, so the two looked alike.'],
  ['mesa','Sleeping Beauty mesa','Strong sense of place: turquoise on New Mexico sandstone.','The theme can upstage the work.'],
  ['gaga','Gaga 70s','The most memorable: disco pink, chrome and lime.','Risky with conservative healthcare teams.']];
-let pick='red';
-$('options').innerHTML=options.map(([k,n,good,bad])=>`<button type="button" id="opt-${k}" data-k="${k}"><i class="stripes" style="${vars(k,0)}"></i><span class="serif">${n}</span><span class="why"><em>For:</em> ${good}</span><span><em>Against:</em> ${bad}</span>${k==='red'?'<span class="ok">Approved</span>':''}</button>`).join('');
+let pick='clay';
+$('options').innerHTML=options.map(([k,n,good,bad])=>`<button type="button" id="opt-${k}" data-k="${k}"><i class="stripes" style="${vars(k,0)}"></i><span class="serif">${n}</span><span class="why"><em>For:</em> ${good}</span><span><em>Against:</em> ${bad}</span>${k==='clay'?'<span class="ok">Approved</span>':k==='red'?'<span class="ok">Approved first, then replaced</span>':''}</button>`).join('');
 const mini=dark=>`<div><div class="modes">${dark?'Dark':'Light'}</div><div class="mini" style="${vars(pick,dark)}">
 <header><div class="serif">Matthew Dishner</div><p>Product owner, now building with AI.</p></header><div class="stripes"></div>
 <div class="body"><p>Body text sits on the page color, with a <span class="link">link</span> in the primary color.</p>
@@ -323,17 +327,17 @@ const preview=()=>{$('previews').innerHTML=mini(0)+mini(1);document.querySelecto
 $('options').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pick=b.dataset.k;preview()}});
 preview();
 
-// Palette boards: token, role. The first chip is wide because it covers most of the page.
-const roles=[['bg','Page background'],['tint','Cards and bands'],['line','Thin rules'],['ink','Text'],['soft','Secondary text'],['sky','Links and tabs'],['clay','Accent'],['gold','Big numbers, focus outline'],['deep','Opening and career band'],['foot','Footer']];
+// Palette boards: token, role. The page background and the two dark bands get wide chips.
+const roles=[['bg','Page background'],['tint','Cards and bands'],['line','Thin rules'],['ink','Text'],['soft','Secondary text'],['sky','Links and tabs'],['clay','Labels'],['cta','Buttons'],['gold','Big numbers, focus outline'],['deep','Opening and career band'],['foot','Footer']];
 const on=h=>ratio(h,'#ffffff')>ratio(h,'#1c1a19')?'#ffffff':'#1c1a19';
-$('boards').innerHTML=[0,1].map(d=>`<div><div class="modes">${d?'Dark':'Light'}</div><div class="board">${roles.map(([t,n],i)=>{const h=val('red',t,d);return `<button type="button" class="${i===0||i===roles.length-1?'wide':''}" data-copy="${h}" style="background:${h};color:${on(h)}"><b>${n}</b>${h}</button>`}).join('')}</div></div>`).join('');
+$('boards').innerHTML=[0,1].map(d=>`<div><div class="modes">${d?'Dark':'Light'}</div><div class="board">${roles.map(([t,n],i)=>{const h=val('clay',t,d);return `<button type="button" class="${i===0||i>=roles.length-2?'wide':''}" data-copy="${h}" style="background:${h};color:${on(h)}"><b>${n}</b>${h}</button>`}).join('')}</div></div>`).join('');
 
 // Contrast tests: label, note, text token, background token, minimum, large?
-const tests=[['Body text','on the page','ink','bg',4.5],['Secondary text','on the page','soft','bg',4.5],['Secondary text','on cards and bands','soft','tint',4.5],['Links and tabs','on the page','sky','bg',4.5],['Red labels','on cards and bands','clay','tint',4.5],['Button text','on red','bg','clay',4.5],['Big numbers','on cards, large text','gold','tint',3,1],['Focus outline','on the page','gold','bg',3],['Opening and career text','on the dark band','bink','deep',4.5],['Career dates','on the dark band','bhi','deep',4.5],['Footer text','on the footer','fink','foot',4.5],['Footer links','on the footer','fhead','foot',4.5]];
-$('tests').innerHTML='<div class="head"><span>Pairing</span><span>Light</span><span>Dark</span></div>'+tests.map(([n,w,f,b,min,big])=>`<div><div><b>${n}</b><small>${w}, needs ${min}</small></div>${[0,1].map(d=>{const F=val('red',f,d),B=val('red',b,d),r=ratio(F,B);return `<div class="chip${big?' big':''}" style="color:${F};background:${B}"><span>${show(r)}</span><span>${r>=min?'Pass':'Fail'}</span></div>`}).join('')}</div>`).join('');
+const tests=[['Body text','on the page','ink','bg',4.5],['Secondary text','on the page','soft','bg',4.5],['Secondary text','on cards and bands','soft','tint',4.5],['Links and tabs','on the page','sky','bg',4.5],['Small labels','on cards and bands','clay','tint',4.5],['Button text','on turquoise','ctaink','cta',4.5],['Big numbers','on cards, large text','gold','tint',3,1],['Focus outline','on the page','gold','bg',3],['Opening and career text','on red clay','bink','deep',4.5],['Career dates','on red clay','bhi','deep',4.5],['Footer text','on the footer','fink','foot',4.5],['Footer links','on the footer','fhead','foot',4.5]];
+$('tests').innerHTML='<div class="head"><span>Pairing</span><span>Light</span><span>Dark</span></div>'+tests.map(([n,w,f,b,min,big])=>`<div><div><b>${n}</b><small>${w}, needs ${min}</small></div>${[0,1].map(d=>{const F=val('clay',f,d),B=val('clay',b,d),r=ratio(F,B);return `<div class="chip${big?' big':''}" style="color:${F};background:${B}"><span>${show(r)}</span><span>${r>=min?'Pass':'Fail'}</span></div>`}).join('')}</div>`).join('');
 
 // Color code for the product team
-const css=':root {\n  color-scheme: light dark;\n'+Object.entries(SCHEMES.red).map(([t,v])=>`  --${t}: ${v[1]?`light-dark(${v[0]}, ${v[1]})`:v[0]};`).join('\n')+'\n}';
+const css=':root {\n  color-scheme: light dark;\n'+Object.entries(SCHEMES.clay).map(([t,v])=>`  --${t}: ${v[1]?`light-dark(${v[0]}, ${v[1]})`:v[0]};`).join('\n')+'\n}';
 $('css').textContent=css;
 let timer;
 const copy=async(text,done)=>{let msg=done;try{await navigator.clipboard.writeText(text)}catch(e){msg='Copying is blocked here. '+(text.length<10?text:'Open the code below to select it.')}
