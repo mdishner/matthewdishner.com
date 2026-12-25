@@ -33,7 +33,7 @@ Opening `index.html` by double-clicking also works for a quick look.
 ## Before going live
 
 - Remove the review bar (the `REVIEW BAR` comment in the HTML and its script block).
-- Pick one color scheme as the default. It is the scheme block whose selector starts with `:root,` (currently Subtle red).
+- Use one color scheme. The approved one (Turquoise and red clay) is the first `:root` block. Remove any block marked `REVIEW ONLY`.
 - Add contact links in the footer. Never publish a phone number or street address.
 - Add `<meta name="robots" content="noindex">` if the site should stay out of search engines for now.
 

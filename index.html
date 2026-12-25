@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matthew Dishner</title>
+<meta name="claude:search" content="A personal website for a product owner, telling his career story and showing his work. It uses turquoise buttons on red clay bands with racing-stripe dividers, in light and dark. It opens with his name beside a photo of him and his dog, then covers what he is doing now, selected projects, an interactive walk through his Design Thinking process, his career path and life off the clock. It reads like a clean, typographic personal portfolio or about page.">
 <!-- Production head tags. Remove noindex when Matthew approves search indexing. -->
 <meta name="robots" content="noindex">
 <meta name="description" content="Matthew Dishner, product owner. Twenty years in healthcare software, now building with AI.">
@@ -13,7 +14,6 @@
 <meta property="og:url" content="https://matthewdishner.com/">
 <link rel="canonical" href="https://matthewdishner.com/">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏁</text></svg>">
-<meta name="claude:search" content="A personal website for a product owner, telling his career story and showing his work. It uses a calm warm-neutral palette with a subtle red accent and racing-stripe dividers, in light and dark, with three alternate retro schemes to preview. It opens with his name beside a photo of him and his dog, then covers what he is doing now, selected projects, an interactive walk through his Design Thinking process, his career path and life off the clock. It reads like a clean, typographic personal portfolio or about page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..700,0..100,0..1&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
@@ -71,16 +71,14 @@
 /* ===== COLOR SCHEMES =====
    Every color on the page comes from these variables. Each is light-dark(LIGHT, DARK):
    the browser picks one based on the visitor's light or dark setting (or data-theme on <html>).
-   bg page background | ink body text | soft secondary text | sky primary (links, tabs) | clay accent (labels, button)
+   bg page background | ink body text | soft secondary text | sky primary (links, tabs) | clay accent (labels) | cta button fill | ctaink button text | glint moving light on buttons
    gold big numbers and focus ring | deep career band | foot footer and top bar | line rules | tint cards and work band
    bink/bsoft/bhi text on the career band | fink/fhead footer text and heading | s1-s3 the three tank stripes | hf hero photo filter
-   Default: Subtle red (client decision, Dec 20, 2026), the block that starts with ":root,". Others switch on with data-scheme="..." on <html>.
+   Scheme: Turquoise and red clay (client decision, Dec 24, 2026). It replaced Subtle red, which Wanderlick uses now.
+   If you change a color here, change it in brand/index.html too.
    Every text pair passes WCAG AA (4.5:1 normal text, 3:1 large). Re-check contrast if you change a color. */
 :root{color-scheme:light dark}
-:root[data-scheme=tupperware]{--bg:light-dark(#f3ead7,#1b3035);--ink:light-dark(#242520,#f1e5cc);--soft:light-dark(#5b5444,#b8ae97);--sky:light-dark(#074552,#6cc3c9);--clay:light-dark(#9c3f0c,#f08a3c);--gold:light-dark(#80590e,#e0a93a);--deep:light-dark(#074552,#0f2428);--foot:light-dark(#1b3035,#121b1d);--line:light-dark(#dccdab,#2e4a51);--tint:light-dark(#eadcbd,#223b41);--bink:light-dark(#f1e5cc,#f1e5cc);--bsoft:light-dark(#c9d6cf,#c9d6cf);--bhi:light-dark(#e0a93a,#e0a93a);--fink:light-dark(#f1e5cc,#f1e5cc);--fhead:light-dark(#e0a93a,#e0a93a);--s1:#a77715;--s2:#d4691c;--s3:#88561b;--hf:sepia(.3) saturate(1.15)}
-:root,:root[data-scheme=red]{--bg:light-dark(#f5f1ea,#1c1a19);--ink:light-dark(#1f1d1b,#f1ebe0);--soft:light-dark(#5a554e,#b9b0a2);--sky:light-dark(#2b3a42,#b9c8d0);--clay:light-dark(#a3201d,#ef6a5e);--gold:light-dark(#6e5a3a,#d9c29a);--deep:light-dark(#2b3a42,#262c30);--foot:light-dark(#1c1a19,#121110);--line:light-dark(#ddd5c8,#3a3532);--tint:light-dark(#ebe4d8,#262321);--bink:light-dark(#f1ebe0,#f1ebe0);--bsoft:light-dark(#c9d1d5,#c9d1d5);--bhi:light-dark(#f0a29b,#ef8a80);--fink:light-dark(#f1ebe0,#f1ebe0);--fhead:light-dark(#f0a29b,#ef8a80);--s1:#a3201d;--s2:#e8dcc4;--s3:#2b3a42;--hf:saturate(.85)}
-:root[data-scheme=mesa]{--bg:light-dark(#f1e2c9,#1e1612);--ink:light-dark(#2b1d14,#f3e4cc);--soft:light-dark(#6a4e3a,#c4ad90);--sky:light-dark(#0b6467,#5cc6c4);--clay:light-dark(#943a18,#e8835a);--gold:light-dark(#7a5518,#e6b765);--deep:light-dark(#0c5457,#123b3b);--foot:light-dark(#2b1d14,#140e0b);--line:light-dark(#d9c19b,#47362a);--tint:light-dark(#e8d0ab,#2a1f19);--bink:light-dark(#f6ead6,#f3e4cc);--bsoft:light-dark(#cfe6e3,#bfdcd8);--bhi:light-dark(#f2b38a,#f2b38a);--fink:light-dark(#f3e4cc,#f3e4cc);--fhead:light-dark(#5cc6c4,#5cc6c4);--s1:#5cc6c4;--s2:#b5532f;--s3:#e9d3b4;--hf:sepia(.2) saturate(1.2)}
-:root[data-scheme=gaga]{--bg:light-dark(#fff5f9,#120a10);--ink:light-dark(#1a1018,#fbe9f2);--soft:light-dark(#5e4a58,#c9a9bd);--sky:light-dark(#a8106a,#ff5cb8);--clay:light-dark(#5b2aa0,#c9f24d);--gold:light-dark(#7a5c00,#f4c95d);--deep:light-dark(#1d0d18,#1f0d1a);--foot:light-dark(#0d0509,#070306);--line:light-dark(#f0c6d8,#3d2234);--tint:light-dark(#fbe1ec,#22121d);--bink:light-dark(#fbe9f2,#fbe9f2);--bsoft:light-dark(#e3c7d8,#e3c7d8);--bhi:light-dark(#ff7cc5,#c9f24d);--fink:light-dark(#fbe9f2,#fbe9f2);--fhead:light-dark(#c9f24d,#ff5cb8);--s1:#ff4fb0;--s2:#c4c4cc;--s3:#c9f24d;--hf:grayscale(1) contrast(1.15)}
+:root{--bg:light-dark(#fbf1e6,#1b1a1d);--ink:light-dark(#241a18,#f5ece2);--soft:light-dark(#62504a,#bfb5b0);--sky:light-dark(#8f3a18,#f2a57c);--clay:light-dark(#0a6076,#4cc4e4);--gold:light-dark(#9a3f18,#f29a68);--deep:light-dark(#8c3a1f,#74301c);--foot:light-dark(#2a2126,#100e10);--line:light-dark(#ecd3bd,#3b373c);--tint:light-dark(#f8e0cb,#26242a);--bink:light-dark(#fff5ea,#fff5ea);--bsoft:light-dark(#ffe9d9,#ffe9d9);--bhi:light-dark(#ffeccb,#ffeccb);--fink:light-dark(#f3f1ea,#f3f1ea);--fhead:light-dark(#74d4ec,#74d4ec);--cta:light-dark(#2bb8dc,#2bb8dc);--ctaink:light-dark(#0c242c,#0c242c);--glint:light-dark(#c9f2fc,#c9f2fc);--s1:#2bb8dc;--s2:#f3dfc4;--s3:#e56f2c;--hf:saturate(1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 /* ===== BASE ===== */
 *{box-sizing:border-box;min-width:0}
@@ -95,11 +93,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offse
 .wrap{max-width:1240px;margin:0 auto}
 .band{padding-block:clamp(48px,7vw,96px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .lede{font-size:20px;color:var(--soft);max-width:62ch}
-/* Tank stripes: the signature divider, three 8px bands taken from vintage motorcycle tank paint */
-.stripes{height:24px;background:linear-gradient(180deg,var(--s1) 0 8px,var(--s2) 8px 16px,var(--s3) 16px 24px)}
-[data-scheme=mesa] .stripes{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Crect width='24' height='24' fill='%235cc6c4'/%3E%3Cpath d='M0 19 6 5 12 19 18 5 24 19' fill='none' stroke='%23b5532f' stroke-width='3.5'/%3E%3C/svg%3E") repeat-x}
-[data-scheme=gaga] .stripes{background:linear-gradient(180deg,var(--s1) 0 8px,transparent 8px 16px,var(--s3) 16px 24px),linear-gradient(90deg,#8d8d96,#f4f4f8 30%,#a5a5ae 60%,#f4f4f8 85%,#8d8d96)}
-[data-scheme=gaga] h1,[data-scheme=gaga] h2{font-style:italic;font-weight:700}
+/* Tank stripes: the signature divider, three bands (8, 5 and 11px, uneven on purpose) taken from vintage motorcycle tank paint */
+.stripes{height:24px;background:linear-gradient(180deg,var(--s1) 0 8px,var(--s2) 8px 13px,var(--s3) 13px 24px)}
 
 /* ===== TOP NAV: sticky, scrolls sideways on small phones ===== */
 nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
@@ -123,9 +118,9 @@ nav .scroll a:hover{color:var(--clay)}
 .roll-controls{position:absolute;right:12px;bottom:12px;display:flex;gap:8px}
 .roll-controls button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 16px;border-radius:999px;border:0;background:var(--bg);color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.3);cursor:pointer}
 .roll-controls button:hover{background:var(--tint)}
-/* The main call to action gets the accent red. Text color flips per mode to keep AA contrast (white on dark red, near-black on coral). */
-#moreRuby{background:var(--clay);color:light-dark(#fff,#1c1a19)}
-#moreRuby:hover{background:color-mix(in srgb,var(--clay) 85%,#000)}
+/* The main call to action uses the scheme's button color. */
+#moreRuby{background:var(--cta);color:var(--ctaink)}
+#moreRuby:hover{background:color-mix(in srgb,var(--cta) 85%,#000)}
 .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.ruby-roll img{transition:none}}
 @media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
@@ -147,7 +142,7 @@ nav .scroll a:hover{color:var(--clay)}
 .stats div{font-size:14px;color:var(--soft)}
 .stats strong{display:block;font-family:Fraunces,Georgia,serif;font-weight:600;font-variation-settings:"SOFT" 100,"WONK" 1;font-size:40px;line-height:1;color:var(--gold)}
 .quote{font-family:Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100;font-size:22px;line-height:1.35;border-left:4px solid var(--gold);padding-left:16px;margin:18px 0}
-.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:999px;background:var(--clay);color:var(--bg);text-decoration:none;font-weight:600;font-size:15px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:999px;background:var(--cta);color:var(--ctaink);text-decoration:none;font-weight:600;font-size:15px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
 .cards article{background:var(--bg);border-radius:28px;padding:28px}
 .cards .org{font-size:14px;color:var(--clay);font-weight:600;margin-bottom:6px}
@@ -175,16 +170,15 @@ nav .scroll a:hover{color:var(--clay)}
 /* ===== INVITING LIGHT: a glint crosses each button as it scrolls into view, so people notice it can be clicked.
    The button itself never moves. The script at the bottom adds .lit. Each run is under 5 seconds,
    and nothing plays for visitors whose device asks for reduced motion. Tune the look here:
-   --glint is the color of the light. Buttons get two passes. The How I work steps get one slow trip:
+   --glint (set in COLOR SCHEMES) is the color of the light. Each button gets one pass per visit. The How I work steps get one slow trip:
    1.8s is how long each step glows, .6s is the wait before the next one starts. */
-:root{--glint:light-dark(#d96a5f,#ffe3d6)}
 .btn,#moreRuby{background-image:linear-gradient(105deg,transparent 38%,var(--glint) 50%,transparent 62%);background-size:260% 100%;background-position:130% 0;background-repeat:no-repeat;transition:box-shadow .25s ease}
 .btn:hover,.btn:focus-visible,#moreRuby:hover,#moreRuby:focus-visible{box-shadow:0 0 0 4px color-mix(in srgb,var(--clay) 35%,transparent)}
 .steps button{transition:box-shadow .25s ease,border-color .25s ease}
 .steps button:hover{border-color:var(--clay);box-shadow:0 0 0 3px color-mix(in srgb,var(--clay) 30%,transparent)}
 #ring .halo{fill:var(--clay);opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){
-  .btn.lit,#moreRuby.lit{animation:glint 2.3s ease-in-out 2}
+  .btn.lit,#moreRuby.lit{animation:glint 2.3s ease-in-out 1}
   /* How I work: the light travels step by step, on the circle and the matching buttons together */
   .loop.lit .steps button{animation:step 1.8s ease-in-out calc(var(--i)*.6s) 1}
   .loop.lit #ring .halo{animation:halo 1.8s ease-in-out calc(var(--i)*.6s) 1}
@@ -222,6 +216,7 @@ nav .scroll a:hover{color:var(--clay)}
 footer{background:var(--foot);color:var(--fink)}
 footer h2{color:var(--fhead)}
 footer a{color:var(--fhead);font-size:clamp(18px,2vw,22px);text-underline-offset:4px} /* footer is dark in both modes, so links use the footer heading color */
+footer a:focus-visible{outline-color:var(--fhead)}
 footer p{max-width:60ch}
 footer .links{display:flex;flex-wrap:wrap;gap:8px 32px} /* contact links: side by side, stacked on small phones */
 footer .small{font-size:14px;opacity:.75;margin-top:32px}
@@ -337,10 +332,10 @@ footer .small{font-size:14px;opacity:.75;margin-top:32px}
     <div>
       <div class="org" style="color:var(--clay);font-weight:600;font-size:14px;margin-bottom:6px">Brand sheet, 2026</div>
       <h3>How this site got its look</h3>
-      <p>Before anyone designs a screen, someone has to agree on the look. This is that step for the site you're on: vintage motorcycle paint, four color directions, contrast tests in light and dark, and the sign-off a product team can build from.</p>
-      <p>I played the client, and Claude was the design studio. I brought the inspiration, turned down three directions and approved one.</p>
+      <p>Before anyone designs a screen, someone has to agree on the look. This is that step for the site you're on: vintage motorcycle paint, five color directions, contrast tests in light and dark, and the sign-off a product team can build from.</p>
+      <p>I played the client, and Claude was the design studio. I brought the inspiration and made every call. When Wanderlick took over the red, I sent this site back for new colors: turquoise and New Mexico red clay.</p>
       <div class="stats">
-        <div><strong>4</strong>directions</div>
+        <div><strong>5</strong>directions</div>
         <div><strong>24</strong>contrast checks passed</div>
         <div><strong>1</strong>approved</div>
       </div>
@@ -452,13 +447,13 @@ ring.addEventListener('click',pick);tabs.addEventListener('click',pick);
 tabs.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){cur=(cur+(e.key==='ArrowRight'?1:steps.length-1))%steps.length;draw();document.getElementById('tab-'+cur).focus()}});
 draw();
 }
-// Inviting light: play the glint each time a button (or the How I work steps) scrolls into view.
+// Inviting light: play the glint once, the first time a button (or the How I work steps) scrolls into view.
 // Once someone uses one, its light stops for the rest of the visit.
 {
 const watch=[...document.querySelectorAll('.btn,#moreRuby')].map(b=>[b,b]);
 watch.push([document.getElementById('tabs'),document.querySelector('.loop')]); // seen, then lit
 const lights=new Map(watch);
-const seen=new IntersectionObserver(es=>es.forEach(e=>lights.get(e.target).classList.toggle('lit',e.isIntersecting)),{threshold:1,rootMargin:'0px 0px -10% 0px'});
+const seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){lights.get(e.target).classList.add('lit');seen.unobserve(e.target)}}),{threshold:1,rootMargin:'0px 0px -10% 0px'});
 lights.forEach((lit,el)=>{seen.observe(el);lit.addEventListener('click',e=>{if(lit===el||e.target.closest('[data-i]')){seen.unobserve(el);lit.classList.remove('lit')}})});
 }
 // More Ruby: each click shows a random Ruby photo (never the same one twice in a row).
