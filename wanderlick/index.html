@@ -217,10 +217,31 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
   #bar.away{transform:translateY(100%)}
 }
 @media (prefers-reduced-motion:reduce){#bar{transition:none}}
+/* NOODLE. There are two buttons, one in the drawer and one in the top bar, because only one of those is on screen at a time.
+   The ring is the record sign. It fills while recording. It isn't red, since red means selected. */
+.noodle{flex:none;display:inline-flex;align-items:center;gap:9px;margin-left:auto;font-weight:500;white-space:nowrap}
+#topbar .noodle{border-color:var(--soft)}
+.rec{width:15px;height:15px;border-radius:50%;border:2px solid currentColor;flex:none;display:grid;place-items:center}.rec::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
+.live .rec::before{width:11px;height:11px}
+@media (prefers-reduced-motion:no-preference){.live .rec::before{animation:live 1.4s ease-in-out infinite}@keyframes live{50%{opacity:.25}}}
+#v-noodle section{max-width:900px;margin:0;padding-top:14px;padding-inline:max(16px,3vw)}
+#n-say{font-size:clamp(24px,3.4vw,32px);line-height:1.2;font-weight:600;color:var(--ink);margin:18px 0 6px;max-width:none}
+#v-noodle .main{background:var(--act);border-color:var(--act);color:var(--act-ink);font-weight:600}#v-noodle .main:hover{background:var(--act-hover)}
+#n-now{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}#n-time{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+#n-level{flex:0 1 260px;height:12px;border-radius:6px;border:1.5px solid var(--line);overflow:hidden}#n-level i{display:block;height:100%;width:100%;background:var(--ink);transform-origin:left;transform:scaleX(0)}
+#n-chord{font-size:clamp(56px,12vw,104px);line-height:1.1;font-weight:600;min-height:1.1em}
+#n-warn{color:var(--ink);font-weight:500;min-height:24px;margin:0}
+.said{list-style:none;margin:10px 0 0;padding:0;max-width:850px}.said li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;border-top:1px solid var(--rule);padding:8px 0}
+.said p{margin:0;color:var(--ink);flex:1 1 240px}.said small{flex-basis:100%;font-size:15px;color:var(--soft)}
+.said b{font-weight:600}
+#v-noodle h3{margin-top:28px}#v-noodle audio{width:100%;max-width:560px;display:block;margin:14px 0}
+.took{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.took button{line-height:1.2;text-align:left}.took b{display:block;font-size:19px;font-weight:600}.took small{font-size:14px;color:var(--soft)}
+.took button[aria-current=true]{outline:3px solid var(--hot)}
+.noodling .paper-only{display:none!important}
 </style></head><body>
 <div id="app">
 <aside class="top" id="drawer" aria-label="Key and settings">
-  <div class="gh"><button id="hide" aria-label="Hide the drawer" title="Hide the drawer"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="3" width="18" height="16" rx="3"/><path d="M8.5 3v16"/></svg></button><h1>Wanderlick</h1></div>
+  <div class="gh"><button id="hide" aria-label="Hide the drawer" title="Hide the drawer"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="3" width="18" height="16" rx="3"/><path d="M8.5 3v16"/></svg></button><h1>Wanderlick</h1><button class="noodle"><i class="rec" aria-hidden="true"></i><span class="noodle-text">Noodle</span></button></div>
   <p style="margin:0 0 4px;font-size:15px;color:var(--soft)">Start with a chord, find your song.</p>
   <a href="../" style="display:inline-block;margin:0 0 8px;font-size:14px;color:var(--soft)">← Matthew Dishner</a>
   <div class="tabs" id="tabs" role="group" aria-label="View"></div>
@@ -232,7 +253,7 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
 </aside>
 <button id="scrim" aria-label="Close the drawer"></button>
 <div id="page">
-<div id="topbar"><button id="show" aria-controls="drawer"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="3" width="18" height="16" rx="3"/><path d="M8.5 3v16"/></svg><span id="showt">Key and settings</span></button></div>
+<div id="topbar"><button id="show" aria-controls="drawer"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="3" width="18" height="16" rx="3"/><path d="M8.5 3v16"/></svg><span id="showt">Key and settings</span></button><button class="noodle"><i class="rec" aria-hidden="true"></i><span class="noodle-text">Noodle</span></button></div>
 <main id="v-key">
 <section><div class="gh"><h2><span id="fh"></span><span id="b-chords"></span></h2><div class="size" data-group="family"></div></div><div class="cards" id="family"></div></section>
 <section class="goes" id="goes"><button id="more"></button><h2 id="say" aria-live="polite"><span id="nh"></span><span id="b-next"></span></h2>
@@ -246,6 +267,11 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
   <div class="find"><label for="find">Chord name</label><input id="find" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Am7" aria-describedby="found"><p id="found" role="status"></p></div>
   <div id="look"></div></section>
 </main>
+<main id="v-noodle" hidden><section>
+  <h2>Noodle</h2>
+  <p>Play whatever comes to mind and talk to yourself while you do it. You get back the chords you played and the notes you left yourself.</p>
+  <div id="n-body"></div>
+</section></main>
 <div id="bar"><div class="size" id="size"></div><span id="count" class="paper-only" role="status"></span><button id="prep" class="paper-only"></button><button id="reset" hidden title="Reset chord size and print ticks">Reset</button><button id="pdf" class="cta paper-only" hidden>Save PDF to print</button></div>
 </div></div>
 <dialog id="guide" aria-labelledby="guide-h"><h2 id="guide-h"></h2><div id="hand"></div><p>These marks show which finger goes where.</p><div class="foot"><button id="guide-x" class="cta">Got it</button></div></dialog>
@@ -541,11 +567,132 @@ function layoutSheet(doc, groups, { label, lefty, roots } = {}) {
 }
 </script>
 <script>
+// Names the chords in a recording. Works on plain samples, so it runs in the page and in Node.
+// await hear(samples, rate, talk) -> [{ start, end, root, type }] or [{ start, end, note }], where root is 0 to 11 from C and
+// note is a MIDI number. `talk` is [{ start, end }] in seconds: times to skip because someone is speaking.
+const HEAR = { step: .25, low: 36, semis: 50, size: 4096 };
+
+function fftMagnitudes(input) {
+  const n = input.length, re = new Float64Array(n), im = new Float64Array(n);
+  for (let i = 0, j = 0; i < n; i++) {
+    re[j] = input[i];
+    let bit = n >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+  }
+  for (let len = 2; len <= n; len <<= 1) {
+    const a = -2 * Math.PI / len, half = len >> 1;
+    for (let k = 0; k < half; k++) {
+      const c = Math.cos(a * k), s = Math.sin(a * k);
+      for (let i = k; i < n; i += len) {
+        const j = i + half, x = re[j] * c - im[j] * s, y = re[j] * s + im[j] * c;
+        re[j] = re[i] - x; im[j] = im[i] - y; re[i] += x; im[i] += y;
+      }
+    }
+  }
+  return Float64Array.from({ length: n / 2 }, (_, i) => Math.hypot(re[i], im[i]));
+}
+
+// Fewer samples, with the highs filtered out first so they don't fold back as false notes
+function slowDown(samples, rate) {
+  const by = Math.max(1, Math.round(rate / 11025)), half = by * 8, out = new Float32Array(Math.floor(samples.length / by));
+  if (by === 1) return { x: samples, rate };
+  const taps = Array.from({ length: 2 * half + 1 }, (_, i) => {
+    const t = (i - half) / by * .8;
+    return (t ? Math.sin(Math.PI * t) / (Math.PI * t) : 1) * (.5 + .5 * Math.cos(Math.PI * (i - half) / (half + 1)));
+  });
+  const sum = taps.reduce((a, b) => a + b);
+  for (let i = 0; i < out.length; i++) {
+    let v = 0;
+    for (let k = -half; k <= half; k++) v += (samples[i * by + k] || 0) * taps[k + half];
+    out[i] = v / sum;
+  }
+  return { x: out, rate: rate / by };
+}
+
+// How strongly each semitone rings around one moment
+function semitones(x, rate, centre) {
+  const { size, low, semis } = HEAR, from = Math.round(centre * rate - size / 2), frame = new Float64Array(size), out = new Float64Array(semis);
+  for (let i = 0; i < size; i++) frame[i] = (x[from + i] || 0) * (.5 - .5 * Math.cos(2 * Math.PI * i / size));
+  const m = fftMagnitudes(frame);
+  for (let i = 2; i < m.length - 1; i++) {
+    if (m[i] < m[i - 1] || m[i] < m[i + 1]) continue;
+    const a = m[i - 1], b = m[i + 1], shift = (b - a) / (2 * (2 * m[i] - a - b) || 1);
+    const n = Math.round(69 + 12 * Math.log2((i + shift) * rate / size / 440)) - low;
+    if (n >= 0 && n < semis) out[n] = Math.max(out[n], m[i]);
+  }
+  return out;
+}
+
+const CHORD_FITS = [];
+for (let root = 0; root < 12; root++) for (const [type, steps] of [['maj', [0, 4, 7]], ['min', [0, 3, 7]]]) {
+  // Every string also adds overtones, mostly the fifth above it
+  const t = new Float64Array(12);
+  for (const s of steps) for (const [over, w] of [[0, 1.3], [7, .3], [4, .1]]) t[(root + s + over) % 12] += w;
+  const size = Math.hypot(...t);
+  CHORD_FITS.push({ root, type, t: t.map(v => v / size) });
+}
+function fits(levels) {
+  const chroma = new Float64Array(12);
+  levels.forEach((v, i) => { chroma[(i + HEAR.low) % 12] += Math.sqrt(v); });
+  const size = Math.hypot(...chroma) || 1;
+  return CHORD_FITS.map(({ t }) => t.reduce((s, v, i) => s + v * chroma[i] / size, 0));
+}
+// One string rings at its note, then an octave up, then the fifth above that, and so on
+function singleNote(levels) {
+  const top = Math.max(...levels), strong = [...levels.keys()].filter(i => levels[i] > .15 * top);
+  const base = [...levels.keys()].find(i => levels[i] > .3 * top);
+  return strong.every(i => [0, 12, 19, 24, 28, 31].includes(i - base)) ? base + HEAR.low : null;
+}
+const loudness = (x, from, to) => { let s = 0; for (let i = from; i < to; i++) s += x[i] * x[i]; return Math.sqrt(s / Math.max(1, to - from)); };
+
+async function hear(samples, sampleRate, talk = []) {
+  const { x, rate } = slowDown(samples, sampleRate), { step } = HEAR, count = Math.floor(x.length / rate / step);
+  const loud = Array.from({ length: count }, (_, i) => loudness(x, Math.floor(i * step * rate), Math.floor((i + 1) * step * rate)));
+  const usual = [...loud].sort((a, b) => a - b)[Math.floor(count * .95)] || 0;
+  if (usual < .003) return []; // nothing but room noise
+  const frames = [];
+  for (let i = 0; i < count; i++) {
+    if (i % 200 === 199) await new Promise(go => setTimeout(go)); // let the page breathe on long takes
+    frames.push(semitones(x, rate, (i + .5) * step));
+  }
+  const seen = [];
+  frames.forEach((f, i) => {
+    const t = i * step;
+    if (loud[i] < .08 * usual || talk.some(s => t > s.start - step && t < s.end)) return;
+    // The middle value of three moments rides over muted strums and passing notes
+    const calm = f.map((v, n) => [frames[i - 1]?.[n] ?? v, v, frames[i + 1]?.[n] ?? v].sort((a, b) => a - b)[1]);
+    if (!calm.some(v => v)) return;
+    const fit = fits(calm);
+    seen.push({ t, fit, note: singleNote(calm) });
+  });
+  if (!seen.length) return [];
+  // Best path through the chords, where every change has a price
+  let best = seen[0].fit.map(v => 20 * v);
+  const back = seen.slice(1).map(({ fit }) => {
+    const top = best.indexOf(Math.max(...best)), from = best.map((v, i) => v >= best[top] - 6 ? i : top);
+    best = best.map((v, i) => Math.max(v, best[top] - 6) + 20 * fit[i]);
+    return from;
+  });
+  const path = [best.indexOf(Math.max(...best))];
+  for (const from of back.reverse()) path.unshift(from[path[0]]);
+  const out = [];
+  seen.forEach(({ t, note, fit }, i) => {
+    const { root, type } = CHORD_FITS[path[i]], what = note ? { note } : { root, type }, last = out.at(-1);
+    if (last && last.note === what.note && last.root === what.root && last.type === what.type && t - last.end < 1) { last.end = t + step; last.fit.push(fit[path[i]]); }
+    else out.push({ start: t, end: t + step, ...what, fit: [fit[path[i]]] });
+  });
+  // Drop blips, and stretches that don't resemble any chord (usually talking)
+  return out.filter(o => o.end - o.start >= .5 && (o.note || o.fit.reduce((a, b) => a + b) / o.fit.length > .74)).map(({ fit, ...o }) => o);
+}
+</script>
+<script>
 {
 const $ = i => document.getElementById(i);
 const st = { key: 7, minor: false, sev: false, shape: null, label: 'fingers', lefty: false, roots: false, view: 'key', root: 'G', type: 'maj', look: 'maj', genres: [], size: {}, picks: {} };
 let isNew = false;
 try { const kept = localStorage.getItem('chord-chart'); isNew = !kept; Object.assign(st, JSON.parse(kept || '{}')); } catch {}
+if (st.view === 'noodle') st.view = 'key'; // a new visit starts with the chords
 // First visit: ask the start questions. The capo is kept as a fret, because it stays put on the guitar when the key changes.
 st.capo ??= st.shape ? mod(st.key - pc(st.shape)) : 0;
 delete st.picks.next; // suggestions are lit on the key's chords now, so they no longer print on their own
@@ -667,8 +814,10 @@ let lastLit = '', newGenre = false, chordTip = [], pat = 0;
 function render() {
   const names = st.minor ? SHARP : FLAT, mode = st.minor ? 'minor' : 'major', key = names[st.key];
   $('tabs').innerHTML = btn(st.view === 'key', 'id="v-k" data-set="view:key"', 'Play in a key') + btn(st.view === 'chord', 'id="v-c" data-set="view:chord"', 'Look up a chord');
-  const inKeyView = st.view === 'key';
-  $('v-key').hidden = $('keyopts').hidden = !inKeyView; $('v-chord').hidden = inKeyView;
+  const inKeyView = st.view === 'key', noodling = st.view === 'noodle';
+  $('v-key').hidden = $('keyopts').hidden = !inKeyView; $('v-chord').hidden = st.view !== 'chord';
+  $('v-noodle').hidden = !noodling; $('keys').hidden = $('keycap').hidden = noodling; $('app').classList.toggle('noodling', noodling);
+  document.querySelectorAll('.noodle').forEach(b => b.setAttribute('aria-pressed', noodling));
   const set = (name, ...b) => `<div class="set" role="group" aria-label="${name}"><span>${name}</span><div class="pair">${b.join('')}</div></div>`;
   $('opts').innerHTML = set('Label with', btn(st.label === 'fingers', 'id="o-f" data-set="label:fingers"', 'Finger'), btn(st.label === 'notes', 'id="o-n" data-set="label:notes"', 'Note')) +
     `<div class="with"><div class="pair one">${btn(st.roots, 'id="o-root" data-flip="roots"', 'Show root notes')}</div>${info('roots')}</div><div class="with"><div class="pair one"><button id="o-guide" aria-haspopup="dialog">Show finger guide</button></div></div>` +
@@ -734,7 +883,7 @@ function render() {
   arrange(); fade(); tally(); save(); drawTip();
 }
 const FULL = () => TYPE_IDS.map(t => ({ title: TYPES[t][1], size: sizeOf('full'), items: FLAT.map((_, p) => item(rootName(p, t), t)) }));
-const chosen = () => (st.view === 'key' ? ['family', 'patterns'] : ['ways', 'everyday', 'color', 'tension', 'full']).filter(prints).flatMap(g => g === 'full' ? FULL() : (groups[g].items || groups[g].lines).length ? [{ ...groups[g], size: sizeOf(g) }] : []);
+const chosen = () => (st.view === 'noodle' ? [] : st.view === 'key' ? ['family', 'patterns'] : ['ways', 'everyday', 'color', 'tension', 'full']).filter(prints).flatMap(g => g === 'full' ? FULL() : (groups[g].items || groups[g].lines).length ? [{ ...groups[g], size: sizeOf(g) }] : []);
 // Reset covers sizes and print ticks only; undo lasts until the next size or print change
 let undo = null;
 const setWidth = () => { const w = sizeOf('all') * 96; $('page').style.setProperty('--w', w + 'px'); $('page').classList.toggle('solo', w * 2.05 > innerWidth - 32); };
@@ -912,5 +1061,253 @@ downloads = { save({ filename, data }) {
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 } };
 $('pdf').hidden = false;
+{
+// NOODLE: record yourself playing, by voice or by button.
+// It has its own block so its short names (go, begin, level) can't clash with the rest of the page.
+// off -> ready (mic on, waiting for "let's go") -> recording -> asking ("are you done?") -> thinking -> done
+const NOODLE = {
+  start: /\b(let'?s (go|start|do it|begin)|start|begin|here we go)\b/i,
+  done: /\b(i'?m|i am|we'?re|we are|all) (all )?(done|finished)\b|\bstop recording\b/i,
+  no: /\b(no|nope|nah|not|keep|wait|cancel)\b/i,
+  yes: /\b(yes|yeah|yep|yup|sure|done|finished|end it|stop)\b/i,
+  flag: /\b(flag|note|remember|later|save|bookmark)\b|\b(like|love|liked|loved) (this|that|it)\b/i,
+  longest: 15 * 60,
+};
+const Listener = window.SpeechRecognition || window.webkitSpeechRecognition;
+const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+const plain = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+let phase = 'off', trouble = '', voice = false, mic = null, take = null;
+// Before the take there is no recording to be too loud, so the level has its own home
+const level = { now: 0, clipped: 0 };
+const seconds = () => take ? take.length / take.rate : 0;
+
+async function micOn() {
+  trouble = '';
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) throw { name: 'Missing' };
+    // Phone-call cleanup treats a guitar as background noise, so ask for the plain sound
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
+    const ctx = new AudioContext(), from = ctx.createMediaStreamSource(stream);
+    mic = { stream, ctx };
+    await ctx.resume();
+    let tap;
+    try {
+      const code = 'registerProcessor("tap",class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0}process([i]){if(i[0]){this.b.set(i[0],this.n);this.n+=i[0].length;if(this.n>=2048){this.port.postMessage(this.b);this.n=0}}return true}})';
+      const url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+      await ctx.audioWorklet.addModule(url); URL.revokeObjectURL(url);
+      tap = new AudioWorkletNode(ctx, 'tap'); tap.port.onmessage = e => heard(e.data);
+    } catch {
+      tap = ctx.createScriptProcessor(2048, 1, 1); tap.onaudioprocess = e => heard(e.inputBuffer.getChannelData(0));
+    }
+    from.connect(tap); tap.connect(ctx.destination); // the tap stays silent, but browsers only run connected nodes
+    stream.getAudioTracks()[0].addEventListener('ended', () => { if (!mic) return; if (/recording|asking/.test(phase)) finish('The microphone was disconnected, so this is what was recorded up to then.'); else { micOff(); go('off'); } });
+    listen(); go('ready');
+  } catch (e) {
+    micOff();
+    trouble = e?.name === 'NotFoundError' ? 'No microphone found. Plug one in and try again.'
+      : e?.name === 'NotAllowedError' ? 'The microphone is blocked. Allow it for this page in your browser, then press the button again.'
+      : e?.name === 'NotReadableError' ? 'Another app is using the microphone. Close it, then try again.'
+      : 'The microphone could not be turned on in this browser. Chrome or Safari on a computer should work.';
+    go('off');
+  }
+}
+function micOff() {
+  const { stream, ctx } = mic || {}; mic = null;
+  stream?.getTracks().forEach(t => t.stop()); ctx?.close(); hush();
+}
+
+function heard(samples) {
+  let peak = 0;
+  const ints = new Int16Array(samples.length);
+  for (let i = 0; i < samples.length; i++) { const v = Math.abs(samples[i]); if (v > peak) peak = v; ints[i] = Math.max(-1, Math.min(1, samples[i])) * 32767; }
+  level.now = Math.max(peak, level.now * .8);
+  if (peak > .985) level.clipped = Date.now();
+  if (!/recording|asking/.test(phase)) return;
+  take.chunks.push(ints); take.length += ints.length;
+  if (seconds() > NOODLE.longest) finish(`Takes stop at ${NOODLE.longest / 60} minutes, so this one ended by itself.`);
+}
+function samples(from, to) {
+  const start = Math.max(0, Math.floor(from * take.rate)), end = Math.min(take.length, Math.floor(to * take.rate)), out = new Float32Array(Math.max(0, end - start));
+  // Walk back from the end, since the live chord only wants the last few seconds
+  for (let c = take.chunks.length - 1, at = take.length; c >= 0 && at > start; c--) {
+    const chunk = take.chunks[c]; at -= chunk.length;
+    for (let i = Math.max(0, start - at); i < chunk.length && at + i < end; i++) out[at + i - start] = chunk[i] / 32768;
+  }
+  return out;
+}
+
+// Browsers end voice recognition every minute or so, and after silence, so it is started again until hush()
+let ears = null;
+function listen() {
+  if (!Listener) return;
+  const me = ears = new Listener(), acted = new Set(), began = new Map();
+  let failed = false, opened = Date.now();
+  Object.assign(me, { continuous: true, interimResults: true, lang: 'en-US' });
+  me.onstart = () => { voice = true; opened = Date.now(); note(); };
+  me.onresult = e => {
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const text = e.results[i][0].transcript.trim();
+      if (!text) continue;
+      if (!began.has(i)) began.set(i, seconds());
+      const words = text.replace(/’/g, "'");
+      if (!acted.has(i) && command(words)) acted.add(i);
+      if (e.results[i].isFinal && !acted.has(i)) { spoke(words, began.get(i)); }
+    }
+  };
+  me.onerror = e => { if (/not-allowed|service-not-allowed|network|language/.test(e.error)) failed = true; };
+  me.onend = () => {
+    if (ears !== me) return;
+    if (failed) { ears = null; voice = false; note(); return; }
+    setTimeout(() => { if (ears === me) listen(); }, Date.now() - opened < 1000 ? 1000 : 0);
+  };
+  try { me.start(); } catch { ears = null; voice = false; }
+}
+function hush() { const e = ears; ears = null; voice = false; try { e?.abort(); } catch {} }
+
+function command(words) {
+  if (phase === 'ready' && NOODLE.start.test(words)) { begin(); return true; }
+  if (phase === 'recording' && NOODLE.done.test(words)) { ask(); return true; }
+  if (phase === 'asking') {
+    if (NOODLE.no.test(words)) { keepGoing(); return true; }
+    if (NOODLE.yes.test(words)) { finish(); return true; }
+  }
+  return false;
+}
+// Words arrive about a second after they are said, so a note starts a little before its first word shows up
+function spoke(text, first) {
+  if (phase !== 'recording') return;
+  take.said.push({ text, start: Math.max(0, first - 1), end: seconds(), flag: NOODLE.flag.test(text) });
+  $('n-said').innerHTML = saidRows(take.said.slice(-4));
+}
+
+function begin() {
+  take = { chunks: [], length: 0, rate: mic.ctx.sampleRate, said: [], app: [], when: new Date(), saved: false };
+  level.clipped = 0; go('recording');
+}
+function ask() {
+  take.doneAt = seconds(); go('asking');
+  try { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance('Are you done?')); } catch {}
+}
+function keepGoing() {
+  // The question itself got recorded, so chords aren't looked for there
+  take.app.push({ start: take.doneAt - 1, end: seconds() }); take.doneAt = null; go('recording');
+}
+async function finish(why = '') {
+  const end = take.doneAt ?? seconds();
+  try { speechSynthesis.cancel(); } catch {}
+  go('thinking'); micOff();
+  const mine = take, sound = samples(0, end);
+  mine.end = end; mine.why = why;
+  mine.wav = wav(sound, mine.rate); mine.url = URL.createObjectURL(mine.wav); mine.chunks = [];
+  try { mine.played = tidy(await hear(sound, mine.rate, [...mine.said, ...mine.app, { start: end - (why ? 0 : 1), end }])); }
+  catch (e) { mine.played = []; console.error(e); }
+  if (take === mine) go('done');
+}
+// Neighbouring single notes read better as one run
+function tidy(list) {
+  const out = [], same = (a, b) => a && b && !a.note && a.root === b.root && a.type === b.type;
+  // A lone string ringing in the middle of a chord is still that chord
+  list = list.filter((o, i) => !(o.note && o.end - o.start < 1.5 && same(list[i - 1], list[i + 1])));
+  for (const o of list) {
+    const last = out.at(-1), near = last && o.start - last.end < 3;
+    if (o.note && near && last.notes) { last.end = o.end; last.notes.push(o.note); }
+    else if (!o.note && near && last.root === o.root && last.type === o.type) last.end = o.end;
+    else out.push(o.note ? { start: o.start, end: o.end, notes: [o.note] } : o);
+  }
+  return out;
+}
+const chordName = o => o.notes ? [...new Set(o.notes.map(n => FLAT[n % 12]))].join(' ') : full(rootName(o.root, o.type), o.type);
+
+function wav(sound, rate) {
+  const b = new DataView(new ArrayBuffer(44 + sound.length * 2)), text = (at, s) => [...s].forEach((c, i) => b.setUint8(at + i, c.charCodeAt(0)));
+  text(0, 'RIFF'); b.setUint32(4, 36 + sound.length * 2, true); text(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true);
+  b.setUint32(24, rate, true); b.setUint32(28, rate * 2, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); text(36, 'data'); b.setUint32(40, sound.length * 2, true);
+  for (let i = 0; i < sound.length; i++) b.setInt16(44 + i * 2, sound[i] * 32767, true);
+  return new Blob([b], { type: 'audio/wav' });
+}
+
+// What was played just before and just after a spoken note
+function around(s) {
+  const names = list => list.map(chordName).filter((n, i, all) => n !== all[i - 1]).join(', ');
+  const before = take.played.filter(o => o.start < s.start && s.start - o.end < 10).slice(-3), after = take.played.filter(o => o.start >= s.start && o.start - s.end < 10).slice(0, 3);
+  return [before.length ? `Just before: ${names(before)}.` : '', after.length ? `Right after: ${names(after)}.` : ''].join(' ').trim();
+}
+const saidRows = (list, jump) => list.map(s => `<li>${jump ? `<button data-at="${Math.max(0, s.start - 1)}" aria-label="Play from ${clock(s.start)}">▶ ${clock(s.start)}</button>` : `<span>${clock(s.start)}</span>`}<p>${s.flag && !jump ? '<b>Flagged:</b> ' : ''}${plain(s.text)}</p>${jump && around(s) ? `<small>${around(s)}</small>` : ''}</li>`).join('');
+const named = () => 'Noodle ' + take.when.toLocaleDateString('en-CA') + ' ' + take.when.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(':', '.').replace(/\s/g, ' ');
+const summary = () => [`${named()} (${clock(take.end)})`, '', 'What I played', ...(take.played.length ? take.played.map(o => `${clock(o.start)}  ${o.notes ? 'Single notes: ' : ''}${chordName(o)}`) : ['No clear chords']), '', 'What I said', ...(take.said.length ? take.said.map(s => `${clock(s.start)}  ${s.flag ? 'FLAGGED: ' : ''}${s.text}${around(s) ? ` (${around(s)})` : ''}`) : ['Nothing heard'])].join('\n');
+
+const SCREENS = {
+  off: () => `<p id="n-say">Ready when you are</p><div class="row">${button('mic', 'Turn on the microphone', 1)}</div><p id="n-warn" role="alert">${trouble}</p>
+    <p>${Listener ? 'You can start and stop by voice. To understand what you say, your browser may send the sound to its maker (Google for Chrome, Apple for Safari). Wanderlick itself keeps nothing.' : "This browser can't take voice commands, so you'll use buttons, and it can't write down what you say. Chrome and Safari can. The recording stays on your device."}</p>`,
+  ready: () => `<p id="n-say"></p><p id="n-tip"></p><div class="row">${button('begin', 'Start recording', 1)}${button('off', 'Never mind')}</div>${meter}<p id="n-warn" role="status"></p>`,
+  recording: () => `<p id="n-say"></p><p id="n-tip"></p><div class="row">${button('ask', "I'm done", 1)}</div>${meter}<p id="n-warn" role="status"></p><div id="n-chord" aria-label="Chord right now"></div><ul class="said" id="n-said">${saidRows(take.said.slice(-4))}</ul>`,
+  asking: () => `<p id="n-say" role="alert">Are you done?</p><p>${voice ? 'Say "yes" or "keep going". ' : ''}Still recording until you answer.</p><div class="row">${button('finish', 'Yes, end it', 1)}${button('keep', 'Keep going')}</div>${meter}<p id="n-warn" role="status"></p>`,
+  thinking: () => '<p id="n-say" role="status">Listening back to what you played…</p>',
+  done: () => {
+    const chords = [...new Map(take.played.filter(o => !o.notes).map(o => [chordName(o), o])).values()], flags = take.said.filter(s => s.flag), rest = take.said.filter(s => !s.flag);
+    return `<p id="n-say">Got it. You noodled for ${clock(take.end)}.</p>${take.why ? `<p>${take.why}</p>` : ''}<audio id="n-audio" controls src="${take.url}"></audio>
+    <div class="row">${button('save', 'Save recording', 1)}${button('copy', 'Copy notes')}${button('again', 'New noodle')}</div><p id="n-warn" role="status"></p>
+    ${flags.length ? `<h3>Flagged for later</h3><ul class="said">${saidRows(flags, 1)}</ul>` : ''}
+    <h3>Chords you played</h3>${chords.length ? `<p>A best guess from the sound. It knows major and minor chords, so a 7th or sus chord shows up as its closest match.</p><div class="cards">${chords.map(o => cardHtml({ ...item(rootName(o.root, o.type), o.type), still: true })).join('')}</div>` : '<p>No clear chords this time. Try moving the microphone closer, and pause for a moment after you talk.</p>'}
+    ${take.played.length ? `<h3>In order</h3><p>Tap one to hear that moment.</p><div class="took">${take.played.map(o => `<button data-at="${o.start}"><b>${chordName(o)}</b><small>${clock(o.start)}${o.notes ? ' single notes' : ''}</small></button>`).join('')}</div>` : ''}
+    ${rest.length ? `<h3>${flags.length ? 'Other things you said' : 'What you said'}</h3><ul class="said">${saidRows(rest, 1)}</ul>` : ''}`;
+  },
+  // Only reached with an unsaved take
+  toss: () => `<p id="n-say">This recording isn't saved</p><p>Starting a new one throws it away.</p><div class="row">${button('save', 'Save recording', 1)}${button('mic', 'Start a new one')}${button('back', 'Go back')}</div><p id="n-warn" role="status"></p>`,
+};
+const button = (what, text, main) => `<button data-noodle="${what}" class="${main ? 'main' : ''}">${text}</button>`;
+const meter = '<div id="n-now"><i class="rec" id="n-dot"></i><span id="n-time"></span><div id="n-level" role="img" aria-label="Sound level"><i></i></div></div>';
+function note() {
+  if (phase === 'ready') { $('n-say').textContent = voice ? 'Say "let\'s go" when you\'re ready' : 'Press start when you\'re ready'; $('n-tip').textContent = 'Play a little first and watch the bar move.'; }
+  if (phase === 'recording') { $('n-say').textContent = voice ? 'Say "okay, I\'m done" to finish' : 'Recording'; $('n-tip').textContent = voice ? 'Say "flag this for later" to mark a spot. Pause for a moment after you talk.' : 'Press the button when you finish.'; }
+}
+function go(to) {
+  phase = to; $('n-body').innerHTML = SCREENS[to](); note(); tick();
+  if (to === 'done') $('n-audio').addEventListener('timeupdate', e => { const t = e.target.currentTime; document.querySelectorAll('.took button').forEach((b, i) => b.setAttribute('aria-current', !e.target.paused && t >= take.played[i].start && t < take.played[i].end)); });
+}
+function tick() {
+  const live = /recording|asking/.test(phase), time = clock(seconds());
+  $('app').classList.toggle('live', live);
+  document.querySelectorAll('.noodle-text').forEach(e => { e.textContent = live ? time : 'Noodle'; });
+  if (!$('n-level')) return;
+  $('n-dot').hidden = !live; $('n-time').textContent = live ? time : 'Sound level';
+  $('n-level').firstChild.style.transform = `scaleX(${Math.min(1, Math.sqrt(level.now))})`;
+  const loud = Date.now() - level.clipped < 4000 ? 'Too loud, so it will sound fuzzy. Turn the microphone down or move back.' : '';
+  if ($('n-warn').textContent !== loud) $('n-warn').textContent = loud;
+}
+setInterval(() => { if (/ready|recording|asking/.test(phase)) tick(); }, 150);
+let busy = false;
+setInterval(async () => {
+  if (phase !== 'recording' || busy || document.hidden || st.view !== 'noodle') return;
+  busy = true;
+  const now = seconds(), last = (await hear(samples(now - 3, now), take.rate)).at(-1);
+  busy = false;
+  if (phase === 'recording') $('n-chord').textContent = last && last.end > 1.5 ? chordName(tidy([last])[0]) : '';
+}, 1000);
+
+const NOODLE_BUTTONS = {
+  mic: () => { URL.revokeObjectURL(take?.url); take = null; micOn(); }, off: () => { micOff(); go('off'); }, begin, ask, keep: keepGoing, finish: () => finish(),
+  again: () => take.saved ? NOODLE_BUTTONS.mic() : go('toss'), back: () => go('done'),
+  save: async () => {
+    const say = t => { if ($('n-warn')) $('n-warn').textContent = t; };
+    try { await downloads.save({ filename: named() + '.wav', data: take.wav }); take.saved = true; say('Recording saved.'); }
+    catch (e) { say(e?.code === 'declined' ? 'Not saved.' : 'The recording could not be saved. Try again.'); }
+  },
+  copy: async () => {
+    const text = summary();
+    try { await navigator.clipboard.writeText(text); }
+    catch { const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); if (!ok) return void ($('n-warn').textContent = 'The notes could not be copied.'); }
+    $('n-warn').textContent = 'Notes copied.';
+  },
+};
+document.querySelectorAll('.noodle').forEach(b => b.addEventListener('click', () => { st.view = 'noodle'; render(); scrollTo(0, 0); if (narrow.matches) drawer(false); if (phase === 'off') micOn(); }));
+$('v-noodle').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.noodle) NOODLE_BUTTONS[b.dataset.noodle]();
+  if (b.dataset.at) { const a = $('n-audio'); a.currentTime = +b.dataset.at; a.play(); }
+});
+addEventListener('beforeunload', e => { if (/recording|asking|thinking/.test(phase) || (take && !take.saved)) e.preventDefault(); });
+go('off');
+}
 }
 </script></body></html>
