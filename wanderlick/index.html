@@ -217,7 +217,20 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
   /* Pulled down: just the chord size and the pattern being played */
   .goes.less .row,.goes.less .prog>b,.goes.less .seq:not(.sel){display:none}.goes.less .prog{padding:0}
 }
-@media(min-width:561px),(max-height:499px){#more{display:none}}
+@media(max-width:560px) and (max-height:499px),(min-width:561px) and (max-height:599px){#more{display:none}}
+/* WIDER SCREENS. Same idea as the phone's dock: genres and patterns stay pinned above the bottom bar while the chords
+   scroll, so the chords can be big without pushing the progression off the screen (Matthew, Dec 26, 2026). */
+@media(min-width:561px) and (min-height:600px){
+  #v-key{display:flex;flex-direction:column}#v-key .goes{margin-top:auto;position:sticky;bottom:var(--bar,60px);z-index:1;background:var(--sheet);padding-top:0;padding-bottom:10px;border-radius:22px 22px 0 0;box-shadow:0 -8px 28px var(--shade)}
+  #family{margin-bottom:24px}#v-key:not([hidden])~#bar{margin-top:0}
+  #more{display:block;width:100%;min-height:32px;padding:0;border:0}#more::before{content:"";display:block;width:56px;height:6px;margin:0 auto;border-radius:3px;background:var(--soft);opacity:.55}
+  #more[hidden]+h2{margin-top:14px}.goes h2{font-size:21px}.goes .row{margin:4px 0 8px}.goes #phead h3{font-size:16px}#app:not(.printing) #phead{display:none}
+  #patterns{max-height:132px;overflow-y:auto;overscroll-behavior:contain}#patterns.cut{mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}
+  .goes .prog{padding:2px 0;gap:0 24px}.goes .seq{margin:0 0 4px -4px;padding:4px;border-radius:12px}.goes .seq.sel{background:color-mix(in srgb,var(--hot) 13%,transparent)}
+  .goes .runs small{display:block;font-size:12px;color:inherit}.goes .runs button{line-height:1.2}
+  .goes.less>:not(#more,#patterns),.goes.less .prog>b,.goes.less .seq:not(.sel){display:none}.goes.less .prog{border:0;padding:0}
+}
+@media(min-width:561px) and (max-width:899px) and (min-height:600px){.goes .row{flex-wrap:nowrap;overflow-x:auto;padding:4px;margin-inline:-4px;scrollbar-width:none;mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}.goes .row button{flex:none}}
 @media(max-width:560px){
   #bar{background:var(--sheet);--ink:var(--page-ink);--soft:var(--page-soft);--hot:var(--page-hot);--focus:var(--page-focus);color:var(--ink);border-radius:22px 22px 0 0;box-shadow:0 -8px 28px var(--shade);flex-wrap:nowrap;padding:8px 18px}#bar .size{flex:1;color:var(--soft)}#bar .size label{width:100%;white-space:nowrap}#bar .size input{flex:1;width:auto}.goes .size input{flex:1;width:auto}}
 #pdf:disabled{opacity:.45;cursor:default}
@@ -568,6 +581,7 @@ try { const kept = localStorage.getItem('chord-chart'); isNew = !kept; Object.as
 st.capo ??= st.shape ? mod(st.key - pc(st.shape)) : 0;
 delete st.picks.next; // suggestions are lit on the key's chords now, so they no longer print on their own
 const small = matchMedia('(max-width:560px) and (min-height:500px)'); // upright phone: see the PHONES, UPRIGHT styles
+const wide = matchMedia('(min-width:561px) and (min-height:600px)'), docks = () => small.matches || wide.matches; // where the patterns are pinned in view
 let printing = false; // print ticks and Save PDF show only after "Print chords" is tapped
 const save = () => { try { localStorage.setItem('chord-chart', JSON.stringify(st)); } catch {} };
 // My chords. Each way to play a chord is marked on its own, because knowing the open C says nothing about the barre at
@@ -806,9 +820,9 @@ function render() {
     guests.length ? `${list(names1(guests), 'and')} ${guests.length > 1 ? 'are extras' : 'is an extra'} that ${style} often add${styles.length > 1 ? '' : 's'} to this key.` : '',
     st.minor && !on ? `Many minor songs swap ${full(spell(from, 5, 7), 'min')} for ${full(spell(from, 5, 7), 'maj')} or ${full(spell(from, 5, 7), '7')}.` : ''].filter(Boolean);
   const semis = k => mod(pc(k.root) - pc(from));
-  // On an upright phone the chosen pattern's chords come first, in playing order
+  // Where the patterns are pinned, the chosen pattern's chords come first, in playing order
   if (pat >= pats.length) pat = 0;
-  const inPat = new Set(small.matches && on ? pats[pat][1].map(([r, t]) => cardFor(cards, r, t)) : []);
+  const inPat = new Set(docks() && on ? pats[pat][1].map(([r, t]) => cardFor(cards, r, t)) : []);
   const order = [...inPat, ...cards.filter(k => !inPat.has(k))];
   show('family', `Chords in ${inKey}`, order.map(k => item(k.root, k.type, { sub: c ? `sounds ${full(spell(key, k.d, semis(k)), k.type)}` : '', mark: k === here ? 'here' : bold.includes(k) ? 'next' : also.includes(k) ? 'also' : '', keep: inPat.has(k) })));
   $('family').classList.toggle('lit', on);
@@ -822,8 +836,8 @@ function render() {
   $('ph').textContent = on ? any ? `${lean === 'easy' ? 'Easiest patterns' : 'Patterns to stretch you'} in ${inKey}, from any genre` : `Common ${st.genres.length === 1 ? st.genres[0] + ' ' : ''}patterns in ${inKey}${lean ? `, ${lean === 'easy' ? 'easiest' : 'a small stretch'} first` : ''}` : '';
   $('patterns').innerHTML = (any ? [''] : st.genres).map(g => `<div class="prog">${st.genres.length > 1 ? `<b>${g}</b>` : ''}${pats.filter(p => any || p[0] === g).map(([, ch]) => {
     const i = pats.findIndex(p => p[1] === ch), sel = i === pat ? ' sel' : '';
-    // Twelve boxes fill half a phone, so there a long pattern is one row: a box per chord change, with how many bars it lasts
-    if (ch.length > 4 && small.matches) {
+    // Twelve boxes would fill the dock, so there a long pattern is one row: a box per chord change, with how many bars it lasts
+    if (ch.length > 4 && docks()) {
       const runs = [];
       for (const [r, t] of ch) { const l = runs.at(-1); if (l && l.r === r && l.t === t) l.n++; else runs.push({ r, t, n: 1 }); }
       return `<div class="seq runs${sel}" role="group" aria-label="${ch.length} bars">${runs.map(({ r, t, n }) => `<button data-pat="${i}"${cardFor(cards, r, t) === here ? ' class="here"' : ''} data-play="${r}|${t}">${full(r, t)}<small>${n} bar${n > 1 ? 's' : ''}</small></button>`).join('')}</div>`;
@@ -945,10 +959,10 @@ document.addEventListener('click', async e => {
   if (d.play) {
     const [r, t] = d.play.split('|');
     const box = b.closest('.cards,#patterns'), y = b.getBoundingClientRect().top, id = box.id, n = [...box.querySelectorAll('[data-play]')].indexOf(b);
-    if (st.view === 'key') { const p = +(d.pat ?? pat); if (id === 'family' && b.matches('.here')) return openAct(r, t); if (st.root === r && st.type === t && p === pat) { if (small.matches && id === 'patterns') toChord(); return; } st.root = r; st.type = t; pat = p; }
+    if (st.view === 'key') { const p = +(d.pat ?? pat); if (id === 'family' && b.matches('.here')) return openAct(r, t); if (st.root === r && st.type === t && p === pat) { if (docks() && id === 'patterns') toChord(); return; } st.root = r; st.type = t; pat = p; }
     else { $('found').textContent = ''; st.look = t; render(); $('answer').scrollIntoView({ block: 'start' }); $('answer').focus({ preventScroll: true }); return; }
     render();
-    if (small.matches && id === 'patterns') { $(id).querySelectorAll('[data-play]')[n].focus({ preventScroll: true }); toChord(); return; }
+    if (docks() && id === 'patterns') { $(id).querySelectorAll('[data-play]')[n].focus({ preventScroll: true }); toChord(); return; }
     // Keep the tapped chord still if the page above it changed height
     const same = id ? $(id).querySelectorAll('[data-play]')[n] : null;
     if (same) { scrollBy(0, same.getBoundingClientRect().top - y); same.focus({ preventScroll: true }); }
@@ -973,7 +987,7 @@ document.addEventListener('click', async e => {
   const id = b.id, top = b.getBoundingClientRect().top;
   render(); if (id) $(id)?.focus({ preventScroll: true });
   // A genre can add chords above its own button: keep the button under the finger
-  if ((d.genre || d.lean) && small.matches) toChord();
+  if ((d.genre || d.lean) && docks()) toChord();
   else if (d.genre || d.lean) scrollBy(0, $(id).getBoundingClientRect().top - top);
 });
 // Several genres make a list longer than the dock: fade its last row while there is more to scroll to
@@ -1010,7 +1024,8 @@ function arrange() {
   $('more').setAttribute('aria-expanded', !st.less); $('more').setAttribute('aria-label', st.less ? 'Show genres and all patterns' : 'Show only this pattern');
 }
 $('pick').addEventListener('close', () => { newGenre = true; render(); $(narrow.matches && $('app').classList.contains('shut') ? 'l-e' : 'my')?.focus({ preventScroll: true }); });
-sizers(); render(); small.addEventListener('change', render);
+sizers(); render(); small.addEventListener('change', render); wide.addEventListener('change', render);
+new ResizeObserver(() => $('page').style.setProperty('--bar', $('bar').offsetHeight + 'px')).observe($('bar'));
 if (isNew) openStart();
 // The handle works by tap or by swiping it down and up
 let swiped = false, from = null;
