@@ -135,7 +135,7 @@ svg .pos,svg .open{fill:var(--ink)}svg .open{font-weight:400;font-size:10.5px}sv
 /* Pop-ups: the start questions and the finger guide */
 dialog{width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:20px 20px 0;border:1.5px solid var(--soft);border-radius:16px;background:var(--bg);color:var(--ink);overflow-y:auto;overscroll-behavior:contain}dialog::backdrop{background:#000a}
 dialog h2{margin:0 0 12px}dialog p{margin:0 0 12px;color:var(--soft)}dialog .key{gap:8px;margin-bottom:10px}dialog fieldset{margin:0 0 16px;padding:0;border:0}dialog legend{padding:0;margin-bottom:8px;font-weight:600}
-/* My chords: a grid of diagrams to tick. Red outline = selected, like everywhere else; the check says the same without color. */
+/* My chords: a grid of diagrams to tick. Red outline = selected, like everywhere else; the star says the same without color. */
 .how span{display:block}.how b{display:inline-block;width:1.5em;color:var(--ink)}
 .card[aria-pressed]{background:none;color:var(--ink)}.card.work .board{stroke:var(--hot);stroke-width:2.5;stroke-dasharray:7 6}
 /* What you can do with the selected chord. The dots on its name say there is more behind a second tap. */
@@ -587,7 +587,7 @@ const setLevel = (id, to, lean = true) => {
 };
 // The first preview marked whole chords. Read those marks as the first way to play each one.
 for (const k of ['know', 'work']) st[k] = st[k].map(id => { const [p, t, f] = id.split('|'); return f ? id : shapeId(FLAT[p], t, voicings(FLAT[p], t)[0]); });
-const LEVELS = { well: ['✓', 'you play this well'], work: ['↻', 'you are working on this'] };
+const LEVELS = { well: ['★', 'you play this well'], work: ['↻', 'you are working on this'] };
 const btn = (on, attrs, text) => `<button aria-pressed="${on}" ${attrs}>${text}</button>`;
 const full = (r, t) => r + TYPES[t][0];
 // One size for every chord on the page. The full chart is paper-only, so it keeps its own.
@@ -609,7 +609,7 @@ const tick = it => it.still ? '' : mark(levelOf(shapeId(it.root, it.type, it.v))
 // A card whose taps go: I play this well, working on it, clear
 const LOOK = { '': ['', 'false'], well: ['on', 'true'], work: ['work', 'mixed'] };
 const markCard = it => { const id = shapeId(it.root, it.type, it.v), [c, on] = LOOK[levelOf(id)]; return `<button class="card ${c}" aria-pressed="${on}" data-learn="${id}" data-name="${it.name}"><b>${it.name}${tick(it)}</b>${diagram(it.v, it.root, it.type, st)}</button>`; };
-const HOW = '<p class="how"><span><b>✓</b> Tap once: I play this well</span><span><b>↻</b> Tap twice: working on it</span><span><b></b> Tap again: clear</span></p>';
+const HOW = '<p class="how"><span><b>★</b> Tap once: I play this well</span><span><b>↻</b> Tap twice: working on it</span><span><b></b> Tap again: clear</span></p>';
 const cardHtml = it => it.learn ? markCard(it) : it.still ? `<div class="card still"><b>${it.name}</b>${diagram(it.v, it.root, it.type, st)}${it.sub ? `<small>${it.sub}</small>` : ''}</div>` : `<button class="card${it.on ? ' on' : ''}${it.mark ? ' ' + it.mark : ''}${it.keep ? ' inpat' : ''}" data-play="${it.root}|${it.type}"${it.mark === 'here' ? ' aria-haspopup="dialog"' : ''}><b>${it.name}${tick(it)}${it.mark === 'here' ? '<span class="dots" aria-hidden="true">⋯</span>' : ''}</b>${it.mark ? `<span class="vh">${{ here: 'You are here', next: 'Try next', also: 'Also fits' }[it.mark]}</span>` : ''}${diagram(it.v, it.root, it.type, st)}${it.sub ? `<small>${it.sub}</small>` : ''}</button>`;
 function show(id, title, items) {
   groups[id] = { title, items };
@@ -645,7 +645,7 @@ function openAct(root, type) {
   const v = shapeOf(root, type), id = shapeId(root, type, v), now = levelOf(id);
   acting = { root, type, id };
   $('act-h').textContent = full(root, type);
-  $('acts').innerHTML = btn(now === 'well', 'data-act="well"', '<i aria-hidden="true">✓</i>I play this well') + btn(now === 'work', 'data-act="work"', '<i aria-hidden="true">↻</i>Working on it') +
+  $('acts').innerHTML = btn(now === 'well', 'data-act="well"', '<i aria-hidden="true">★</i>I play this well') + btn(now === 'work', 'data-act="work"', '<i aria-hidden="true">↻</i>Working on it') +
     '<button data-act="look"><i aria-hidden="true">→</i>See every way to play it</button>';
   $('act').showModal();
 }
