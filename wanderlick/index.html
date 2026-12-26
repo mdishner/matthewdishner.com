@@ -135,9 +135,12 @@ svg .pos,svg .open{fill:var(--ink)}svg .open{font-weight:400;font-size:10.5px}sv
 /* Pop-ups: the start questions and the finger guide */
 dialog{width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:20px 20px 0;border:1.5px solid var(--soft);border-radius:16px;background:var(--bg);color:var(--ink);overflow-y:auto;overscroll-behavior:contain}dialog::backdrop{background:#000a}
 dialog h2{margin:0 0 12px}dialog p{margin:0 0 12px;color:var(--soft)}dialog .key{gap:8px;margin-bottom:10px}dialog fieldset{margin:0 0 16px;padding:0;border:0}dialog legend{padding:0;margin-bottom:8px;font-weight:600}
-/* My chords: a grid of diagrams to tick. Red outline = selected, like everywhere else; the star says the same without color. */
+/* My chords: a grid of diagrams to tick. Red outline = selected, like everywhere else; the horns say the same without color. */
 .how span{display:block}.how b{display:inline-block;width:1.5em;color:var(--ink)}
 .card[aria-pressed]{background:none;color:var(--ink)}.card.work .board{stroke:var(--hot);stroke-width:2.5;stroke-dasharray:7 6}
+#horns rect,#horns path{fill:currentColor}#horns .thumb{stroke:currentColor;stroke-width:3.4;stroke-linecap:round}
+.card .horns,.horns{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.22em}
+@media (prefers-reduced-motion:no-preference){.nailed .ok .horns{animation:rock .5s ease-out}@keyframes rock{30%{transform:scale(1.9) rotate(-16deg)}60%{transform:scale(1.4) rotate(12deg)}}}
 /* What you can do with the selected chord. The dots on its name say there is more behind a second tap. */
 .card .dots{display:inline-block;margin-left:.35em;padding:0 .4em;border-radius:.6em;background:var(--on);color:var(--on-ink);font-size:.8em;line-height:1.3}
 #act{width:min(320px,calc(100vw - 24px));padding-bottom:20px}#act-x{float:right;border:0;font-size:26px;line-height:1;padding:0;margin:-8px -10px 0 0}#acts button{display:block;width:100%;min-height:52px;margin-top:10px;text-align:left}#acts i{display:inline-block;width:1.7em;font-style:normal}
@@ -228,6 +231,9 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
 }
 @media (prefers-reduced-motion:reduce){#bar{transition:none}}
 </style></head><body>
+<!-- The "Nailed it" sign: rock horns, drawn here so it takes the text color and looks the same on every phone -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="horns" viewBox="0 0 24 24"><mask id="horns-gap"><rect width="24" height="24" style="fill:#fff"/><path d="M4.6 15.6L13.4 14.6" style="stroke:#000;stroke-width:5.6;stroke-linecap:round"/></mask>
+<g mask="url(#horns-gap)"><rect x="4.4" y="1" width="3.8" height="14" rx="1.9"/><rect x="16.8" y="2.6" width="3.6" height="13" rx="1.8"/><rect x="8.9" y="8" width="3.4" height="8" rx="1.7"/><rect x="12.9" y="8" width="3.3" height="8" rx="1.65"/><path d="M4.4 12.5H20.4V16.4c0 3.8-2.8 6.6-6.6 6.6H11c-3.8 0-6.6-2.8-6.6-6.6z"/></g><path class="thumb" d="M4.6 15.6L13.4 14.6"/></symbol></svg>
 <div id="app">
 <aside class="top" id="drawer" aria-label="Key and settings">
   <div class="gh"><button id="hide" aria-label="Hide the drawer" title="Hide the drawer"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="3" width="18" height="16" rx="3"/><path d="M8.5 3v16"/></svg></button><h1>Wanderlick</h1></div>
@@ -587,7 +593,8 @@ const setLevel = (id, to, lean = true) => {
 };
 // The first preview marked whole chords. Read those marks as the first way to play each one.
 for (const k of ['know', 'work']) st[k] = st[k].map(id => { const [p, t, f] = id.split('|'); return f ? id : shapeId(FLAT[p], t, voicings(FLAT[p], t)[0]); });
-const LEVELS = { well: ['★', 'you play this well'], work: ['↻', 'you are working on this'] };
+const HORNS = '<svg class="horns" aria-hidden="true"><use href="#horns"/></svg>';
+const LEVELS = { well: [HORNS, 'nailed it'], work: ['↻', 'you are working on this'] };
 const btn = (on, attrs, text) => `<button aria-pressed="${on}" ${attrs}>${text}</button>`;
 const full = (r, t) => r + TYPES[t][0];
 // One size for every chord on the page. The full chart is paper-only, so it keeps its own.
@@ -606,10 +613,10 @@ function sizer(g) {
 }
 const mark = to => LEVELS[to] ? `<span class="ok" aria-hidden="true">${LEVELS[to][0]}</span><span class="vh">, ${LEVELS[to][1]}</span>` : '';
 const tick = it => it.still ? '' : mark(levelOf(shapeId(it.root, it.type, it.v)));
-// A card whose taps go: I play this well, working on it, clear
+// A card whose taps go: nailed it, working on it, clear
 const LOOK = { '': ['', 'false'], well: ['on', 'true'], work: ['work', 'mixed'] };
 const markCard = it => { const id = shapeId(it.root, it.type, it.v), [c, on] = LOOK[levelOf(id)]; return `<button class="card ${c}" aria-pressed="${on}" data-learn="${id}" data-name="${it.name}"><b>${it.name}${tick(it)}</b>${diagram(it.v, it.root, it.type, st)}</button>`; };
-const HOW = '<p class="how"><span><b>★</b> Tap once: I play this well</span><span><b>↻</b> Tap twice: working on it</span><span><b></b> Tap again: clear</span></p>';
+const HOW = '<p class="how"><span><b>' + HORNS + '</b> Tap once: nailed it</span><span><b>↻</b> Tap twice: working on it</span><span><b></b> Tap again: clear</span></p>';
 const cardHtml = it => it.learn ? markCard(it) : it.still ? `<div class="card still"><b>${it.name}</b>${diagram(it.v, it.root, it.type, st)}${it.sub ? `<small>${it.sub}</small>` : ''}</div>` : `<button class="card${it.on ? ' on' : ''}${it.mark ? ' ' + it.mark : ''}${it.keep ? ' inpat' : ''}" data-play="${it.root}|${it.type}"${it.mark === 'here' ? ' aria-haspopup="dialog"' : ''}><b>${it.name}${tick(it)}${it.mark === 'here' ? '<span class="dots" aria-hidden="true">⋯</span>' : ''}</b>${it.mark ? `<span class="vh">${{ here: 'You are here', next: 'Try next', also: 'Also fits' }[it.mark]}</span>` : ''}${diagram(it.v, it.root, it.type, st)}${it.sub ? `<small>${it.sub}</small>` : ''}</button>`;
 function show(id, title, items) {
   groups[id] = { title, items };
@@ -645,7 +652,7 @@ function openAct(root, type) {
   const v = shapeOf(root, type), id = shapeId(root, type, v), now = levelOf(id);
   acting = { root, type, id };
   $('act-h').textContent = full(root, type);
-  $('acts').innerHTML = btn(now === 'well', 'data-act="well"', '<i aria-hidden="true">★</i>I play this well') + btn(now === 'work', 'data-act="work"', '<i aria-hidden="true">↻</i>Working on it') +
+  $('acts').innerHTML = btn(now === 'well', 'data-act="well"', `<i>${HORNS}</i>Nailed it`) + btn(now === 'work', 'data-act="work"', '<i aria-hidden="true">↻</i>Working on it') +
     '<button data-act="look"><i aria-hidden="true">→</i>See every way to play it</button>';
   $('act').showModal();
 }
@@ -654,6 +661,7 @@ function act(what) {
   if (what === 'look') { st.back = { key: st.key, root: st.root, type: st.type }; st.view = 'chord'; st.key = pc(root); st.look = type; $('found').textContent = ''; }
   else { setLevel(id, levelOf(id) === what ? '' : what, false); if (!st.lean) pat = keep; }
   $('act').close(); render();
+  if (what === 'well' && levelOf(id) === 'well') $('family').querySelector('.here')?.classList.add('nailed');
   if (what === 'look') { scrollTo(0, 0); $('back').focus({ preventScroll: true }); }
   else $('family').querySelector('.here')?.focus({ preventScroll: true });
 }
@@ -691,7 +699,7 @@ const INFO = {
       show: c.flatMap(([d, n, a, b]) => [[spell(from, d, n), a], [spell(from, d, n), b]]) };
   }],
   next: ['these suggestions', () => ({ text: ['These come from chord patterns that are common in many songs. The chart finds your chord, shown in red, and puts a bold outline on the ones that often follow it. They are starting points, so if something else sounds good, play it. A faded chord is not a wrong one: these patterns just do not go there next.',
-    'Easy for me leans toward chords you marked as playing well. Stretch me leans toward chords you are working on, then ones that are new to you. Both work alone or with a genre, and only change the order.'] })],
+    'Easy for me leans toward chords you have nailed. Stretch me leans toward chords you are working on, then ones that are new to you. Both work alone or with a genre, and only change the order.'] })],
   roots: ['root notes', () => ({ text: ['The root is the note a chord is named after. In every G chord, the root is G.',
     st.roots ? 'Look for the solid marks. An open string that is a root looks bolder.' : 'Turn this on to mark the roots in every chord.',
     'Use it to move a shape. Pick one with no open strings and slide the whole thing up one fret. The root moves up one fret too, and its new note is the name of your new chord. G becomes A♭.'] })],
@@ -757,7 +765,7 @@ function render() {
   $('keys').innerHTML = (inKeyView ? names : FLAT).map((n, i) => btn(i === st.key, `id="k${i}" data-key="${i}"`, n + (inKeyView && st.minor ? 'm' : ''))).join('');
   $('mode').innerHTML = `<div class="with"><div class="pair">${btn(!st.minor, 'id="m-a" data-mode=""', 'Major')}${btn(st.minor, 'id="m-i" data-mode="1"', 'Minor')}</div>${info('mode')}</div><div class="with"><div class="pair one">${btn(st.sev, 'id="m-7" data-flip="sev"', 'Add 7ths')}</div>${info('sevenths')}</div>`;
   const marked = st.know.length + st.work.length > 0;
-  $('mine').innerHTML = `<div class="setup"><span>${marked ? `My chords: ${[st.know.length && `${st.know.length} well`, st.work.length && `${st.work.length} in progress`].filter(Boolean).join(', ')}` : 'Which chords do you play well?'}</span><button id="my" aria-haspopup="dialog">${marked ? 'Edit' : 'Choose'}</button></div>`;
+  $('mine').innerHTML = `<div class="setup"><span>${marked ? `My chords: ${[st.know.length && `${st.know.length} nailed`, st.work.length && `${st.work.length} in progress`].filter(Boolean).join(', ')}` : 'Which chords do you play well?'}</span><button id="my" aria-haspopup="dialog">${marked ? 'Edit' : 'Choose'}</button></div>`;
   st.shape = shapeFor(st);
   const from = st.shape || key;
   $('b-next').innerHTML = info('next'); $('b-chords').innerHTML = info('chords');
@@ -949,7 +957,7 @@ document.addEventListener('click', async e => {
   if (d.learn) { // change just this card, because redrawing would move the chords under the finger
     const to = { '': 'well', well: 'work', work: '' }[levelOf(d.learn)], [c, on] = LOOK[to], l = LEVELS[to];
     setLevel(d.learn, to); save();
-    b.className = 'card ' + c; b.setAttribute('aria-pressed', on);
+    b.className = `card ${c}${to === 'well' ? ' nailed' : ''}`; b.setAttribute('aria-pressed', on);
     b.querySelector('b').innerHTML = d.name + mark(to);
     if (st.view === 'chord') more(); // the same chord is listed again further down
     return;
