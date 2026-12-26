@@ -220,7 +220,7 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
 /* NOODLE. There are two buttons, one in the drawer and one in the top bar, because only one of those is on screen at a time.
    The ring is the record sign. It fills while recording. It isn't red, since red means selected. */
 .noodle{flex:none;display:inline-flex;align-items:center;gap:9px;margin-left:auto;font-weight:500;white-space:nowrap}
-#topbar .noodle{border-color:var(--soft)}
+#topbar .noodle{border-color:var(--soft)}@media(max-width:359px){#topbar .noodle{padding:6px 8px;gap:6px;font-size:14px}}
 .rec{width:15px;height:15px;border-radius:50%;border:2px solid currentColor;flex:none;display:grid;place-items:center}.rec::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
 .live .rec::before{width:11px;height:11px}
 @media (prefers-reduced-motion:no-preference){.live .rec::before{animation:live 1.4s ease-in-out infinite}@keyframes live{50%{opacity:.25}}}
