@@ -136,7 +136,8 @@ svg .pos,svg .open{fill:var(--ink)}svg .open{font-weight:400;font-size:10.5px}sv
 dialog{width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:20px 20px 0;border:1.5px solid var(--soft);border-radius:16px;background:var(--bg);color:var(--ink);overflow-y:auto;overscroll-behavior:contain}dialog::backdrop{background:#000a}
 dialog h2{margin:0 0 12px}dialog p{margin:0 0 12px;color:var(--soft)}dialog .key{gap:8px;margin-bottom:10px}dialog fieldset{margin:0 0 16px;padding:0;border:0}dialog legend{padding:0;margin-bottom:8px;font-weight:600}
 /* My chords: a grid of diagrams to tick. Red outline = selected, like everywhere else; the check says the same without color. */
-#lk{margin-right:auto}
+#lk{margin:0 auto 0 0}
+#pick .how span{display:block}#pick .how b{display:inline-block;width:1.5em;color:var(--ink)}#pick .work .board{stroke:var(--hot);stroke-width:2.5;stroke-dasharray:7 6}
 #pick h3{font-size:16px;margin:4px 0 0}#pick .cards{--w:104px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 6px;margin:6px 0 18px}#pick .card{width:auto;background:none;color:var(--ink)}
 .card .ok{font-size:.8em;margin-left:.25em}
 dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}dialog .cta{width:100%;background:var(--act);border-color:var(--act);color:var(--act-ink)}dialog .cta:hover{background:var(--act-hover)}
@@ -146,6 +147,7 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
 #app:not(.printing) .tick,#app:not(.printing) #pdf{display:none!important}
 #app:not(.printing) [data-group]{display:none}
 #prep{border-color:var(--soft);margin-left:auto}
+#genres .gap{width:1.5px;background:var(--rule);margin:6px 4px;flex:none}
 #family{margin-bottom:8px}#v-key .goes{padding-top:20px}.goes h2{font-size:clamp(21px,2.6vw,27px);line-height:1.25}.goes .row{margin-top:10px}
 #bar{position:sticky;bottom:0;margin-top:36px;background:var(--field);color:#fff;--ink:#fff;--bg:var(--field);--hot:var(--field-hot);--soft:var(--field-soft);--rule:var(--field-rule);--focus:#fff;padding:8px max(16px,calc((100% - 1240px)/2),3vw);display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
 #bar .size{color:#fff}#bar .size input{width:clamp(110px,16vw,220px)}#bar span{flex:1 1 150px;font-size:15px}.row i{width:12px}#reset{border-color:transparent;text-decoration:underline;text-underline-offset:4px}
@@ -196,7 +198,7 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
   .goes h2{font-size:16px;min-height:44px;padding-left:4px;display:flex;align-items:center}.goes h2.quiet-now{display:none}
   .goes #phead{display:none}
   .goes .row button,.goes .seq button{border-color:transparent;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:14px}
-  .goes .row{flex-wrap:nowrap;overflow-x:auto;margin:0 -14px;padding:2px 14px 10px;scrollbar-width:none;mask-image:linear-gradient(90deg,transparent,#000 14px calc(100% - 28px),transparent)}.goes .row button{flex:none}
+  .goes .row{flex-wrap:nowrap;overflow-x:auto;margin:0 -14px;padding:2px 14px 10px;scrollbar-width:none;mask-image:linear-gradient(90deg,transparent,#000 14px calc(100% - 28px),transparent)}.goes .row button{flex:none}.goes .row .wide{display:none}
   .goes .row button[aria-pressed=true],.goes .seq .here{background:var(--on);border-color:var(--hot);color:var(--on-ink)}
   #patterns{max-height:174px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}#patterns.cut{mask-image:linear-gradient(#000 calc(100% - 34px),transparent)}
   .prog{padding:0;gap:2px}.prog+.prog{border:0;padding-top:6px}.prog>b{font-size:15px;padding-left:6px}
@@ -240,7 +242,7 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
 <main id="v-key">
 <section><div class="gh"><h2><span id="fh"></span><span id="b-chords"></span></h2><div class="size" data-group="family"></div></div><div class="cards" id="family"></div></section>
 <section class="goes" id="goes"><button id="more"></button><h2 id="say" aria-live="polite"><span id="nh"></span><span id="b-next"></span></h2>
-  <div class="row" id="genres" role="group" aria-label="Genres"></div>
+  <div class="row" id="genres" role="group" aria-label="What to show"></div>
   <div class="gh" id="phead"><h3 id="ph"></h3><div class="size" data-group="patterns"></div></div>
   <div id="patterns"></div></section>
 </main>
@@ -253,7 +255,7 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
 <div id="bar"><div class="size" id="size"></div><span id="count" class="paper-only" role="status"></span><button id="prep" class="paper-only"></button><button id="reset" hidden title="Reset chord size and print ticks">Reset</button><button id="pdf" class="cta paper-only" hidden>Save PDF to print</button></div>
 </div></div>
 <dialog id="guide" aria-labelledby="guide-h"><h2 id="guide-h"></h2><div id="hand"></div><p>These marks show which finger goes where.</p><div class="foot"><button id="guide-x" class="cta">Got it</button></div></dialog>
-<dialog id="pick" aria-labelledby="pick-h"><h2 id="pick-h">Chords I play well</h2><p>Tap the ones you can usually finger without much work.</p><div id="picks"></div><div class="foot"><button id="pick-x" class="cta">Done</button></div></dialog>
+<dialog id="pick" aria-labelledby="pick-h"><h2 id="pick-h">My chords</h2><p class="how"><span><b>✓</b> Tap once: I play this well</span><span><b>↻</b> Tap twice: working on it</span><span><b></b> Tap again: clear</span></p><div id="picks"></div><div class="foot"><button id="pick-x" class="cta">Done</button></div></dialog>
 <dialog id="start" aria-labelledby="start-h"><h2 id="start-h">Start with a key</h2><div id="ask"></div><div class="foot"><button id="go" class="cta">Start playing</button></div></dialog>
 <div id="tip" hidden><button id="tip-x" aria-label="Close tip">×</button><div id="tip-body" aria-live="polite"></div></div>
 <script src="jspdf.umd.min.js"></script>
@@ -441,10 +443,10 @@ function numeral(rn, minor) {
 }
 const family = t => /^(dim|dim7|m7b5)$/.test(t) ? 'dim' : /^m(?!a)/.test(t) ? 'min' : 'maj';
 
-// Which chords follow this one in the chosen genres. s = semitones above the key.
-function pairings(genres, minor, s, type) {
+// Which chords follow this one in these patterns, given as [genre, pattern]. s = semitones above the key.
+function pairings(list, minor, s, type) {
   const found = {};
-  for (const g of genres) for (const pat of GENRES[g][minor ? 'minor' : 'major']) {
+  for (const [g, pat] of list) {
     const c = pat.split(' ').map(n => numeral(n, minor));
     c.forEach((a, i) => {
       const b = c[(i + 1) % c.length];
@@ -548,7 +550,7 @@ function layoutSheet(doc, groups, { label, lefty, roots } = {}) {
 <script>
 {
 const $ = i => document.getElementById(i);
-const st = { key: 7, minor: false, sev: false, shape: null, label: 'fingers', lefty: false, roots: false, view: 'key', root: 'G', type: 'maj', look: 'maj', genres: [], size: {}, picks: {}, know: [], lean: '' };
+const st = { key: 7, minor: false, sev: false, shape: null, label: 'fingers', lefty: false, roots: false, view: 'key', root: 'G', type: 'maj', look: 'maj', genres: [], size: {}, picks: {}, know: [], work: [], lean: '' };
 let isNew = false;
 try { const kept = localStorage.getItem('chord-chart'); isNew = !kept; Object.assign(st, JSON.parse(kept || '{}')); } catch {}
 // First visit: ask the start questions. The capo is kept as a fret, because it stays put on the guitar when the key changes.
@@ -560,13 +562,16 @@ const save = () => { try { localStorage.setItem('chord-chart', JSON.stringify(st
 // Chords the player says they can finger easily, kept as pitch class + type so C♯m and D♭m count as one. With a capo on,
 // the chart shows shapes, so knowing the G shape counts in every key it is used for.
 const chordId = (root, type) => pc(root) + '|' + type;
-const knows = (root, type) => st.know.includes(chordId(root, type));
-const learn = (root, type) => {
-  const id = chordId(root, type), first = !st.know.length;
-  st.know = knows(root, type) ? st.know.filter(k => k !== id) : [...st.know, id];
+const knows = (root, type) => st.know.includes(chordId(root, type)), working = (root, type) => st.work.includes(chordId(root, type));
+const level = (root, type) => knows(root, type) ? 'well' : working(root, type) ? 'work' : '';
+const setLevel = (root, type, to) => {
+  const id = chordId(root, type), first = !st.know.length && !st.work.length, not = k => k !== id;
+  st.know = st.know.filter(not); st.work = st.work.filter(not);
+  if (to) st[to === 'well' ? 'know' : 'work'].push(id);
   if (first) st.lean = 'easy'; // marking chords is asking for easier suggestions
   pat = 0;
 };
+const LEVELS = { well: ['✓', 'you play this well'], work: ['↻', 'you are working on this'] };
 const btn = (on, attrs, text) => `<button aria-pressed="${on}" ${attrs}>${text}</button>`;
 const full = (r, t) => r + TYPES[t][0];
 // One size for every chord on the page. The full chart is paper-only, so it keeps its own.
@@ -583,7 +588,7 @@ const slider = (g, name) => `<label for="s-${g}">${name} <input type="range" id=
 function sizer(g) {
   return (g === 'full' ? slider(g, 'Size on paper') : '') + `<label class="paper-only tick" for="p-${g}"><input type="checkbox" id="p-${g}" data-print="${g}" ${prints(g) ? 'checked' : ''}> Print</label>`;
 }
-const tick = it => it.still || !knows(it.root, it.type) ? '' : '<span class="ok" aria-hidden="true">✓</span><span class="vh">, you play this well</span>';
+const tick = it => { const l = LEVELS[!it.still && level(it.root, it.type)]; return l ? `<span class="ok" aria-hidden="true">${l[0]}</span><span class="vh">, ${l[1]}</span>` : ''; };
 const cardHtml = it => it.still ? `<div class="card still"><b>${it.name}</b>${diagram(it.v, it.root, it.type, st)}${it.sub ? `<small>${it.sub}</small>` : ''}</div>` : `<button class="card${it.on ? ' on' : ''}${it.mark ? ' ' + it.mark : ''}${it.keep ? ' inpat' : ''}" data-play="${it.root}|${it.type}"><b>${it.name}${tick(it)}</b>${it.mark ? `<span class="vh">${{ here: 'You are here', next: 'Try next', also: 'Also fits' }[it.mark]}</span>` : ''}${diagram(it.v, it.root, it.type, st)}${it.sub ? `<small>${it.sub}</small>` : ''}</button>`;
 function show(id, title, items) {
   groups[id] = { title, items };
@@ -605,11 +610,12 @@ function openGuide() {
 // My chords: the common shapes first, then whatever else is on screen or already marked. The rest of the 204 are marked
 // one at a time in "Look up a chord".
 const COMMON = 'C D E|G A F|Am Em Dm|C7 D7 E7|G7 A7 B7|Cmaj7 Fmaj7 Cadd9|Am7 Em7 Bm'.split(/[ |]/);
+const LOOK = { '': ['', 'false'], well: ['on', 'true'], work: ['work', 'mixed'] };
 function drawPick() {
   const seen = new Set(), fresh = l => l.filter(([r, t]) => !seen.has(chordId(r, t)) && seen.add(chordId(r, t)));
-  const part = (h, l) => l.length ? `<h3>${h}</h3><div class="cards">${l.map(([r, t]) => `<button class="card${knows(r, t) ? ' on' : ''}" aria-pressed="${knows(r, t)}" data-learn="${r}|${t}"><b>${full(r, t)}${tick({ root: r, type: t })}</b>${diagram(voicings(r, t)[0], r, t, st)}</button>`).join('')}</div>` : '';
+  const part = (h, l) => l.length ? `<h3>${h}</h3><div class="cards">${l.map(([r, t]) => `<button class="card ${LOOK[level(r, t)][0]}" aria-pressed="${LOOK[level(r, t)][1]}" data-learn="${r}|${t}"><b>${full(r, t)}${tick({ root: r, type: t })}</b>${diagram(voicings(r, t)[0], r, t, st)}</button>`).join('')}</div>` : '';
   $('picks').innerHTML = part('Common chords', fresh(COMMON.map(n => { const c = readChord(n); return [c.root, c.type]; }))) + part('Also in your key now', fresh(groups.family.items.map(i => [i.root, i.type]))) +
-    part('Others you marked', fresh(st.know.map(k => { const [p, t] = k.split('|'); return [rootName(+p, t), t]; })));
+    part('Others you marked', fresh([...st.know, ...st.work].map(k => { const [p, t] = k.split('|'); return [rootName(+p, t), t]; })));
 }
 function openPick() { drawPick(); $('pick').showModal(); $('pick').scrollTop = 0; }
 // Reads names as they appear on song sheets: "Bbm7", "F#", "Gsus", "CM7", "D/F#"
@@ -624,7 +630,7 @@ function readChord(text) {
 function look() {
   const root = t => rootName(st.key, t), name = full(root(st.look), st.look);
   if (document.activeElement !== $('find')) $('find').value = name;
-  $('look').innerHTML = `<div class="grp" id="answer" tabindex="-1"><div class="gh"><h3>Ways to play ${name}</h3>${btn(knows(root(st.look), st.look), `id="lk" data-learn="${root(st.look)}|${st.look}"`, 'I play this well')}<div class="size">${sizer('ways')}</div></div><p>Notes: ${chordNotes(root(st.look), st.look).join('  ')}</p><div class="cards" id="ways"></div></div>
+  $('look').innerHTML = `<div class="grp" id="answer" tabindex="-1"><div class="gh"><h3>Ways to play ${name}</h3><div class="row" id="lk" role="group" aria-label="How well do you play it?">${btn(knows(root(st.look), st.look), 'id="lk-well" data-level="well"', 'I play this well')}${btn(working(root(st.look), st.look), 'id="lk-work" data-level="work"', 'Working on it')}</div><div class="size">${sizer('ways')}</div></div><p>Notes: ${chordNotes(root(st.look), st.look).join('  ')}</p><div class="cards" id="ways"></div></div>
     <h2>More ${FLAT[st.key]} chords</h2><p>Tap one to see every way to play it.</p>` +
     SETS.map(([g, n]) => `<div class="grp"><div class="gh"><h3>${n}${INFO[g] ? info(g) : ''}</h3><div class="size">${sizer(g)}</div></div><div class="cards" id="${g}"></div></div>`).join('') +
     `<div class="grp paper-only tick"><div class="gh"><h3>Full chart for paper</h3><div class="size">${sizer('full')}</div></div><p style="margin:0">Adds all 204 chords, every root and type, to your PDF.</p></div>`;
@@ -635,15 +641,14 @@ function look() {
 let open = null;
 const INFO = {
   mode: ['major and minor keys', () => ({ text: ['A key is a home chord plus the chords that sit well around it. Major keys tend to sound bright and settled, minor keys darker or moodier. If a song feels finished when it lands on Em, it is probably in E minor.'], show: [[FLAT[st.key], 'maj'], [SHARP[st.key], 'min']] })],
-  lean: ['easy and stretch', () => ({ text: ['Easy for me puts the patterns you can mostly play already at the top, and the bold outline goes to next chords you know.',
-    'Stretch me does the reverse. It starts with patterns that have just one chord new to you, and the bold outline goes to new chords.', 'Everything else stays on the screen. Tap the red button again to turn it off.'] })],
   sevenths: ['7ths', from => {
     const c = st.minor ? [[3, 3, 'maj', 'maj7'], [7, 10, 'maj', '7'], [1, 0, 'min', 'm7']] : [[1, 0, 'maj', 'maj7'], [5, 7, 'maj', '7'], [6, 9, 'min', 'm7']];
     return { text: ['A basic chord has three different notes. A 7th chord adds a fourth, which makes it sound richer and a little less settled. There are three kinds to know: maj7 is soft and dreamy, plain 7 is bluesy and wants to move on, and m7 is mellow.',
       'They are common in blues, jazz and soul. They are also optional: if one is hard to play, the basic chord nearly always works in its place. Here is each pair.'],
       show: c.flatMap(([d, n, a, b]) => [[spell(from, d, n), a], [spell(from, d, n), b]]) };
   }],
-  next: ['these suggestions', () => ({ text: ['These come from chord patterns that are common in each genre. The chart finds your chord, shown in red, and puts a bold outline on the ones that often follow it. They are starting points, so if something else sounds good, play it.'] })],
+  next: ['these suggestions', () => ({ text: ['These come from chord patterns that are common in many songs. The chart finds your chord, shown in red, and puts a bold outline on the ones that often follow it. They are starting points, so if something else sounds good, play it.',
+    'Easy for me leans toward chords you marked as playing well. Stretch me leans toward chords you are working on, then ones that are new to you. Both work alone or with a genre, and only change the order.'] })],
   roots: ['root notes', () => ({ text: ['The root is the note a chord is named after. In every G chord, the root is G.',
     st.roots ? 'Look for the solid marks. An open string that is a root looks bolder.' : 'Turn this on to mark the roots in every chord.',
     'Use it to move a shape. Pick one with no open strings and slide the whole thing up one fret. The root moves up one fret too, and its new note is the name of your new chord. G becomes A♭.'] })],
@@ -707,37 +712,46 @@ function render() {
   $('keycap').textContent = inKeyView ? 'Key' : 'Chord starts with';
   $('keys').innerHTML = (inKeyView ? names : FLAT).map((n, i) => btn(i === st.key, `id="k${i}" data-key="${i}"`, n + (inKeyView && st.minor ? 'm' : ''))).join('');
   $('mode').innerHTML = `<div class="with"><div class="pair">${btn(!st.minor, 'id="m-a" data-mode=""', 'Major')}${btn(st.minor, 'id="m-i" data-mode="1"', 'Minor')}</div>${info('mode')}</div><div class="with"><div class="pair one">${btn(st.sev, 'id="m-7" data-flip="sev"', 'Add 7ths')}</div>${info('sevenths')}</div>`;
-  $('mine').innerHTML = `<div class="setup"><span>${st.know.length ? `You play ${st.know.length} chord${st.know.length > 1 ? 's' : ''} well` : 'Which chords do you play well?'}</span><button id="my" aria-haspopup="dialog">${st.know.length ? 'Edit' : 'Choose'}</button></div>` +
-    (st.know.length ? `<div class="with"><div class="pair" role="group" aria-label="Lean toward">${btn(st.lean === 'easy', 'id="l-e" data-lean="easy"', 'Easy for me')}${btn(st.lean === 'stretch', 'id="l-s" data-lean="stretch"', 'Stretch me')}</div>${info('lean')}</div>` : '');
+  const marked = st.know.length + st.work.length > 0;
+  $('mine').innerHTML = `<div class="setup"><span>${marked ? `My chords: ${[st.know.length && `${st.know.length} well`, st.work.length && `${st.work.length} in progress`].filter(Boolean).join(', ')}` : 'Which chords do you play well?'}</span><button id="my" aria-haspopup="dialog">${marked ? 'Edit' : 'Choose'}</button></div>`;
   st.shape = shapeFor(st);
   const from = st.shape || key;
   $('b-next').innerHTML = info('next'); $('b-chords').innerHTML = info('chords');
   const c = cap(), inKey = `${key} ${mode}${c ? `, capo ${c}` : ''}`;
   $('fh').textContent = `Chords in ${inKey}`;
-  $('genres').innerHTML = Object.keys(GENRES).map(g => btn(st.genres.includes(g), `id="g-${g}" data-genre="${g}"`, g)).join('');
+  // Every control sits beside what it changes, and works the moment it shows. So leaning lives here, not in the drawer, and needs no genre.
+  $('genres').innerHTML = (marked ? btn(st.lean === 'easy', 'id="l-e" data-lean="easy"', 'Easy<span class="wide"> for me</span>') + btn(st.lean === 'stretch', 'id="l-s" data-lean="stretch"', 'Stretch<span class="wide"> me</span>')
+    : '<button id="my2" aria-haspopup="dialog">Use my chords</button>') + '<span class="gap" aria-hidden="true"></span>' + Object.keys(GENRES).map(g => btn(st.genres.includes(g), `id="g-${g}" data-genre="${g}"`, g)).join('');
 
   // One row of chords does two jobs: it shows the key, and once a genre is picked it lights up what to play next.
   // Patterns are measured from the key the shapes are in.
-  const lean = st.know.length ? st.lean : '';
-  // Leaning only changes the order. Easy: fewest new chords first. Stretch: one new chord, then two, and nothing new last.
-  const unknown = ch => new Set(ch.filter(([r, t]) => !knows(r, t)).map(([r, t]) => chordId(r, t))).size;
-  const effort = ([, ch]) => lean === 'easy' ? unknown(ch) : lean === 'stretch' ? unknown(ch) || 99 : 0;
-  const pats = st.genres.flatMap(g => GENRES[g][mode].map(p => [g, p.split(' ').map(n => numeral(n, st.minor)).map(n => [spell(from, n.d, n.s), n.t])]).sort((a, b) => effort(a) - effort(b)));
+  // Leaning only changes the order. Easy: least new to learn first. Stretch: chords in progress first, then patterns with
+  // one new chord, then two, and nothing new last.
+  const lean = marked ? st.lean : '';
+  const count = (ch, l) => new Set(ch.filter(([r, t]) => level(r, t) === l).map(([r, t]) => chordId(r, t))).size;
+  const effort = ([, ch]) => { const w = count(ch, 'work'), n = count(ch, ''); return lean === 'easy' ? w + 2 * n : lean === 'stretch' ? w + 10 * n || 99 : 0; };
+  const patsOf = g => GENRES[g][mode].map(p => [g, p.split(' ').map(n => numeral(n, st.minor)).map(n => [spell(from, n.d, n.s), n.t]), p]);
+  const byEffort = (a, b) => effort(a) - effort(b);
+  // No genre picked: the four best fits from every genre, taking each genre's first pattern before its second.
+  // The 12-bar blues waits for the Blues button: its 7ths would crowd the chart
+  const best = () => { const all = Object.keys(GENRES).map(patsOf), seen = new Set(); return [0, 1, 2].flatMap(i => all.map(l => l[i]).filter(Boolean)).filter(p => p[1].length < 5 && !seen.has(p[2]) && seen.add(p[2])).sort(byEffort).slice(0, 4); };
+  const any = !st.genres.length && !!lean, pats = any ? best() : st.genres.flatMap(g => patsOf(g).sort(byEffort)), styles = [...new Set(pats.map(p => p[0]))];
   const { cards, swapped, guests } = keyCards(from, mode, pats);
-  const on = st.genres.length > 0, follow = k => pairings(st.genres, st.minor, mod(pc(k.root) - pc(from)), k.type);
+  const on = pats.length > 0, follow = k => pairings(pats.map(p => [p[0], p[2]]), st.minor, mod(pc(k.root) - pc(from)), k.type);
   let here = cardFor(cards, st.root, st.type) || cards[0];
   if (newGenre && on && !follow(here).length) { here = cards[0]; st.root = here.root; st.type = here.type; } // a fresh genre always has something to show
   newGenre = false;
   const next = on ? follow(here) : [];
   const lit = new Set(next.map(n => cardFor(cards, spell(from, n.d, n.s), n.t)).filter(k => k && k !== here));
   // The bold outline goes to the chords the player leans toward. The others stay bright. With no such chord, all are bold.
-  const wanted = [...lit].filter(k => lean && knows(k.root, k.type) === (lean === 'easy'));
+  const at = l => [...lit].filter(k => level(k.root, k.type) === l);
+  const wanted = lean === 'easy' ? at('well') : lean === 'stretch' ? (at('work').length ? at('work') : at('')) : [];
   const bold = wanted.length ? wanted : [...lit], also = [...lit].filter(k => !bold.includes(k));
   const names1 = l => l.map(k => full(k.root, k.type)), list = (l, w) => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ` ${w} ` + l.at(-1);
-  const style = list(st.genres, 'and');
+  const style = list(styles, 'and');
   chordTip = [(c ? `Put the capo on fret ${c}, play these shapes, and you sound in ${key} ${mode}.` : ''), `${list(names1((st.minor ? MINOR : MAJOR).map(([d, n, t], i) => ({ root: spell(from, d, n), type: st.sev ? SEVENTH[mode][i] : t }))), 'and')} belong to the key, so they sound right together.`,
     swapped.length ? `${style} usually plays ${list(names1(swapped), 'and')} in place of the plain chord${swapped.length > 1 ? 's' : ''}.` : '',
-    guests.length ? `${list(names1(guests), 'and')} ${guests.length > 1 ? 'are extras' : 'is an extra'} that ${style} often add${st.genres.length > 1 ? '' : 's'} to this key.` : '',
+    guests.length ? `${list(names1(guests), 'and')} ${guests.length > 1 ? 'are extras' : 'is an extra'} that ${style} often add${styles.length > 1 ? '' : 's'} to this key.` : '',
     st.minor && !on ? `Many minor songs swap ${full(spell(from, 5, 7), 'min')} for ${full(spell(from, 5, 7), 'maj')} or ${full(spell(from, 5, 7), '7')}.` : ''].filter(Boolean);
   const semis = k => mod(pc(k.root) - pc(from));
   // On an upright phone the chosen pattern's chords come first, in playing order
@@ -751,10 +765,10 @@ function render() {
 
   const hereName = full(here.root, here.type);
   $('say').classList.toggle('quiet-now', lit.size > 0); // the glow already says it on phones
-  $('nh').textContent = !on ? `Pick a genre to see what goes with ${hereName}` : lit.size ? `From ${hereName}, change to ${list(names1(bold), 'or')}${also.length ? `. ${lean === 'easy' ? 'More work' : 'Easier'}: ${list(names1(also), 'or')}` : ''}` : `${hereName} isn't in these patterns. Tap another chord.`;
+  $('nh').textContent = !on ? `Pick ${marked ? 'one' : 'a genre'} to see what goes with ${hereName}` : lit.size ? `From ${hereName}, change to ${list(names1(bold), 'or')}${also.length ? `. ${lean === 'easy' ? 'More work' : 'Also'}: ${list(names1(also), 'or')}` : ''}` : `${hereName} isn't in these patterns. Tap another chord.`;
   $('phead').hidden = !on;
-  $('ph').textContent = on ? `Common ${st.genres.length === 1 ? st.genres[0] + ' ' : ''}patterns in ${inKey}${lean ? `, ${lean === 'easy' ? 'easiest' : 'a small stretch'} first` : ''}` : '';
-  $('patterns').innerHTML = st.genres.map(g => `<div class="prog">${st.genres.length > 1 ? `<b>${g}</b>` : ''}${pats.filter(p => p[0] === g).map(([, ch]) => {
+  $('ph').textContent = on ? any ? `${lean === 'easy' ? 'Easiest patterns' : 'Patterns to stretch you'} in ${inKey}, from any genre` : `Common ${st.genres.length === 1 ? st.genres[0] + ' ' : ''}patterns in ${inKey}${lean ? `, ${lean === 'easy' ? 'easiest' : 'a small stretch'} first` : ''}` : '';
+  $('patterns').innerHTML = (any ? [''] : st.genres).map(g => `<div class="prog">${st.genres.length > 1 ? `<b>${g}</b>` : ''}${pats.filter(p => any || p[0] === g).map(([, ch]) => {
     const i = pats.findIndex(p => p[1] === ch), sel = i === pat ? ' sel' : '';
     // Twelve boxes fill half a phone, so there a long pattern is one row: a box per chord change, with how many bars it lasts
     if (ch.length > 4 && small.matches) {
@@ -862,7 +876,7 @@ document.addEventListener('click', async e => {
   if (b.id === 'more') { if (!swiped) fold(!st.less); swiped = false; return; }
   if (b.id === 'o-guide') return openGuide();
   if (b.id === 'guide-x') return $('guide').close();
-  if (b.id === 'my') return openPick();
+  if (/^my/.test(b.id)) return openPick();
   if (b.id === 'pick-x') return $('pick').close();
   if (b.id === 'again') return openStart();
   if (b.id === 'go') return begin();
@@ -885,14 +899,14 @@ document.addEventListener('click', async e => {
     if (same) { scrollBy(0, same.getBoundingClientRect().top - y); same.focus({ preventScroll: true }); }
     return;
   }
-  if (d.learn) {
-    learn(...d.learn.split('|'));
-    if (b.closest('#pick')) { // change just this card: redrawing would move the list under the finger
-      const on = knows(...d.learn.split('|')); save(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
-      const [r, t] = d.learn.split('|'); b.querySelector('b').innerHTML = full(r, t) + tick({ root: r, type: t }); return;
-    }
+  if (d.learn) { // My chords pop-up: change just this card, because redrawing would move the list under the finger
+    const [r, t] = d.learn.split('|'), to = { '': 'well', well: 'work', work: '' }[level(r, t)];
+    setLevel(r, t, to); save();
+    b.className = 'card ' + LOOK[to][0]; b.setAttribute('aria-pressed', LOOK[to][1]);
+    b.querySelector('b').innerHTML = full(r, t) + tick({ root: r, type: t }); return;
   }
-  if (d.lean) { st.lean = st.lean === d.lean ? '' : d.lean; pat = 0; }
+  if (d.level) { const r = rootName(st.key, st.look); setLevel(r, st.look, level(r, st.look) === d.level ? '' : d.level); }
+  if (d.lean) { st.lean = st.lean === d.lean ? '' : d.lean; pat = 0; newGenre = true; }
   if (d.set) { const [k, v] = d.set.split(':'); st[k] = v; }
   if (d.flip) st[d.flip] = !st[d.flip];
   if (d.genre) { newGenre = true; pat = 0; }
@@ -902,8 +916,8 @@ document.addEventListener('click', async e => {
   const id = b.id, top = b.getBoundingClientRect().top;
   render(); if (id) $(id)?.focus({ preventScroll: true });
   // A genre can add chords above its own button: keep the button under the finger
-  if (d.genre && small.matches) toChord();
-  else if (d.genre) scrollBy(0, $(id).getBoundingClientRect().top - top);
+  if ((d.genre || d.lean) && small.matches) toChord();
+  else if (d.genre || d.lean) scrollBy(0, $(id).getBoundingClientRect().top - top);
 });
 // Several genres make a list longer than the dock: fade its last row while there is more to scroll to
 const fade = () => { const p = $('patterns'); p.classList.toggle('cut', p.scrollHeight - p.clientHeight - p.scrollTop > 4); };
@@ -935,10 +949,10 @@ function arrange() {
   $('app').classList.toggle('docked', docked);
   if ($('size').parentNode !== home) { if (docked) home.append($('size')); else home.prepend($('size')); }
   if (docked) $('show').after($('b-chords')); else $('fh').after($('b-chords'));
-  $('goes').classList.toggle('less', !!st.less && st.genres.length > 0); $('more').hidden = !st.genres.length;
+  $('goes').classList.toggle('less', !!st.less && !!$('patterns').firstChild); $('more').hidden = !$('patterns').firstChild;
   $('more').setAttribute('aria-expanded', !st.less); $('more').setAttribute('aria-label', st.less ? 'Show genres and all patterns' : 'Show only this pattern');
 }
-$('pick').addEventListener('close', () => { render(); $('my')?.focus({ preventScroll: true }); });
+$('pick').addEventListener('close', () => { newGenre = true; render(); $(narrow.matches && $('app').classList.contains('shut') ? 'l-e' : 'my')?.focus({ preventScroll: true }); });
 sizers(); render(); small.addEventListener('change', render);
 if (isNew) openStart();
 // The handle works by tap or by swiping it down and up
