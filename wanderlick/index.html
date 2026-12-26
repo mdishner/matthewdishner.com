@@ -231,6 +231,8 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
 #strip p{margin:0;max-width:none;font-size:15px;line-height:1.35}#strip #n-say{font-size:18px;font-weight:600;color:var(--ink)}#n-text{flex:1 1 230px}
 #strip .row{margin:0;flex:none}#strip #n-warn{flex-basis:100%;min-height:0}#strip #n-warn:empty,#n-said:empty{display:none}#n-said{flex-basis:100%;margin:0}#n-said li{border:0;padding:0}
 #strip .main,#take .main{background:var(--act);border-color:var(--act);color:var(--act-ink);font-weight:600}#strip .main:hover,#take .main:hover{background:var(--act-hover)}
+/* Phones: one row to glance at and one line of help, because the chords need the room */
+@media(max-width:560px){#strip{padding:8px 12px;gap:4px 12px}#strip #n-text{order:1;flex-basis:100%}#strip .row{margin-left:auto}#strip #n-warn,#n-said{order:2}.live #n-tip{display:none}#n-level{width:64px!important}#strip .row button{padding-inline:10px}}
 #take{width:min(760px,calc(100vw - 24px));padding-bottom:20px}#take-x{float:right;border:0;font-size:26px;line-height:1;padding:0;margin:-8px -10px 0 0}
 #take #n-say{font-size:clamp(22px,3vw,28px);line-height:1.2;font-weight:600;color:var(--ink);margin:0 0 6px}
 #n-now{display:flex;align-items:center;gap:12px;flex:none}#n-time{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
@@ -1076,7 +1078,7 @@ const NOODLE = {
 const Listener = window.SpeechRecognition || window.webkitSpeechRecognition;
 const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 const plain = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const SPEECH_NOTE = 'To understand what you say, your browser may send the sound to its maker (Google for Chrome, Apple for Safari). Wanderlick itself keeps nothing.';
+const SPEECH_NOTE = 'Chrome may send the sound to Google to understand your words, and Safari to Apple. Wanderlick keeps nothing.';
 let phase = 'off', starting = false, trouble = '', voice = false, mic = null, take = null;
 // Before the take there is no recording to be too loud, so the level has its own home
 const level = { now: 0, clipped: 0 };
@@ -1266,7 +1268,7 @@ const button = (what, text, main) => `<button data-noodle="${what}" class="${mai
 const words = '<div id="n-text"><p id="n-say"></p><p id="n-tip"></p></div>', warn = '<p id="n-warn" role="status"></p>';
 const meter = '<div id="n-now"><i class="rec" id="n-dot"></i><span id="n-time"></span><div id="n-level" role="img" aria-label="Sound level"><i></i></div></div>';
 function note() {
-  if (phase === 'ready') { $('n-say').textContent = voice ? 'Say "let\'s go" when you\'re ready' : 'Press start when you\'re ready'; $('n-tip').textContent = 'Play a little first and watch the bar move.' + (voice ? ' ' + SPEECH_NOTE : ''); }
+  if (phase === 'ready') { $('n-say').textContent = voice ? 'Say "let\'s go" when you\'re ready' : 'Press start when you\'re ready'; $('n-tip').textContent = 'Play a little and watch the bar move.' + (voice ? ' ' + SPEECH_NOTE : ''); }
   if (phase === 'recording') { $('n-say').textContent = voice ? 'Say "okay, I\'m done" to finish' : 'Recording'; $('n-tip').textContent = voice ? 'Say "flag this for later" to mark a spot. Pause for a moment after you talk.' : 'Press the button when you finish.'; }
 }
 function go(to) {
