@@ -926,11 +926,12 @@ document.addEventListener('click', async e => {
     return;
   }
   if (d.lean) { st.lean = st.lean === d.lean ? '' : d.lean; pat = 0; newGenre = true; }
-  if (d.set) { const [k, v] = d.set.split(':'); st[k] = v; }
+  if (d.set) { const [k, v] = d.set.split(':'); if (v === 'chord' && st.view !== v) { st.look = st.minor ? 'min' : 'maj'; $('found').textContent = ''; } st[k] = v; } // the lookup opens on the key's home chord
   if (d.flip) st[d.flip] = !st[d.flip];
   if (d.genre) { newGenre = true; pat = 0; }
   if (d.genre) st.genres = st.genres.includes(d.genre) ? st.genres.filter(g => g !== d.genre) : [...st.genres, d.genre];
-  if (d.key) { st.key = +d.key; home(); $('found').textContent = ''; }
+  if (d.key) { st.key = +d.key; st.look = 'maj'; home(); // F means plain F, whatever kind was looked up before
+    $('found').textContent = ''; }
   if ('mode' in d) { st.minor = !!d.mode; home(); }
   const id = b.id, top = b.getBoundingClientRect().top;
   render(); if (id) $(id)?.focus({ preventScroll: true });
