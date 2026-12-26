@@ -136,8 +136,8 @@ svg .pos,svg .open{fill:var(--ink)}svg .open{font-weight:400;font-size:10.5px}sv
 dialog{width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:20px 20px 0;border:1.5px solid var(--soft);border-radius:16px;background:var(--bg);color:var(--ink);overflow-y:auto;overscroll-behavior:contain}dialog::backdrop{background:#000a}
 dialog h2{margin:0 0 12px}dialog p{margin:0 0 12px;color:var(--soft)}dialog .key{gap:8px;margin-bottom:10px}dialog fieldset{margin:0 0 16px;padding:0;border:0}dialog legend{padding:0;margin-bottom:8px;font-weight:600}
 /* My chords: a grid of diagrams to tick. Red outline = selected, like everywhere else; the check says the same without color. */
-#lk{margin:0 auto 0 0}
-#pick .how span{display:block}#pick .how b{display:inline-block;width:1.5em;color:var(--ink)}#pick .work .board{stroke:var(--hot);stroke-width:2.5;stroke-dasharray:7 6}
+.how span{display:block}.how b{display:inline-block;width:1.5em;color:var(--ink)}
+.card[aria-pressed]{background:none;color:var(--ink)}.card.work .board{stroke:var(--hot);stroke-width:2.5;stroke-dasharray:7 6}
 #pick h3{font-size:16px;margin:4px 0 0}#pick .cards{--w:104px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 6px;margin:6px 0 18px}#pick .card{width:auto;background:none;color:var(--ink)}
 .card .ok{font-size:.8em;margin-left:.25em}
 dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}dialog .cta{width:100%;background:var(--act);border-color:var(--act);color:var(--act-ink)}dialog .cta:hover{background:var(--act-hover)}
@@ -255,7 +255,7 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
 <div id="bar"><div class="size" id="size"></div><span id="count" class="paper-only" role="status"></span><button id="prep" class="paper-only"></button><button id="reset" hidden title="Reset chord size and print ticks">Reset</button><button id="pdf" class="cta paper-only" hidden>Save PDF to print</button></div>
 </div></div>
 <dialog id="guide" aria-labelledby="guide-h"><h2 id="guide-h"></h2><div id="hand"></div><p>These marks show which finger goes where.</p><div class="foot"><button id="guide-x" class="cta">Got it</button></div></dialog>
-<dialog id="pick" aria-labelledby="pick-h"><h2 id="pick-h">My chords</h2><p class="how"><span><b>✓</b> Tap once: I play this well</span><span><b>↻</b> Tap twice: working on it</span><span><b></b> Tap again: clear</span></p><div id="picks"></div><div class="foot"><button id="pick-x" class="cta">Done</button></div></dialog>
+<dialog id="pick" aria-labelledby="pick-h"><h2 id="pick-h">My chords</h2><div id="picks"></div><div class="foot"><button id="pick-x" class="cta">Done</button></div></dialog>
 <dialog id="start" aria-labelledby="start-h"><h2 id="start-h">Start with a key</h2><div id="ask"></div><div class="foot"><button id="go" class="cta">Start playing</button></div></dialog>
 <div id="tip" hidden><button id="tip-x" aria-label="Close tip">×</button><div id="tip-body" aria-live="polite"></div></div>
 <script src="jspdf.umd.min.js"></script>
@@ -559,18 +559,29 @@ delete st.picks.next; // suggestions are lit on the key's chords now, so they no
 const small = matchMedia('(max-width:560px) and (min-height:500px)'); // upright phone: see the PHONES, UPRIGHT styles
 let printing = false; // print ticks and Save PDF show only after "Print chords" is tapped
 const save = () => { try { localStorage.setItem('chord-chart', JSON.stringify(st)); } catch {} };
-// Chords the player says they can finger easily, kept as pitch class + type so C♯m and D♭m count as one. With a capo on,
-// the chart shows shapes, so knowing the G shape counts in every key it is used for.
+// My chords. Each way to play a chord is marked on its own, because knowing the open C says nothing about the barre at
+// fret 8 (Matthew, Dec 26, 2026). A mark is pitch class + type + frets, so C♯m and D♭m count as one. With a capo on, the
+// chart shows shapes, so knowing the open G counts in every key it is used for.
 const chordId = (root, type) => pc(root) + '|' + type;
-const knows = (root, type) => st.know.includes(chordId(root, type)), working = (root, type) => st.work.includes(chordId(root, type));
-const level = (root, type) => knows(root, type) ? 'well' : working(root, type) ? 'work' : '';
-const setLevel = (root, type, to) => {
-  const id = chordId(root, type), first = !st.know.length && !st.work.length, not = k => k !== id;
+const shapeId = (root, type, v) => chordId(root, type) + '|' + v.frets.map(f => f ?? 'x').join('.');
+const levelOf = id => st.know.includes(id) ? 'well' : st.work.includes(id) ? 'work' : '';
+// The way to play a chord that the chart shows: one the player knows, else one in progress, else the first. Stretch me
+// turns that around, so it brings up the shape being practiced. A chord is as easy as the way it is shown.
+const shapeOf = (root, type) => {
+  const all = voicings(root, type), at = l => all.find(v => levelOf(shapeId(root, type, v)) === l);
+  return (st.lean === 'stretch' ? at('work') || at('well') : at('well') || at('work')) || all[0];
+};
+const level = (root, type) => levelOf(shapeId(root, type, shapeOf(root, type)));
+const knows = (root, type) => voicings(root, type).some(v => levelOf(shapeId(root, type, v)) === 'well');
+const setLevel = (id, to) => {
+  const first = !st.know.length && !st.work.length, not = k => k !== id;
   st.know = st.know.filter(not); st.work = st.work.filter(not);
   if (to) st[to === 'well' ? 'know' : 'work'].push(id);
   if (first) st.lean = 'easy'; // marking chords is asking for easier suggestions
   pat = 0;
 };
+// The first preview marked whole chords. Read those marks as the first way to play each one.
+for (const k of ['know', 'work']) st[k] = st[k].map(id => { const [p, t, f] = id.split('|'); return f ? id : shapeId(FLAT[p], t, voicings(FLAT[p], t)[0]); });
 const LEVELS = { well: ['✓', 'you play this well'], work: ['↻', 'you are working on this'] };
 const btn = (on, attrs, text) => `<button aria-pressed="${on}" ${attrs}>${text}</button>`;
 const full = (r, t) => r + TYPES[t][0];
@@ -588,13 +599,18 @@ const slider = (g, name) => `<label for="s-${g}">${name} <input type="range" id=
 function sizer(g) {
   return (g === 'full' ? slider(g, 'Size on paper') : '') + `<label class="paper-only tick" for="p-${g}"><input type="checkbox" id="p-${g}" data-print="${g}" ${prints(g) ? 'checked' : ''}> Print</label>`;
 }
-const tick = it => { const l = LEVELS[!it.still && level(it.root, it.type)]; return l ? `<span class="ok" aria-hidden="true">${l[0]}</span><span class="vh">, ${l[1]}</span>` : ''; };
-const cardHtml = it => it.still ? `<div class="card still"><b>${it.name}</b>${diagram(it.v, it.root, it.type, st)}${it.sub ? `<small>${it.sub}</small>` : ''}</div>` : `<button class="card${it.on ? ' on' : ''}${it.mark ? ' ' + it.mark : ''}${it.keep ? ' inpat' : ''}" data-play="${it.root}|${it.type}"><b>${it.name}${tick(it)}</b>${it.mark ? `<span class="vh">${{ here: 'You are here', next: 'Try next', also: 'Also fits' }[it.mark]}</span>` : ''}${diagram(it.v, it.root, it.type, st)}${it.sub ? `<small>${it.sub}</small>` : ''}</button>`;
+const mark = to => LEVELS[to] ? `<span class="ok" aria-hidden="true">${LEVELS[to][0]}</span><span class="vh">, ${LEVELS[to][1]}</span>` : '';
+const tick = it => it.still ? '' : mark(levelOf(shapeId(it.root, it.type, it.v)));
+// A card whose taps go: I play this well, working on it, clear
+const LOOK = { '': ['', 'false'], well: ['on', 'true'], work: ['work', 'mixed'] };
+const markCard = it => { const id = shapeId(it.root, it.type, it.v), [c, on] = LOOK[levelOf(id)]; return `<button class="card ${c}" aria-pressed="${on}" data-learn="${id}" data-name="${it.name}"><b>${it.name}${tick(it)}</b>${diagram(it.v, it.root, it.type, st)}</button>`; };
+const HOW = '<p class="how"><span><b>✓</b> Tap once: I play this well</span><span><b>↻</b> Tap twice: working on it</span><span><b></b> Tap again: clear</span></p>';
+const cardHtml = it => it.learn ? markCard(it) : it.still ? `<div class="card still"><b>${it.name}</b>${diagram(it.v, it.root, it.type, st)}${it.sub ? `<small>${it.sub}</small>` : ''}</div>` : `<button class="card${it.on ? ' on' : ''}${it.mark ? ' ' + it.mark : ''}${it.keep ? ' inpat' : ''}" data-play="${it.root}|${it.type}"><b>${it.name}${tick(it)}</b>${it.mark ? `<span class="vh">${{ here: 'You are here', next: 'Try next', also: 'Also fits' }[it.mark]}</span>` : ''}${diagram(it.v, it.root, it.type, st)}${it.sub ? `<small>${it.sub}</small>` : ''}</button>`;
 function show(id, title, items) {
   groups[id] = { title, items };
   $(id).innerHTML = items.map(cardHtml).join('');
 }
-const item = (root, type, extra) => ({ root, type, v: voicings(root, type)[0], name: full(root, type), ...extra });
+const item = (root, type, extra) => ({ root, type, v: shapeOf(root, type), name: full(root, type), ...extra });
 
 // The finger guide: the fretting hand in a pop-up. It has been tried in the settings, among the chords and at the
 // top of the page, and got in the way each time, so it opens only when asked for (Matthew, Dec 24, 2026).
@@ -608,14 +624,15 @@ function openGuide() {
   $('guide').showModal();
 }
 // My chords: the common shapes first, then whatever else is on screen or already marked. The rest of the 204 are marked
-// one at a time in "Look up a chord".
+// one at a time in "Look up a chord", which lists every way to play each one.
 const COMMON = 'C D E|G A F|Am Em Dm|C7 D7 E7|G7 A7 B7|Cmaj7 Fmaj7 Cadd9|Am7 Em7 Bm'.split(/[ |]/);
-const LOOK = { '': ['', 'false'], well: ['on', 'true'], work: ['work', 'mixed'] };
 function drawPick() {
-  const seen = new Set(), fresh = l => l.filter(([r, t]) => !seen.has(chordId(r, t)) && seen.add(chordId(r, t)));
-  const part = (h, l) => l.length ? `<h3>${h}</h3><div class="cards">${l.map(([r, t]) => `<button class="card ${LOOK[level(r, t)][0]}" aria-pressed="${LOOK[level(r, t)][1]}" data-learn="${r}|${t}"><b>${full(r, t)}${tick({ root: r, type: t })}</b>${diagram(voicings(r, t)[0], r, t, st)}</button>`).join('')}</div>` : '';
-  $('picks').innerHTML = part('Common chords', fresh(COMMON.map(n => { const c = readChord(n); return [c.root, c.type]; }))) + part('Also in your key now', fresh(groups.family.items.map(i => [i.root, i.type]))) +
-    part('Others you marked', fresh([...st.know, ...st.work].map(k => { const [p, t] = k.split('|'); return [rootName(+p, t), t]; })));
+  const seen = new Set(), way = (root, type, v = voicings(root, type)[0]) => ({ root, type, v, name: full(root, type) });
+  const part = (h, l) => { const f = l.filter(i => { const id = shapeId(i.root, i.type, i.v); return !seen.has(id) && seen.add(id); }); return f.length ? `<h3>${h}</h3><div class="cards">${f.map(markCard).join('')}</div>` : ''; };
+  $('picks').innerHTML = HOW + part('Common chords', COMMON.map(n => { const c = readChord(n); return way(c.root, c.type); })) +
+    part('Also in your key now', groups.family.items.map(i => way(i.root, i.type))) +
+    part('Others you marked', [...st.know, ...st.work].flatMap(k => { const [p, t] = k.split('|'), root = rootName(+p, t); return voicings(root, t).filter(v => shapeId(root, t, v) === k).map(v => way(root, t, v)); })) +
+    '<p>Play one a different way? Find it in “Look up a chord” and mark that shape there.</p>';
 }
 function openPick() { drawPick(); $('pick').showModal(); $('pick').scrollTop = 0; }
 // Reads names as they appear on song sheets: "Bbm7", "F#", "Gsus", "CM7", "D/F#"
@@ -627,15 +644,16 @@ function readChord(text) {
   const end = m[3].replace(/b5/, '♭5'), hit = f => TYPE_IDS.find(t => ENDINGS[t].split('|').some(e => f(e) === f(end)));
   return { root, end, type: hit(e => e) || (/^M/.test(end) ? hit(e => e.replace(/^M/, 'maj').toLowerCase()) : hit(e => /^M/.test(e) ? '?' : e.toLowerCase())), bass: m[4] };
 }
+const more = () => { for (const [g, n, ts] of SETS) show(g, `${FLAT[st.key]}: ${n.toLowerCase()}`, ts.map(t => item(rootName(st.key, t), t, { on: t === st.look }))); };
 function look() {
   const root = t => rootName(st.key, t), name = full(root(st.look), st.look);
   if (document.activeElement !== $('find')) $('find').value = name;
-  $('look').innerHTML = `<div class="grp" id="answer" tabindex="-1"><div class="gh"><h3>Ways to play ${name}</h3><div class="row" id="lk" role="group" aria-label="How well do you play it?">${btn(knows(root(st.look), st.look), 'id="lk-well" data-level="well"', 'I play this well')}${btn(working(root(st.look), st.look), 'id="lk-work" data-level="work"', 'Working on it')}</div><div class="size">${sizer('ways')}</div></div><p>Notes: ${chordNotes(root(st.look), st.look).join('  ')}</p><div class="cards" id="ways"></div></div>
+  $('look').innerHTML = `<div class="grp" id="answer" tabindex="-1"><div class="gh"><h3>Ways to play ${name}</h3><div class="size">${sizer('ways')}</div></div><p>Notes: ${chordNotes(root(st.look), st.look).join('  ')}</p>${HOW}<div class="cards" id="ways"></div></div>
     <h2>More ${FLAT[st.key]} chords</h2><p>Tap one to see every way to play it.</p>` +
     SETS.map(([g, n]) => `<div class="grp"><div class="gh"><h3>${n}${INFO[g] ? info(g) : ''}</h3><div class="size">${sizer(g)}</div></div><div class="cards" id="${g}"></div></div>`).join('') +
     `<div class="grp paper-only tick"><div class="gh"><h3>Full chart for paper</h3><div class="size">${sizer('full')}</div></div><p style="margin:0">Adds all 204 chords, every root and type, to your PDF.</p></div>`;
-  for (const [g, n, ts] of SETS) show(g, `${FLAT[st.key]}: ${n.toLowerCase()}`, ts.map(t => item(root(t), t, { on: t === st.look })));
-  show('ways', `Ways to play ${name}`, voicings(root(st.look), st.look).map(v => item(root(st.look), st.look, { v, still: true })));
+  more();
+  show('ways', `Ways to play ${name}`, voicings(root(st.look), st.look).map(v => item(root(st.look), st.look, { v, learn: true })));
 }
 // Plain-language help. Each topic returns its text and, where it helps, example chords to show.
 let open = null;
@@ -899,13 +917,14 @@ document.addEventListener('click', async e => {
     if (same) { scrollBy(0, same.getBoundingClientRect().top - y); same.focus({ preventScroll: true }); }
     return;
   }
-  if (d.learn) { // My chords pop-up: change just this card, because redrawing would move the list under the finger
-    const [r, t] = d.learn.split('|'), to = { '': 'well', well: 'work', work: '' }[level(r, t)];
-    setLevel(r, t, to); save();
-    b.className = 'card ' + LOOK[to][0]; b.setAttribute('aria-pressed', LOOK[to][1]);
-    b.querySelector('b').innerHTML = full(r, t) + tick({ root: r, type: t }); return;
+  if (d.learn) { // change just this card, because redrawing would move the chords under the finger
+    const to = { '': 'well', well: 'work', work: '' }[levelOf(d.learn)], [c, on] = LOOK[to], l = LEVELS[to];
+    setLevel(d.learn, to); save();
+    b.className = 'card ' + c; b.setAttribute('aria-pressed', on);
+    b.querySelector('b').innerHTML = d.name + mark(to);
+    if (st.view === 'chord') more(); // the same chord is listed again further down
+    return;
   }
-  if (d.level) { const r = rootName(st.key, st.look); setLevel(r, st.look, level(r, st.look) === d.level ? '' : d.level); }
   if (d.lean) { st.lean = st.lean === d.lean ? '' : d.lean; pat = 0; newGenre = true; }
   if (d.set) { const [k, v] = d.set.split(':'); st[k] = v; }
   if (d.flip) st[d.flip] = !st[d.flip];
