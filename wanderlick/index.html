@@ -259,7 +259,10 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
 #strip .main,#take .main{background:var(--act);border-color:var(--act);color:var(--act-ink);font-weight:600}#strip .main:hover,#take .main:hover{background:var(--act-hover)}
 /* Phones: one row to glance at and one line of help, because the chords need the room */
 @media(max-width:560px){#strip{padding:8px 12px;gap:4px 12px}#strip #n-text{order:1;flex-basis:100%}#strip .row{margin-left:auto}#strip #n-warn,#n-said{order:2}.live #n-tip{display:none}#n-level{width:64px!important}#strip .row button{padding-inline:10px}}
-#take{width:min(760px,calc(100vw - 24px));padding-bottom:20px}#take-x{float:right;border:0;font-size:26px;line-height:1;padding:0;margin:-8px -10px 0 0}
+#riffs-open{margin-bottom:10px}
+.riff{border-top:1px solid var(--rule);padding:14px 0 18px}.riff p{margin:4px 0 8px;font-size:15px}.riff audio{width:100%;display:block}.riff .row{margin:10px 0 0}
+.riff input{font:600 19px Lexend,sans-serif;color:var(--ink);background:none;border:1.5px solid var(--rule);border-radius:8px;width:100%;min-height:44px;padding:4px 10px}
+#take,#riffs{width:min(760px,calc(100vw - 24px));padding-bottom:20px}#take-x,#riffs-x{float:right;border:0;font-size:26px;line-height:1;padding:0;margin:-8px -10px 0 0}
 #take #n-say{font-size:clamp(22px,3vw,28px);line-height:1.2;font-weight:600;color:var(--ink);margin:0 0 6px}
 #n-now{display:flex;align-items:center;gap:12px;flex:none}#n-time{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
 #n-level{width:clamp(70px,10vw,140px);height:12px;border-radius:6px;border:1.5px solid var(--line);overflow:hidden}#n-level i{display:block;height:100%;width:100%;background:var(--ink);transform-origin:left;transform:scaleX(0)}
@@ -284,6 +287,7 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
   <span class="cap" id="keycap"></span>
   <div class="key" id="keys" role="group" aria-label="Note"></div>
   <div id="keyopts"><div id="mode"></div><div id="mine"></div></div>
+  <button id="riffs-open" hidden></button>
   <div id="opts"></div>
   <div id="donebar"><button id="done" class="cta">OK, I’m done</button></div>
 </aside>
@@ -306,6 +310,7 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
 </main>
 <div id="bar"><div class="size" id="size"></div><span id="count" class="paper-only" role="status"></span><button id="prep" class="paper-only"></button><button id="reset" hidden title="Reset chord size and print ticks">Reset</button><button id="pdf" class="cta paper-only" hidden>Save PDF to print</button></div>
 </div></div>
+<dialog id="riffs" aria-labelledby="riffs-h"><button id="riffs-x" aria-label="Close">×</button><h2 id="riffs-h">My riffs</h2><p>They stay in this browser on this device. Save the file of any you can't lose.</p><div id="riff-list"></div></dialog>
 <dialog id="take" aria-labelledby="n-say"><button id="take-x" data-noodle="close" aria-label="Close">×</button><div id="n-body"></div></dialog>
 <dialog id="guide" aria-labelledby="guide-h"><h2 id="guide-h"></h2><div id="hand"></div><p>These marks show which finger goes where.</p><div class="foot"><button id="guide-x" class="cta">Got it</button></div></dialog>
 <dialog id="pick" aria-labelledby="pick-h"><h2 id="pick-h">My chords</h2><div id="picks"></div><div class="foot"><button id="pick-x" class="cta">Done</button></div></dialog>
@@ -1209,16 +1214,21 @@ const NOODLE = {
   done: /\b(i'?m|i am|we'?re|we are|all) (all )?(done|finished)\b|\bstop recording\b/i,
   no: /\b(no|nope|nah|not|keep|wait|cancel)\b/i,
   yes: /\b(yes|yeah|yep|yup|sure|done|finished|end it|stop)\b/i,
-  flag: /\b(flag|note|remember|later|save|bookmark)\b|\b(like|love|liked|loved) (this|that|it)\b/i,
+  // Said after you play something good. It saves the last minute, so you never have to plan ahead (Matthew, Dec 26, 2026)
+  keep: /\b(keep|save|catch|remember) (that|this|it)\b|\bthat was (so |really |pretty )?(good|great|cool|nice|sick|dope|awesome|rad)\b/i,
+  keepSeconds: 60,
+  flag: /\b(flag|note|keep|catch|that was|remember|later|save|bookmark)\b|\b(like|love|liked|loved) (this|that|it)\b/i,
   longest: 15 * 60,
 };
 const Listener = window.SpeechRecognition || window.webkitSpeechRecognition;
 const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 const plain = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const SPEECH_NOTE = 'Chrome may send the sound to Google to understand your words, and Safari to Apple. Wanderlick keeps nothing.';
+const SPEECH_NOTE = 'Chrome may send the sound to Google to understand your words, and Safari to Apple. Your recordings stay in this browser.';
 let phase = 'off', starting = false, trouble = '', voice = false, mic = null, take = null;
 // Before the take there is no recording to be too loud, so the level has its own home
 const level = { now: 0, clipped: 0 };
+const notice = { text: '', until: 0 };
+const recent = { chunks: [], length: 0, rate: 0 }; // the last minute, whenever the microphone is on
 const seconds = () => take ? take.length / take.rate : 0;
 
 async function micOn() {
@@ -1258,12 +1268,17 @@ async function micOn() {
 function micOff() {
   const { stream, ctx } = mic || {}; mic = null;
   stream?.getTracks().forEach(t => t.stop()); ctx?.close(); hush();
+  recent.chunks = []; recent.length = 0;
 }
 
 function heard(samples) {
   let peak = 0;
   const ints = new Int16Array(samples.length);
   for (let i = 0; i < samples.length; i++) { const v = Math.abs(samples[i]); if (v > peak) peak = v; ints[i] = Math.max(-1, Math.min(1, samples[i])) * 32767; }
+  if (mic && phase !== 'thinking') {
+    recent.chunks.push(ints); recent.length += ints.length; recent.rate = mic.ctx.sampleRate;
+    while (recent.length - recent.chunks[0].length >= NOODLE.keepSeconds * recent.rate) recent.length -= recent.chunks.shift().length;
+  }
   level.now = Math.max(peak, level.now * .8);
   if (peak > .985) level.clipped = Date.now();
   if (!/recording|asking/.test(phase)) return;
@@ -1309,6 +1324,7 @@ function listen() {
 function hush() { const e = ears; ears = null; voice = false; try { e?.abort(); } catch {} }
 
 function command(words) {
+  if (/ready|recording/.test(phase) && NOODLE.keep.test(words)) { keep(true); return phase === 'ready'; } // in a recording it is also a flagged note
   if (phase === 'ready' && NOODLE.start.test(words)) { begin(); return true; }
   if (phase === 'recording' && NOODLE.done.test(words)) { ask(); return true; }
   if (phase === 'asking') {
@@ -1384,8 +1400,8 @@ const SCREENS = {
   // The strip
   off: () => `<div id="n-text"><p id="n-say">${trouble ? 'Noodle needs your microphone' : 'Allow the microphone to start'}</p><p id="n-warn" role="alert">${trouble}</p><p>${Listener ? 'Then you can start and stop by voice. ' + SPEECH_NOTE : "This browser can't take voice commands, so you'll use buttons, and it can't write down what you say. Chrome and Safari can. The recording stays on your device."}</p></div>
     <div class="row">${trouble ? button('mic', 'Try again', 1) : ''}${button('off', 'Never mind')}</div>`,
-  ready: () => `${meter}${words}<div class="row">${button('begin', 'Start recording', 1)}${button('off', 'Never mind')}</div>${warn}`,
-  recording: () => `${meter}<div id="n-chord" aria-label="Chord right now"></div>${words}<div class="row">${button('ask', "I'm done", 1)}</div>${warn}<ul class="said" id="n-said">${saidRows(take.said.slice(-1))}</ul>`,
+  ready: () => `${meter}${words}<div class="row">${button('keep-that', 'Keep that', 1)}${button('begin', 'Record it all')}${button('off', 'Stop listening')}</div>${warn}`,
+  recording: () => `${meter}<div id="n-chord" aria-label="Chord right now"></div>${words}<div class="row">${button('keep-that', 'Keep that')}${button('ask', "I'm done", 1)}</div>${warn}<ul class="said" id="n-said">${saidRows(take.said.slice(-1))}</ul>`,
   asking: () => `${meter}<div id="n-text"><p id="n-say" role="alert">Are you done?</p><p>${voice ? 'Say "yes" or "keep going". ' : ''}Still recording until you answer.</p></div><div class="row">${button('finish', 'Yes, end it', 1)}${button('keep', 'Keep going')}</div>${warn}`,
   thinking: () => '<p id="n-say" role="status">Listening back to what you played…</p>',
   // The pop-up
@@ -1405,7 +1421,10 @@ const button = (what, text, main) => `<button data-noodle="${what}" class="${mai
 const words = '<div id="n-text"><p id="n-say"></p><p id="n-tip"></p></div>', warn = '<p id="n-warn" role="status"></p>';
 const meter = '<div id="n-now"><i class="rec" id="n-dot"></i><span id="n-time"></span><div id="n-level" role="img" aria-label="Sound level"><i></i></div></div>';
 function note() {
-  if (phase === 'ready') { $('n-say').textContent = voice ? 'Say "let\'s go" when you\'re ready' : 'Press start when you\'re ready'; $('n-tip').textContent = 'Play a little and watch the bar move.' + (voice ? ' ' + SPEECH_NOTE : ''); }
+  if (phase === 'ready') {
+    $('n-say').textContent = voice ? 'Just play. Liked it? Say "keep that"' : 'Just play. Liked it? Press Keep that';
+    $('n-tip').textContent = `It saves the last minute. ${voice ? 'Say "let\'s go" to record it all. ' + SPEECH_NOTE : 'Or record it all.'}`;
+  }
   if (phase === 'recording') { $('n-say').textContent = voice ? 'Say "okay, I\'m done" to finish' : 'Recording'; $('n-tip').textContent = voice ? 'Say "flag this for later" to mark a spot. Pause for a moment after you talk.' : 'Press the button when you finish.'; }
 }
 function go(to) {
@@ -1425,7 +1444,7 @@ function tick() {
   if (!$('n-level')) return;
   $('n-dot').hidden = !live; $('n-time').textContent = live ? time : 'Sound level';
   $('n-level').firstChild.style.transform = `scaleX(${Math.min(1, Math.sqrt(level.now))})`;
-  const loud = Date.now() - level.clipped < 4000 ? 'Too loud, so it will sound fuzzy. Turn the microphone down or move back.' : '';
+  const loud = Date.now() - level.clipped < 4000 ? 'Too loud, so it will sound fuzzy. Turn the microphone down or move back.' : Date.now() < notice.until ? notice.text : '';
   if ($('n-warn').textContent !== loud) $('n-warn').textContent = loud;
 }
 setInterval(() => { if (/ready|recording|asking/.test(phase)) tick(); }, 150);
@@ -1438,8 +1457,77 @@ setInterval(async () => {
   if (phase === 'recording') $('n-chord').textContent = last && last.end > 1.5 ? chordName(tidy([last])[0]) : '';
 }, 1000);
 
+// RIFFS: clips of what you just played, kept in this browser. Listening goes on, so saving one never breaks the flow.
+let riffs = [], keptAt = 0;
+const store = new Promise((ok, no) => {
+  const q = indexedDB.open('wanderlick', 1);
+  q.onupgradeneeded = () => q.result.createObjectStore('riffs', { keyPath: 'id' });
+  q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error);
+});
+const inStore = (mode, work) => store.then(db => new Promise((ok, no) => {
+  const t = db.transaction('riffs', mode), q = work(t.objectStore('riffs'));
+  t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => no(t.error);
+}));
+const tell = text => { notice.text = text; notice.until = Date.now() + 8000; tick(); };
+function countRiffs() { $('riffs-open').hidden = !riffs.length; $('riffs-open').textContent = `My riffs (${riffs.length})`; }
+inStore('readonly', s => s.getAll()).then(l => { riffs = [...l, ...riffs].sort((a, b) => b.id - a.id); countRiffs(); }).catch(() => {});
+
+async function keep(spoken = false) {
+  if (Date.now() - keptAt < 4000) return; // words arrive in pieces, so one "keep that" can be heard twice
+  if (recent.length < recent.rate * 2 || !recent.rate) return tell('Play a little first.');
+  keptAt = Date.now();
+  const rate = recent.rate, sound = new Float32Array(recent.length); let at = 0;
+  for (const c of recent.chunks) for (let i = 0; i < c.length; i++) sound[at++] = c[i] / 32768;
+  const end = sound.length / rate, names = st.minor ? SHARP : FLAT, c = cap();
+  const riff = {
+    id: keptAt, name: `Riff ${riffs.reduce((m, x) => Math.max(m, +(/^Riff (\d+)$/.exec(x.name) || [])[1] || 0), 0) + 1}`, wav: wav(sound, rate), end, played: [],
+    key: st.view === 'key' ? `${names[st.key]} ${st.minor ? 'minor' : 'major'}${c ? `, capo ${c}` : ''}` : '',
+    over: st.view === 'key' ? [...document.querySelectorAll('#patterns .sel button')].map(b => b.firstChild.textContent).join(' → ') : '',
+  };
+  riffs.unshift(riff); countRiffs();
+  const span = end < 59 ? `last ${Math.round(end)} seconds` : 'last minute';
+  tell(`Kept the ${span} as ${riff.name}. It's in My riffs. Keep playing.`);
+  try { riff.played = tidy(await hear(sound, rate, spoken ? [{ start: end - 2.5, end }] : [])); } catch (e) { console.error(e); }
+  try { await inStore('readwrite', s => s.put(riff)); navigator.storage?.persist?.().catch(() => {}); }
+  catch { tell(`${riff.name} is only here until you close this page. Open My riffs and save the file.`); }
+}
+// A run of single notes in the order played, which is what matters in a riff
+const riffPart = o => o.notes ? o.notes.map(n => FLAT[n % 12]).filter((n, i, all) => n !== all[i - 1]).join(' ') : chordName(o);
+let urls = [];
+function drawRiffs() {
+  urls.forEach(u => URL.revokeObjectURL(u));
+  urls = riffs.map(x => URL.createObjectURL(x.wav));
+  $('riff-list').innerHTML = riffs.map((x, i) => `<div class="riff" data-riff="${x.id}"><input id="riff-${x.id}" aria-label="Riff name" value="${plain(x.name)}">
+    <p>${[new Date(x.id).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }), clock(x.end), x.key, x.over && `with ${x.over} on screen`].filter(Boolean).map(plain).join(' · ')}</p>
+    <audio controls preload="metadata" src="${urls[i]}"></audio>
+    ${x.played.length ? `<div class="took">${x.played.map(o => `<button data-at="${o.start}"><b>${riffPart(o)}</b><small>${clock(o.start)}</small></button>`).join('')}</div>` : ''}
+    <div class="row"><button data-do="save">Save file</button><button data-do="delete">Delete</button></div></div>`).join('') || '<p>No riffs yet. Press Noodle, play, and say "keep that".</p>';
+}
+function openRiffs() { if (narrow.matches) drawer(false); drawRiffs(); if (!$('riffs').open) $('riffs').showModal(); }
+$('riffs-open').addEventListener('click', openRiffs);
+$('riffs').addEventListener('close', () => { document.querySelectorAll('#riffs audio').forEach(a => a.pause()); });
+$('riffs').addEventListener('change', e => {
+  const x = riffs.find(o => o.id === +e.target.closest('[data-riff]')?.dataset.riff); if (!x || !e.target.matches('input')) return;
+  x.name = e.target.value.trim() || x.name; e.target.value = x.name; inStore('readwrite', s => s.put(x)).catch(() => {});
+});
+$('riffs').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'riffs-x') return $('riffs').close();
+  const box = b.closest('[data-riff]'), x = riffs.find(o => o.id === +box.dataset.riff);
+  if (b.dataset.at) { const a = box.querySelector('audio'); a.currentTime = +b.dataset.at; a.play(); }
+  if (b.dataset.do === 'save') {
+    try { await downloads.save({ filename: x.name.replace(/[^\p{L}\p{N} ,.'-]/gu, ' ').trim() + '.wav', data: x.wav }); b.textContent = 'Saved'; }
+    catch (err) { b.textContent = err?.code === 'declined' ? 'Save file' : 'Not saved. Try again'; }
+  }
+  if (b.dataset.do === 'delete') {
+    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Delete for good?'; return; }
+    riffs = riffs.filter(o => o !== x); box.remove(); countRiffs(); if (!riffs.length) drawRiffs();
+    inStore('readwrite', s => s.delete(x.id)).catch(() => {});
+  }
+});
+
 const NOODLE_BUTTONS = {
-  mic: () => { URL.revokeObjectURL(take?.url); take = null; micOn(); }, off: () => { starting = false; trouble = ''; micOff(); go('off'); }, begin, ask, keep: keepGoing, finish: () => finish(),
+  'keep-that': () => keep(), mic: () => { URL.revokeObjectURL(take?.url); take = null; micOn(); }, off: () => { starting = false; trouble = ''; micOff(); go('off'); }, begin, ask, keep: keepGoing, finish: () => finish(),
   again: () => take.saved ? NOODLE_BUTTONS.mic() : go('toss'), back: () => go('done'), close: () => $('take').close(),
   save: async () => {
     const say = t => { if ($('n-warn')) $('n-warn').textContent = t; };
