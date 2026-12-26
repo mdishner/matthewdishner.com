@@ -138,6 +138,10 @@ dialog h2{margin:0 0 12px}dialog p{margin:0 0 12px;color:var(--soft)}dialog .key
 /* My chords: a grid of diagrams to tick. Red outline = selected, like everywhere else; the check says the same without color. */
 .how span{display:block}.how b{display:inline-block;width:1.5em;color:var(--ink)}
 .card[aria-pressed]{background:none;color:var(--ink)}.card.work .board{stroke:var(--hot);stroke-width:2.5;stroke-dasharray:7 6}
+/* What you can do with the selected chord. The dots on its name say there is more behind a second tap. */
+.card .dots{display:inline-block;margin-left:.35em;padding:0 .4em;border-radius:.6em;background:var(--on);color:var(--on-ink);font-size:.8em;line-height:1.3}
+#act{width:min(320px,calc(100vw - 24px));padding-bottom:20px}#act-x{float:right;border:0;font-size:26px;line-height:1;padding:0;margin:-8px -10px 0 0}#acts button{display:block;width:100%;min-height:52px;margin-top:10px;text-align:left}#acts i{display:inline-block;width:1.7em;font-style:normal}
+#back{margin-bottom:14px}
 #pick h3{font-size:16px;margin:4px 0 0}#pick .cards{--w:104px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 6px;margin:6px 0 18px}#pick .card{width:auto;background:none;color:var(--ink)}
 .card .ok{font-size:.8em;margin-left:.25em}
 dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}dialog .cta{width:100%;background:var(--act);border-color:var(--act);color:var(--act-ink)}dialog .cta:hover{background:var(--act-hover)}
@@ -247,7 +251,7 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
   <div id="patterns"></div></section>
 </main>
 <main id="v-chord" hidden>
-<section><h2>Look up a chord</h2>
+<section><button id="back" hidden></button><h2>Look up a chord</h2>
   <p>Seen a chord name on a song sheet? Type it here and you get every way this chart has to play it.</p>
   <div class="find"><label for="find">Chord name</label><input id="find" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Am7" aria-describedby="found"><p id="found" role="status"></p></div>
   <div id="look"></div></section>
@@ -256,6 +260,7 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
 </div></div>
 <dialog id="guide" aria-labelledby="guide-h"><h2 id="guide-h"></h2><div id="hand"></div><p>These marks show which finger goes where.</p><div class="foot"><button id="guide-x" class="cta">Got it</button></div></dialog>
 <dialog id="pick" aria-labelledby="pick-h"><h2 id="pick-h">My chords</h2><div id="picks"></div><div class="foot"><button id="pick-x" class="cta">Done</button></div></dialog>
+<dialog id="act" aria-labelledby="act-h"><button id="act-x" aria-label="Close">×</button><h2 id="act-h"></h2><div id="acts"></div></dialog>
 <dialog id="start" aria-labelledby="start-h"><h2 id="start-h">Start with a key</h2><div id="ask"></div><div class="foot"><button id="go" class="cta">Start playing</button></div></dialog>
 <div id="tip" hidden><button id="tip-x" aria-label="Close tip">×</button><div id="tip-body" aria-live="polite"></div></div>
 <script src="jspdf.umd.min.js"></script>
@@ -573,8 +578,8 @@ const shapeOf = (root, type) => {
 };
 const level = (root, type) => levelOf(shapeId(root, type, shapeOf(root, type)));
 const knows = (root, type) => voicings(root, type).some(v => levelOf(shapeId(root, type, v)) === 'well');
-const setLevel = (id, to) => {
-  const first = !st.know.length && !st.work.length, not = k => k !== id;
+const setLevel = (id, to, lean = true) => {
+  const first = lean && !st.know.length && !st.work.length, not = k => k !== id;
   st.know = st.know.filter(not); st.work = st.work.filter(not);
   if (to) st[to === 'well' ? 'know' : 'work'].push(id);
   if (first) st.lean = 'easy'; // marking chords is asking for easier suggestions
@@ -605,7 +610,7 @@ const tick = it => it.still ? '' : mark(levelOf(shapeId(it.root, it.type, it.v))
 const LOOK = { '': ['', 'false'], well: ['on', 'true'], work: ['work', 'mixed'] };
 const markCard = it => { const id = shapeId(it.root, it.type, it.v), [c, on] = LOOK[levelOf(id)]; return `<button class="card ${c}" aria-pressed="${on}" data-learn="${id}" data-name="${it.name}"><b>${it.name}${tick(it)}</b>${diagram(it.v, it.root, it.type, st)}</button>`; };
 const HOW = '<p class="how"><span><b>✓</b> Tap once: I play this well</span><span><b>↻</b> Tap twice: working on it</span><span><b></b> Tap again: clear</span></p>';
-const cardHtml = it => it.learn ? markCard(it) : it.still ? `<div class="card still"><b>${it.name}</b>${diagram(it.v, it.root, it.type, st)}${it.sub ? `<small>${it.sub}</small>` : ''}</div>` : `<button class="card${it.on ? ' on' : ''}${it.mark ? ' ' + it.mark : ''}${it.keep ? ' inpat' : ''}" data-play="${it.root}|${it.type}"><b>${it.name}${tick(it)}</b>${it.mark ? `<span class="vh">${{ here: 'You are here', next: 'Try next', also: 'Also fits' }[it.mark]}</span>` : ''}${diagram(it.v, it.root, it.type, st)}${it.sub ? `<small>${it.sub}</small>` : ''}</button>`;
+const cardHtml = it => it.learn ? markCard(it) : it.still ? `<div class="card still"><b>${it.name}</b>${diagram(it.v, it.root, it.type, st)}${it.sub ? `<small>${it.sub}</small>` : ''}</div>` : `<button class="card${it.on ? ' on' : ''}${it.mark ? ' ' + it.mark : ''}${it.keep ? ' inpat' : ''}" data-play="${it.root}|${it.type}"${it.mark === 'here' ? ' aria-haspopup="dialog"' : ''}><b>${it.name}${tick(it)}${it.mark === 'here' ? '<span class="dots" aria-hidden="true">⋯</span>' : ''}</b>${it.mark ? `<span class="vh">${{ here: 'You are here', next: 'Try next', also: 'Also fits' }[it.mark]}</span>` : ''}${diagram(it.v, it.root, it.type, st)}${it.sub ? `<small>${it.sub}</small>` : ''}</button>`;
 function show(id, title, items) {
   groups[id] = { title, items };
   $(id).innerHTML = items.map(cardHtml).join('');
@@ -634,6 +639,26 @@ function drawPick() {
     part('Others you marked', [...st.know, ...st.work].flatMap(k => { const [p, t] = k.split('|'), root = rootName(+p, t); return voicings(root, t).filter(v => shapeId(root, t, v) === k).map(v => way(root, t, v)); })) +
     '<p>Play one a different way? Find it in “Look up a chord” and mark that shape there.</p>';
 }
+// The chart's chord menu. First tap on a chord selects it, a tap on the selected one opens this (Matthew, Dec 26, 2026).
+let acting = null;
+function openAct(root, type) {
+  const v = shapeOf(root, type), id = shapeId(root, type, v), now = levelOf(id);
+  acting = { root, type, id };
+  $('act-h').textContent = full(root, type);
+  $('acts').innerHTML = btn(now === 'well', 'data-act="well"', '<i aria-hidden="true">✓</i>I play this well') + btn(now === 'work', 'data-act="work"', '<i aria-hidden="true">↻</i>Working on it') +
+    '<button data-act="look"><i aria-hidden="true">→</i>See every way to play it</button>';
+  $('act').showModal();
+}
+function act(what) {
+  const { root, type, id } = acting, keep = pat;
+  if (what === 'look') { st.back = { key: st.key, root: st.root, type: st.type }; st.view = 'chord'; st.key = pc(root); st.look = type; $('found').textContent = ''; }
+  else { setLevel(id, levelOf(id) === what ? '' : what, false); if (!st.lean) pat = keep; }
+  $('act').close(); render();
+  if (what === 'look') { scrollTo(0, 0); $('back').focus({ preventScroll: true }); }
+  else $('family').querySelector('.here')?.focus({ preventScroll: true });
+}
+// Looking a chord up from the chart borrows the key setting, so going back restores the key and chord that were there
+function goBack() { const b = st.back; st.back = null; st.view = 'key'; if (b) { st.key = b.key; home(); st.root = b.root; st.type = b.type; } }
 function openPick() { drawPick(); $('pick').showModal(); $('pick').scrollTop = 0; }
 // Reads names as they appear on song sheets: "Bbm7", "F#", "Gsus", "CM7", "D/F#"
 const ENDINGS = { maj: '|maj|major|M', min: 'm|min|minor|-', 7: '7|dom7', m7: 'm7|min7|-7', maj7: 'maj7|M7|major7|Δ|Δ7|ma7', 5: '5', sus2: 'sus2|2', sus4: 'sus4|sus', add9: 'add9|add2|(add9)', '7sus4': '7sus4|7sus', 6: '6|maj6', m6: 'm6|min6', 9: '9', dim: 'dim|°|o', dim7: 'dim7|°7|o7', m7b5: 'm7♭5|m7(♭5)|min7♭5|ø|ø7', aug: 'aug|+' };
@@ -665,12 +690,12 @@ const INFO = {
       'They are common in blues, jazz and soul. They are also optional: if one is hard to play, the basic chord nearly always works in its place. Here is each pair.'],
       show: c.flatMap(([d, n, a, b]) => [[spell(from, d, n), a], [spell(from, d, n), b]]) };
   }],
-  next: ['these suggestions', () => ({ text: ['These come from chord patterns that are common in many songs. The chart finds your chord, shown in red, and puts a bold outline on the ones that often follow it. They are starting points, so if something else sounds good, play it.',
+  next: ['these suggestions', () => ({ text: ['These come from chord patterns that are common in many songs. The chart finds your chord, shown in red, and puts a bold outline on the ones that often follow it. They are starting points, so if something else sounds good, play it. A faded chord is not a wrong one: these patterns just do not go there next.',
     'Easy for me leans toward chords you marked as playing well. Stretch me leans toward chords you are working on, then ones that are new to you. Both work alone or with a genre, and only change the order.'] })],
   roots: ['root notes', () => ({ text: ['The root is the note a chord is named after. In every G chord, the root is G.',
     st.roots ? 'Look for the solid marks. An open string that is a root looks bolder.' : 'Turn this on to mark the roots in every chord.',
     'Use it to move a shape. Pick one with no open strings and slide the whole thing up one fret. The root moves up one fret too, and its new note is the name of your new chord. G becomes A♭.'] })],
-  chords: ['the chords shown here', () => ({ text: chordTip })],
+  chords: ['the chords shown here', () => ({ text: ['Tap a chord to select it. Tap it again to say how well you play it, or to look it up.', ...chordTip] })],
   color: ['extra color chords', () => { const n = FLAT[st.key]; return { text: ['These swap or add a note to make a basic chord more interesting. sus2 and sus4 replace the note that makes a chord major or minor, so they sound open and unfinished. add9 and 6 sound sweeter, and 9 is a funkier 7.', 'Try sus4 just before the plain major chord and notice how it settles.'], show: [[n, 'sus4'], [n, 'maj'], [n, 'add9'], [n, '9']] }; }],
   tension: ['tense chords', () => { const n = t => [rootName(st.key, t), t]; return { text: ['These sound uneasy on purpose. They are usually passing chords: play one briefly on the way to a chord that feels like home. dim is short for diminished and aug for augmented, meaning one note has been squeezed down or stretched up. m7♭5 shows up mostly in jazz and bossa nova.'], show: [n('dim'), n('dim7'), n('aug')] }; }],
 };
@@ -719,6 +744,7 @@ function render() {
   const names = st.minor ? SHARP : FLAT, mode = st.minor ? 'minor' : 'major', key = names[st.key];
   $('tabs').innerHTML = btn(st.view === 'key', 'id="v-k" data-set="view:key"', 'Play in a key') + btn(st.view === 'chord', 'id="v-c" data-set="view:chord"', 'Look up a chord');
   const inKeyView = st.view === 'key';
+  $('back').hidden = !st.back; $('back').textContent = st.back ? `← Back to ${names[st.back.key]} ${mode}` : '';
   $('v-key').hidden = $('keyopts').hidden = !inKeyView; $('v-chord').hidden = inKeyView;
   const set = (name, ...b) => `<div class="set" role="group" aria-label="${name}"><span>${name}</span><div class="pair">${b.join('')}</div></div>`;
   $('opts').innerHTML = set('Label with', btn(st.label === 'fingers', 'id="o-f" data-set="label:fingers"', 'Finger'), btn(st.label === 'notes', 'id="o-n" data-set="label:notes"', 'Note')) +
@@ -845,7 +871,7 @@ function drawAsk() {
 }
 function openStart() { ask = { key: st.key, minor: st.minor, capo: 0, lefty: st.lefty, hand: isNew }; drawAsk(); $('start').showModal(); $('go').focus(); }
 function begin() {
-  const { hand, ...set } = ask; Object.assign(st, set, { genres: [], view: 'key' }); pat = 0; home();
+  const { hand, ...set } = ask; Object.assign(st, set, { genres: [], view: 'key', back: null }); pat = 0; home();
   $('start').close(); render(); if (narrow.matches) drawer(false); scrollTo(0, 0);
 }
 // Moves the chart to a typed chord as soon as the name makes sense; explains only once typing stops
@@ -895,6 +921,9 @@ document.addEventListener('click', async e => {
   if (b.id === 'o-guide') return openGuide();
   if (b.id === 'guide-x') return $('guide').close();
   if (/^my/.test(b.id)) return openPick();
+  if (d.act) return act(d.act);
+  if (b.id === 'act-x') return $('act').close();
+  if (b.id === 'back') { goBack(); render(); scrollTo(0, 0); return; }
   if (b.id === 'pick-x') return $('pick').close();
   if (b.id === 'again') return openStart();
   if (b.id === 'go') return begin();
@@ -908,7 +937,7 @@ document.addEventListener('click', async e => {
   if (d.play) {
     const [r, t] = d.play.split('|');
     const box = b.closest('.cards,#patterns'), y = b.getBoundingClientRect().top, id = box.id, n = [...box.querySelectorAll('[data-play]')].indexOf(b);
-    if (st.view === 'key') { const p = +(d.pat ?? pat); if (st.root === r && st.type === t && p === pat) { if (small.matches && id === 'patterns') toChord(); return; } st.root = r; st.type = t; pat = p; }
+    if (st.view === 'key') { const p = +(d.pat ?? pat); if (id === 'family' && b.matches('.here')) return openAct(r, t); if (st.root === r && st.type === t && p === pat) { if (small.matches && id === 'patterns') toChord(); return; } st.root = r; st.type = t; pat = p; }
     else { $('found').textContent = ''; st.look = t; render(); $('answer').scrollIntoView({ block: 'start' }); $('answer').focus({ preventScroll: true }); return; }
     render();
     if (small.matches && id === 'patterns') { $(id).querySelectorAll('[data-play]')[n].focus({ preventScroll: true }); toChord(); return; }
@@ -926,7 +955,7 @@ document.addEventListener('click', async e => {
     return;
   }
   if (d.lean) { st.lean = st.lean === d.lean ? '' : d.lean; pat = 0; newGenre = true; }
-  if (d.set) { const [k, v] = d.set.split(':'); if (v === 'chord' && st.view !== v) { st.look = st.minor ? 'min' : 'maj'; $('found').textContent = ''; } st[k] = v; } // the lookup opens on the key's home chord
+  if (d.set) { const [k, v] = d.set.split(':'); if (v === 'chord' && st.view !== v) { st.look = st.minor ? 'min' : 'maj'; $('found').textContent = ''; } if (v === 'key' && st.back) goBack(); st[k] = v; } // the lookup opens on the key's home chord
   if (d.flip) st[d.flip] = !st[d.flip];
   if (d.genre) { newGenre = true; pat = 0; }
   if (d.genre) st.genres = st.genres.includes(d.genre) ? st.genres.filter(g => g !== d.genre) : [...st.genres, d.genre];
