@@ -258,7 +258,9 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
 #strip .row{margin:0;flex:none}#strip #n-warn{flex-basis:100%;min-height:0}#strip #n-warn:empty,#n-said:empty{display:none}#n-said{flex-basis:100%;margin:0}#n-said li{border:0;padding:0}
 #strip .main,#take .main{background:var(--act);border-color:var(--act);color:var(--act-ink);font-weight:600}#strip .main:hover,#take .main:hover{background:var(--act-hover)}
 /* Phones: one row to glance at and one line of help, because the chords need the room */
-@media(max-width:560px){#strip{padding:8px 12px;gap:4px 12px}#strip #n-text{order:1;flex-basis:100%}#strip .row{margin-left:auto}#strip #n-warn,#n-said{order:2}.live #n-tip{display:none}#n-level{width:64px!important}#strip .row button{padding-inline:10px}}
+@media(max-width:560px){#strip{padding:8px 12px;gap:4px 12px}#strip #n-text{order:1;flex-basis:100%}#strip .row{margin-left:auto}#strip #n-warn,#n-said{order:2}#n-help{order:3}.live #n-tip{display:none}#n-level{width:64px!important}#strip .row button{padding-inline:10px}}
+#n-extra:empty{display:none}#n-extra .card{--w:104px;margin:0}
+#n-help{flex-basis:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 24px;border-top:1px solid var(--rule);padding-top:8px}#n-help b{color:var(--ink)}
 #riffs-open{margin-bottom:10px}
 .riff{border-top:1px solid var(--rule);padding:14px 0 18px}.riff p{margin:4px 0 8px;font-size:15px}.riff audio{width:100%;display:block}.riff .row{margin:10px 0 0}
 .riff input{font:600 19px Lexend,sans-serif;color:var(--ink);background:none;border:1.5px solid var(--rule);border-radius:8px;width:100%;min-height:44px;padding:4px 10px}
@@ -310,7 +312,7 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
 </main>
 <div id="bar"><div class="size" id="size"></div><span id="count" class="paper-only" role="status"></span><button id="prep" class="paper-only"></button><button id="reset" hidden title="Reset chord size and print ticks">Reset</button><button id="pdf" class="cta paper-only" hidden>Save PDF to print</button></div>
 </div></div>
-<dialog id="riffs" aria-labelledby="riffs-h"><button id="riffs-x" aria-label="Close">×</button><h2 id="riffs-h">My riffs</h2><p>They stay in this browser on this device. Save the file of any you can't lose.</p><div id="riff-list"></div></dialog>
+<dialog id="riffs" aria-labelledby="riffs-h"><button id="riffs-x" aria-label="Close">×</button><h2 id="riffs-h">My notes</h2><p>They stay in this browser on this device.</p><div class="row"><button data-do="copy">Copy all notes</button></div><div id="riff-list"></div></dialog>
 <dialog id="take" aria-labelledby="n-say"><button id="take-x" data-noodle="close" aria-label="Close">×</button><div id="n-body"></div></dialog>
 <dialog id="guide" aria-labelledby="guide-h"><h2 id="guide-h"></h2><div id="hand"></div><p>These marks show which finger goes where.</p><div class="foot"><button id="guide-x" class="cta">Got it</button></div></dialog>
 <dialog id="pick" aria-labelledby="pick-h"><h2 id="pick-h">My chords</h2><div id="picks"></div><div class="foot"><button id="pick-x" class="cta">Done</button></div></dialog>
@@ -1210,7 +1212,8 @@ $('pdf').hidden = false;
 // It has its own block so its short names (go, begin, level) can't clash with the rest of the page.
 // off -> ready (mic on, waiting for "let's go") -> recording -> asking ("are you done?") -> thinking -> done
 const NOODLE = {
-  start: /\b(let'?s (go|start|do it|begin)|start|begin|here we go)\b/i,
+  // Listening is not recording, so a stray "start" or "let's go" must not begin one
+  start: /^(okay |ok |all ?right )?(let'?s record( this| it)?|(start|begin) recording|record (this|that|it|it all|everything))\W*$/i,
   done: /\b(i'?m|i am|we'?re|we are|all) (all )?(done|finished)\b|\bstop recording\b/i,
   no: /\b(no|nope|nah|not|keep|wait|cancel)\b/i,
   yes: /\b(yes|yeah|yep|yup|sure|done|finished|end it|stop)\b/i,
@@ -1223,7 +1226,7 @@ const NOODLE = {
 const Listener = window.SpeechRecognition || window.webkitSpeechRecognition;
 const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 const plain = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const SPEECH_NOTE = 'Chrome may send the sound to Google to understand your words, and Safari to Apple. Your recordings stay in this browser.';
+const SPEECH_NOTE = 'Chrome may send the sound to Google to understand your words, and Safari to Apple. Your notes stay in this browser.';
 let phase = 'off', starting = false, trouble = '', voice = false, mic = null, take = null;
 // Before the take there is no recording to be too loud, so the level has its own home
 const level = { now: 0, clipped: 0 };
@@ -1254,7 +1257,7 @@ async function micOn() {
     from.connect(tap); tap.connect(ctx.destination); // the tap stays silent, but browsers only run connected nodes
     stream.getAudioTracks()[0].addEventListener('ended', () => { if (!mic) return; if (/recording|asking/.test(phase)) finish('The microphone was disconnected, so this is what was recorded up to then.'); else { micOff(); go('off'); } });
     if (!mic) return;
-    starting = false; listen(); go('ready');
+    starting = false; listen(); go('ready'); stayAwake();
   } catch (e) {
     if (!starting) return;
     micOff(); starting = false;
@@ -1268,7 +1271,7 @@ async function micOn() {
 function micOff() {
   const { stream, ctx } = mic || {}; mic = null;
   stream?.getTracks().forEach(t => t.stop()); ctx?.close(); hush();
-  recent.chunks = []; recent.length = 0;
+  recent.chunks = []; recent.length = 0; awake?.release?.(); awake = null;
 }
 
 function heard(samples) {
@@ -1295,6 +1298,103 @@ function samples(from, to) {
   return out;
 }
 
+// A dark screen is no use with both hands on the guitar
+let awake = null;
+async function stayAwake() { try { awake = await navigator.wakeLock?.request('screen'); if (!mic) { awake?.release(); awake = null; } } catch {} }
+document.addEventListener('visibilitychange', () => { if (mic && !document.hidden) stayAwake(); });
+
+// HANDS FREE: work the chart by voice, so nobody has to stop playing to touch the computer. This is the main job of
+// Noodle, and it doesn't record (Matthew, Dec 26, 2026).
+const HELP = [
+  ['"Show A minor"', 'or "try D7". Any chord in the chart, in your key or not.'],
+  ['"Next", "back", "from the top"', 'to walk through the progression.'],
+  ['"Next progression"', 'to try another one.'],
+  ['"Show blues"', 'or any genre. "Key of E minor" to change key.'],
+  ['"Note, slower on the change"', 'to save an idea with the chord you are on. "Scratch that" removes it.'],
+  ['"Keep that"', 'if you want the sound: it saves the last minute.'],
+  ['"Start recording"', 'to record everything. "Stop listening" to turn the mic off.'],
+];
+const SOUNDS_LIKE = { bee: 'b', be: 'b', see: 'c', sea: 'c', dee: 'd', ef: 'f', gee: 'g', eh: 'a' };
+const SPOKEN = { '': 'maj', major: 'maj', maj: 'maj', minor: 'min', min: 'min', m: 'min', 7: '7', dominant7: '7', minor7: 'm7', min7: 'm7', m7: 'm7', major7: 'maj7', maj7: 'maj7', 5: '5', power: '5', sus: 'sus4',
+  sus2: 'sus2', sus4: 'sus4', add9: 'add9', '7sus4': '7sus4', '7sus': '7sus4', 6: '6', major6: '6', minor6: 'm6', m6: 'm6', 9: '9', dim: 'dim', diminished: 'dim', dim7: 'dim7', diminished7: 'dim7',
+  'minor7flat5': 'm7b5', m7b5: 'm7b5', halfdiminished: 'm7b5', halfdiminished7: 'm7b5', aug: 'aug', augmented: 'aug' };
+// "a flat minor seven" -> A♭m7. Null unless every word belongs to the chord name, so ordinary talk is left alone.
+function heardChord(text) {
+  const t = text.replace(/\s+(chord|please|now|again|shape)\b/g, '').trim();
+  const m = t.match(/^(bee|be|see|sea|dee|ef|gee|eh|[a-g](?=$|[\s#♯♭\d]|b$|b[\s\d]|m$|m\d|maj|min|sus|dim|aug|add))\s*(sharp|flat|#|♯|♭|b(?=$|[\s\d]))?\s*(.*)$/);
+  if (!m) return null;
+  const end = m[3].replace(/\bseven(th)?s?\b|\b7th\b/g, '7').replace(/\bnin(e|th)\b|\b9th\b/g, '9').replace(/\bsix(th)?\b|\b6th\b/g, '6').replace(/\bfi(ve|fth)\b/g, '5').replace(/\bsuspended\b/g, 'sus')
+    .replace(/\bsus\s*(two|too|to|2)\b/, 'sus2').replace(/\bsus\s*(four|for|4)\b/, 'sus4').replace(/\s+/g, '');
+  if (!Object.hasOwn(SPOKEN, end)) return null;
+  const root = (SOUNDS_LIKE[m[1]] || m[1]).toUpperCase() + (!m[2] ? '' : /sharp|#|♯/.test(m[2]) ? '♯' : '♭');
+  return { root: rootName(pc(root), SPOKEN[end]), type: SPOKEN[end], sure: !!m[2] || !!end };
+}
+let step = 0, listeningForNote = 0;
+const showHelp = on => { if ($('n-help')) $('n-help').hidden = !on; };
+const inKey = () => { showHelp(false); st.view = 'key'; st.back = null; if ($('n-extra')) $('n-extra').innerHTML = ''; };
+const redraw = () => { render(); if (docks()) toChord(); };
+const sayKey = () => `${(st.minor ? SHARP : FLAT)[st.key]} ${st.minor ? 'minor' : 'major'}`;
+// The chords to walk through: the selected pattern, or the whole key when no genre is picked
+const path = () => { const sel = [...document.querySelectorAll('#patterns .sel [data-play]')]; return (sel.length ? sel : [...$('family').querySelectorAll('[data-play]')]).map(b => b.dataset.play).filter((c, i, all) => c !== all[i - 1]).filter((c, i, all) => !i || i < all.length - 1 || c !== all[0]); }; // it loops, so an ending on the first chord counts once
+function walk(by) {
+  inKey(); render();
+  const l = path(), now = `${st.root}|${st.type}`; if (!l.length) return;
+  if (l[step] !== now) step = Math.max(0, l.indexOf(now));
+  step = by === 0 ? 0 : (step + by + l.length * 9) % l.length;
+  [st.root, st.type] = l[step].split('|'); redraw();
+  const name = c => full(...c.split('|'));
+  tell(`${name(l[step])}. Then ${name(l[(step + 1) % l.length])}.`);
+}
+function showChord({ root, type }) {
+  inKey(); render();
+  const same = [...$('family').querySelectorAll('[data-play]')].map(b => b.dataset.play.split('|')).find(([a, t]) => pc(a) === pc(root) && t === type);
+  if (same) { [st.root, st.type] = same; redraw(); return tell(`${full(...same)}.`); }
+  $('n-extra').innerHTML = cardHtml({ ...item(root, type), still: true });
+  if (docks()) requestAnimationFrame(toChord); // the strip just grew
+  tell(`${full(root, type)}. It's not on your chart right now, so it's up here.`);
+}
+const where = () => ({ key: st.key, minor: st.minor, capo: st.capo, genres: [...st.genres], root: st.root, type: st.type, pat });
+const setting = () => ({ key: sayKey() + (cap() ? `, capo ${cap()}` : ''), over: [...document.querySelectorAll('#patterns .sel button')].map(b => b.firstChild.textContent).join(' → '), at: where() });
+function jot(text) {
+  listeningForNote = 0; showHelp(false);
+  const x = { id: Date.now(), text: text[0].toUpperCase() + text.slice(1), chord: $('n-extra')?.querySelector('b')?.textContent || full(st.root, st.type), ...setting() };
+  riffs.unshift(x); countRiffs(); tell(`Noted: "${x.text}"`);
+  inStore('readwrite', s => s.put(x)).catch(() => tell('Noted, but only until you close this page.'));
+}
+// Returns true when the phrase was for the chart
+function handsFree(words) {
+  const said = words.toLowerCase().replace(/[.,?!:;]/g, ' ').replace(/\s+/g, ' ').trim(), t = said.replace(/^((okay|ok|hey|um|uh|and|now|so|wanderlick) )+/, '');
+  if (listeningForNote > Date.now()) { if (/^never ?mind$/.test(t)) { listeningForNote = 0; tell('Okay, no note.'); } else jot(words); return phase === 'ready'; }
+  let m = words.match(/^\W*(?:(?:okay|ok|hey|um|uh|and|so|now)\W+)*(?:(?:make|take|add) (?:a |another )?|new )?note(?: to self| that| this)?\b\W*(.*)$/i) || words.match(/^\W*(?:remember|remind me)(?: that| to)?\b\W+(.*)$/i);
+  if (m && !/^(this|that|it)?$/i.test(m[1].trim())) { jot(m[1].trim()); return phase === 'ready'; }
+  if (m && phase === 'ready') { listeningForNote = Date.now() + 15000; tell('Go ahead, I\'m writing.'); return true; }
+  if (/^flag (this|that|it)\b/.test(t)) { jot(words); return phase === 'ready'; }
+  if (/^(scratch|delete|undo) (that|it)( note)?$/.test(t)) {
+    const x = riffs[0]; if (!x?.text || Date.now() - x.id > 60000) { tell('There is no new note to remove.'); return true; }
+    riffs.shift(); countRiffs(); inStore('readwrite', s => s.delete(x.id)).catch(() => {}); tell('Removed that note.'); return true;
+  }
+  if (/^(what can i say|help( me)?)$/.test(t)) { showHelp(true); return true; }
+  if (/^(got it|hide( that| help)?)$/.test(t)) { showHelp(false); return true; }
+  if (phase === 'ready' && /^(stop listening|turn off( the)? (mic|microphone))$/.test(t)) { NOODLE_BUTTONS.off(); return true; }
+  if (/^(show( me)?|try|go to|play)?( the| a)? ?(next|another|different|new) (pattern|progression)$/.test(t)) {
+    inKey(); render(); const n = $('patterns').querySelectorAll('.seq').length;
+    if (!n) { tell('Pick a genre first. Try "show blues".'); return true; }
+    pat = (pat + 1) % n; render(); walk(0); return true;
+  }
+  if (/^(next( chord| one)? ?)+$/.test(t)) { walk(t.match(/next/g).length); return true; }
+  if (/^((go )?back( one)?|previous( chord| one)?|last chord)$/.test(t)) { walk(-1); return true; }
+  if (/^((go )?(back )?(to|from) the (top|beginning|start)|first chord|start over)$/.test(t)) { walk(0); return true; }
+  m = t.match(/\bkey(?: of| to| is)? (?:the )?(.+)$/);
+  const k = m && heardChord(m[1]);
+  if (k && /^(maj|min)$/.test(k.type)) { inKey(); st.key = pc(k.root); st.minor = k.type === 'min'; home(); pat = 0; step = 0; redraw(); tell(`Key of ${sayKey()}.`); return true; }
+  const g = Object.keys(GENRES).find(x => new RegExp(`^((show|play|try|give|switch|change|go|let'?s|some|something|how about)\\b.*\\b)?${x.toLowerCase()}( please| progressions?| patterns?| chords)?$`).test(t));
+  if (g) { inKey(); st.genres = [g]; newGenre = true; pat = 0; render(); walk(0); tell(`${g} in ${sayKey()}. Say "next" to walk through it.`); return true; }
+  m = t.match(/^(?:show(?: me)?|try|play|go to|give me|let'?s (?:try|see|play)|how about|what about|what'?s|how do (?:i|you) play)\b (.+)$/);
+  const c = m ? heardChord(m[1]) || heardChord(m[1].replace(/^(a|an|the) /, '')) : heardChord(t);
+  if (c && (m || c.sure)) { showChord(c); return true; }
+  return false;
+}
+
 // Browsers end voice recognition every minute or so, and after silence, so it is started again until hush()
 let ears = null;
 function listen() {
@@ -1309,7 +1409,7 @@ function listen() {
       if (!text) continue;
       if (!began.has(i)) began.set(i, seconds());
       const words = text.replace(/’/g, "'");
-      if (!acted.has(i) && command(words)) acted.add(i);
+      if (!acted.has(i) && command(words, e.results[i].isFinal)) acted.add(i);
       if (e.results[i].isFinal && !acted.has(i)) { spoke(words, began.get(i)); }
     }
   };
@@ -1323,9 +1423,11 @@ function listen() {
 }
 function hush() { const e = ears; ears = null; voice = false; try { e?.abort(); } catch {} }
 
-function command(words) {
+function command(words, whole) {
+  // Act only on a finished phrase: "show A" could still turn into "show A minor"
+  if (whole && /ready|recording/.test(phase) && handsFree(words)) return true;
   if (/ready|recording/.test(phase) && NOODLE.keep.test(words)) { keep(true); return phase === 'ready'; } // in a recording it is also a flagged note
-  if (phase === 'ready' && NOODLE.start.test(words)) { begin(); return true; }
+  if (phase === 'ready' && whole && NOODLE.start.test(words)) { begin(); return true; }
   if (phase === 'recording' && NOODLE.done.test(words)) { ask(); return true; }
   if (phase === 'asking') {
     if (NOODLE.no.test(words)) { keepGoing(); return true; }
@@ -1335,6 +1437,7 @@ function command(words) {
 }
 // Words arrive about a second after they are said, so a note starts a little before its first word shows up
 function spoke(text, first) {
+  if (phase === 'ready') tell(`I heard "${text}". Say "what can I say" for ideas.`);
   if (phase !== 'recording') return;
   take.said.push({ text, start: Math.max(0, first - 1), end: seconds(), flag: NOODLE.flag.test(text) });
   $('n-said').innerHTML = saidRows(take.said.slice(-1));
@@ -1400,8 +1503,8 @@ const SCREENS = {
   // The strip
   off: () => `<div id="n-text"><p id="n-say">${trouble ? 'Noodle needs your microphone' : 'Allow the microphone to start'}</p><p id="n-warn" role="alert">${trouble}</p><p>${Listener ? 'Then you can start and stop by voice. ' + SPEECH_NOTE : "This browser can't take voice commands, so you'll use buttons, and it can't write down what you say. Chrome and Safari can. The recording stays on your device."}</p></div>
     <div class="row">${trouble ? button('mic', 'Try again', 1) : ''}${button('off', 'Never mind')}</div>`,
-  ready: () => `${meter}${words}<div class="row">${button('keep-that', 'Keep that', 1)}${button('begin', 'Record it all')}${button('off', 'Stop listening')}</div>${warn}`,
-  recording: () => `${meter}<div id="n-chord" aria-label="Chord right now"></div>${words}<div class="row">${button('keep-that', 'Keep that')}${button('ask', "I'm done", 1)}</div>${warn}<ul class="said" id="n-said">${saidRows(take.said.slice(-1))}</ul>`,
+  ready: () => `${meter}<div id="n-extra"></div>${words}<div class="row">${Listener ? button('help', 'What can I say?') : ''}${button('begin', 'Record')}${button('off', 'Stop')}</div>${warn}<div id="n-help" hidden>${HELP.map(([say, does]) => `<p><b>${say}</b> ${does}</p>`).join('')}<p>${SPEECH_NOTE}</p></div>`,
+  recording: () => `${meter}<div id="n-chord" aria-label="Chord right now"></div><div id="n-extra"></div>${words}<div class="row">${button('ask', "I'm done", 1)}</div>${warn}<ul class="said" id="n-said">${saidRows(take.said.slice(-1))}</ul>`,
   asking: () => `${meter}<div id="n-text"><p id="n-say" role="alert">Are you done?</p><p>${voice ? 'Say "yes" or "keep going". ' : ''}Still recording until you answer.</p></div><div class="row">${button('finish', 'Yes, end it', 1)}${button('keep', 'Keep going')}</div>${warn}`,
   thinking: () => '<p id="n-say" role="status">Listening back to what you played…</p>',
   // The pop-up
@@ -1422,8 +1525,8 @@ const words = '<div id="n-text"><p id="n-say"></p><p id="n-tip"></p></div>', war
 const meter = '<div id="n-now"><i class="rec" id="n-dot"></i><span id="n-time"></span><div id="n-level" role="img" aria-label="Sound level"><i></i></div></div>';
 function note() {
   if (phase === 'ready') {
-    $('n-say').textContent = voice ? 'Just play. Liked it? Say "keep that"' : 'Just play. Liked it? Press Keep that';
-    $('n-tip').textContent = `It saves the last minute. ${voice ? 'Say "let\'s go" to record it all. ' + SPEECH_NOTE : 'Or record it all.'}`;
+    $('n-say').textContent = voice ? 'Hands free. Say "show A minor" or "next"' : Listener ? 'Getting ready to listen…' : 'This browser can\'t take voice commands';
+    $('n-tip').textContent = voice ? 'Say "note" to save an idea. Not recording. ' + (/Chrome|CriOS|Edg/.test(navigator.userAgent) ? 'Chrome uses Google to understand your words.' : 'Your browser\'s maker may get the sound to understand your words.') : Listener ? '' : 'Chrome and Safari can. You can still record with the button.';
   }
   if (phase === 'recording') { $('n-say').textContent = voice ? 'Say "okay, I\'m done" to finish' : 'Recording'; $('n-tip').textContent = voice ? 'Say "flag this for later" to mark a spot. Pause for a moment after you talk.' : 'Press the button when you finish.'; }
 }
@@ -1457,7 +1560,8 @@ setInterval(async () => {
   if (phase === 'recording') $('n-chord').textContent = last && last.end > 1.5 ? chordName(tidy([last])[0]) : '';
 }, 1000);
 
-// RIFFS: clips of what you just played, kept in this browser. Listening goes on, so saving one never breaks the flow.
+// MY NOTES: spoken notes (text) and riffs (wav, clips of what you just played), kept in this browser. Listening goes on,
+// so saving one never breaks the flow. `at` is where the chart was, so a note can take you back there.
 let riffs = [], keptAt = 0;
 const store = new Promise((ok, no) => {
   const q = indexedDB.open('wanderlick', 1);
@@ -1469,7 +1573,7 @@ const inStore = (mode, work) => store.then(db => new Promise((ok, no) => {
   t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => no(t.error);
 }));
 const tell = text => { notice.text = text; notice.until = Date.now() + 8000; tick(); };
-function countRiffs() { $('riffs-open').hidden = !riffs.length; $('riffs-open').textContent = `My riffs (${riffs.length})`; }
+function countRiffs() { $('riffs-open').hidden = !riffs.length; $('riffs-open').textContent = `My notes (${riffs.length})`; }
 inStore('readonly', s => s.getAll()).then(l => { riffs = [...l, ...riffs].sort((a, b) => b.id - a.id); countRiffs(); }).catch(() => {});
 
 async function keep(spoken = false) {
@@ -1478,47 +1582,53 @@ async function keep(spoken = false) {
   keptAt = Date.now();
   const rate = recent.rate, sound = new Float32Array(recent.length); let at = 0;
   for (const c of recent.chunks) for (let i = 0; i < c.length; i++) sound[at++] = c[i] / 32768;
-  const end = sound.length / rate, names = st.minor ? SHARP : FLAT, c = cap();
+  const end = sound.length / rate;
   const riff = {
     id: keptAt, name: `Riff ${riffs.reduce((m, x) => Math.max(m, +(/^Riff (\d+)$/.exec(x.name) || [])[1] || 0), 0) + 1}`, wav: wav(sound, rate), end, played: [],
-    key: st.view === 'key' ? `${names[st.key]} ${st.minor ? 'minor' : 'major'}${c ? `, capo ${c}` : ''}` : '',
-    over: st.view === 'key' ? [...document.querySelectorAll('#patterns .sel button')].map(b => b.firstChild.textContent).join(' → ') : '',
+    ...setting(),
   };
   riffs.unshift(riff); countRiffs();
   const span = end < 59 ? `last ${Math.round(end)} seconds` : 'last minute';
-  tell(`Kept the ${span} as ${riff.name}. It's in My riffs. Keep playing.`);
+  tell(`Kept the ${span} as ${riff.name}. It's in My notes. Keep playing.`);
   try { riff.played = tidy(await hear(sound, rate, spoken ? [{ start: end - 2.5, end }] : [])); } catch (e) { console.error(e); }
   try { await inStore('readwrite', s => s.put(riff)); navigator.storage?.persist?.().catch(() => {}); }
-  catch { tell(`${riff.name} is only here until you close this page. Open My riffs and save the file.`); }
+  catch { tell(`${riff.name} is only here until you close this page. Open My notes and save the file.`); }
 }
 // A run of single notes in the order played, which is what matters in a riff
 const riffPart = o => o.notes ? o.notes.map(n => FLAT[n % 12]).filter((n, i, all) => n !== all[i - 1]).join(' ') : chordName(o);
 let urls = [];
 function drawRiffs() {
   urls.forEach(u => URL.revokeObjectURL(u));
-  urls = riffs.map(x => URL.createObjectURL(x.wav));
-  $('riff-list').innerHTML = riffs.map((x, i) => `<div class="riff" data-riff="${x.id}"><input id="riff-${x.id}" aria-label="Riff name" value="${plain(x.name)}">
-    <p>${[new Date(x.id).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }), clock(x.end), x.key, x.over && `with ${x.over} on screen`].filter(Boolean).map(plain).join(' · ')}</p>
-    <audio controls preload="metadata" src="${urls[i]}"></audio>
-    ${x.played.length ? `<div class="took">${x.played.map(o => `<button data-at="${o.start}"><b>${riffPart(o)}</b><small>${clock(o.start)}</small></button>`).join('')}</div>` : ''}
-    <div class="row"><button data-do="save">Save file</button><button data-do="delete">Delete</button></div></div>`).join('') || '<p>No riffs yet. Press Noodle, play, and say "keep that".</p>';
+  urls = riffs.map(x => x.wav ? URL.createObjectURL(x.wav) : '');
+  const when = x => new Date(x.id).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  $('riff-list').innerHTML = riffs.map((x, i) => `<div class="riff" data-riff="${x.id}"><input id="riff-${x.id}" aria-label="${x.wav ? 'Riff name' : 'Note'}" value="${plain(x.wav ? x.name : x.text)}">
+    <p>${[when(x), x.wav ? clock(x.end) : `on ${x.chord}`, x.key, x.over].filter(Boolean).map(plain).join(' · ')}</p>
+    ${x.wav ? `<audio controls preload="metadata" src="${urls[i]}"></audio>` : ''}
+    ${x.played?.length ? `<div class="took">${x.played.map(o => `<button data-at="${o.start}"><b>${riffPart(o)}</b><small>${clock(o.start)}</small></button>`).join('')}</div>` : ''}
+    <div class="row">${x.at ? '<button data-do="back">Go back to these chords</button>' : ''}${x.wav ? '<button data-do="save">Save file</button>' : ''}<button data-do="delete">Delete</button></div></div>`).join('') || '<p>No notes yet. Press Noodle and say "note", then your idea.</p>';
 }
 function openRiffs() { if (narrow.matches) drawer(false); drawRiffs(); if (!$('riffs').open) $('riffs').showModal(); }
 $('riffs-open').addEventListener('click', openRiffs);
 $('riffs').addEventListener('close', () => { document.querySelectorAll('#riffs audio').forEach(a => a.pause()); });
 $('riffs').addEventListener('change', e => {
   const x = riffs.find(o => o.id === +e.target.closest('[data-riff]')?.dataset.riff); if (!x || !e.target.matches('input')) return;
-  x.name = e.target.value.trim() || x.name; e.target.value = x.name; inStore('readwrite', s => s.put(x)).catch(() => {});
+  const f = x.wav ? 'name' : 'text'; x[f] = e.target.value.trim() || x[f]; e.target.value = x[f]; inStore('readwrite', s => s.put(x)).catch(() => {});
 });
 $('riffs').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'riffs-x') return $('riffs').close();
+  if (b.dataset.do === 'copy') {
+    const text = riffs.map(x => `${x.wav ? x.name + ' (recording)' : x.text}\n  ${[x.chord && `on ${x.chord}`, x.key, x.over, x.played?.map(riffPart).join(', ')].filter(Boolean).join(' · ')}`).join('\n');
+    try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; } catch { b.textContent = 'Could not copy'; }
+    return;
+  }
   const box = b.closest('[data-riff]'), x = riffs.find(o => o.id === +box.dataset.riff);
   if (b.dataset.at) { const a = box.querySelector('audio'); a.currentTime = +b.dataset.at; a.play(); }
   if (b.dataset.do === 'save') {
     try { await downloads.save({ filename: x.name.replace(/[^\p{L}\p{N} ,.'-]/gu, ' ').trim() + '.wav', data: x.wav }); b.textContent = 'Saved'; }
     catch (err) { b.textContent = err?.code === 'declined' ? 'Save file' : 'Not saved. Try again'; }
   }
+  if (b.dataset.do === 'back') { const { pat: n, ...set } = x.at; inKey(); Object.assign(st, set); home(); st.root = set.root; st.type = set.type; pat = n; $('riffs').close(); return redraw(); }
   if (b.dataset.do === 'delete') {
     if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Delete for good?'; return; }
     riffs = riffs.filter(o => o !== x); box.remove(); countRiffs(); if (!riffs.length) drawRiffs();
@@ -1527,7 +1637,7 @@ $('riffs').addEventListener('click', async e => {
 });
 
 const NOODLE_BUTTONS = {
-  'keep-that': () => keep(), mic: () => { URL.revokeObjectURL(take?.url); take = null; micOn(); }, off: () => { starting = false; trouble = ''; micOff(); go('off'); }, begin, ask, keep: keepGoing, finish: () => finish(),
+  help: () => showHelp($('n-help').hidden), mic: () => { URL.revokeObjectURL(take?.url); take = null; micOn(); }, off: () => { starting = false; trouble = ''; micOff(); go('off'); }, begin, ask, keep: keepGoing, finish: () => finish(),
   again: () => take.saved ? NOODLE_BUTTONS.mic() : go('toss'), back: () => go('done'), close: () => $('take').close(),
   save: async () => {
     const say = t => { if ($('n-warn')) $('n-warn').textContent = t; };
