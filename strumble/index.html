@@ -84,6 +84,9 @@ button:hover{border-color:currentColor}
 #drawer{padding-bottom:18px}
 /* A drawer section that opens on tap. Its current value stays readable while it is shut. */
 .setup{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1.5px solid var(--rule);margin:14px 0 10px;padding-top:14px;color:var(--soft);font-size:15px}.setup button{flex:none;color:var(--ink)}
+#o-more{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;margin-top:8px}#o-more small{display:block;font-size:14px;color:var(--soft)}
+#o-more::after{content:"";flex:none;width:9px;height:9px;margin:-4px 4px 0 0;border:solid currentColor;border-width:0 2px 2px 0;rotate:45deg}#o-more[aria-expanded=true]::after{rotate:225deg;margin-top:4px}
+#extra{padding-top:10px;scroll-margin-bottom:84px}
 .key{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
 .key button{padding:6px 2px;font-weight:500}
 .gh{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;justify-content:space-between}
@@ -283,7 +286,7 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
   <div class="tabs" id="tabs" role="group" aria-label="View"></div>
   <span class="cap" id="keycap"></span>
   <div class="key" id="keys" role="group" aria-label="Note"></div>
-  <div id="keyopts"><div id="mode"></div><div id="mine"></div></div>
+  <div id="keyopts"><div id="mode"></div></div>
   <div id="opts"></div>
   <div id="donebar"><button id="done" class="cta">OK, I’m done</button></div>
 </aside>
@@ -912,6 +915,7 @@ function keyCards(from, mode, pats) {
   for (const u of used) if (![...cards, ...guests].some(k => shows(k, u))) guests.push({ ...u, d: (LETTERS.indexOf(u.root[0]) - LETTERS.indexOf(from[0]) + 7) % 7 + 1 });
   return { cards: [...cards, ...guests], swapped, guests };
 }
+let extras = false; // More settings starts closed on every visit
 let lastLit = '', newGenre = false, chordTip = [], pat = 0;
 function render() {
   const names = st.minor ? SHARP : FLAT, mode = st.minor ? 'minor' : 'major', key = names[st.key];
@@ -920,17 +924,21 @@ function render() {
   $('back').hidden = !st.back; $('back').textContent = st.back ? `← Back to ${names[st.back.key]} ${mode}` : '';
   $('v-key').hidden = $('keyopts').hidden = !inKeyView; $('v-chord').hidden = inKeyView;
   const set = (name, ...b) => `<div class="set" role="group" aria-label="${name}"><span>${name}</span><div class="pair">${b.join('')}</div></div>`;
-  $('opts').innerHTML = set('Label with', btn(st.label === 'fingers', 'id="o-f" data-set="label:fingers"', 'Finger'), btn(st.label === 'notes', 'id="o-n" data-set="label:notes"', 'Note')) +
+  // Settings used now and then wait behind one button (Matthew, Dec 27, 2026: "I rarely use these. Let's hide these until I need them").
+  // Closed, it names whatever is switched on, so a hidden setting never changes the chart in secret.
+  const marked = st.know.length + st.work.length > 0, on1 = [inKeyView && st.sev && '7ths', st.label === 'notes' && 'note names', st.roots && 'root notes'].filter(Boolean).join(', ');
+  $('opts').innerHTML = `<button id="o-more" aria-expanded="${extras}" aria-controls="extra"><span>More settings${on1 && !extras ? `<small>On: ${on1}</small>` : ''}</span></button><div id="extra"${extras ? '' : ' hidden'}>` +
+    (inKeyView ? `<div class="with"><div class="pair one">${btn(st.sev, 'id="m-7" data-flip="sev"', 'Add 7ths')}</div>${info('sevenths')}</div>` : '') +
+    set('Label with', btn(st.label === 'fingers', 'id="o-f" data-set="label:fingers"', 'Finger'), btn(st.label === 'notes', 'id="o-n" data-set="label:notes"', 'Note')) +
     `<div class="with"><div class="pair one">${btn(st.roots, 'id="o-root" data-flip="roots"', 'Show root notes')}</div>${info('roots')}</div><div class="with"><div class="pair one"><button id="o-guide" aria-haspopup="dialog">Show finger guide</button></div></div>` +
-    `<div class="setup"><span>${st.lefty ? 'Left' : 'Right'}-handed, ${cap() ? `capo ${cap()}` : 'no capo'}</span><button id="again" aria-haspopup="dialog">Start over</button></div>`;
+    (inKeyView ? `<div class="setup"><span>${marked ? `My chords: ${[st.know.length && `${st.know.length} nailed`, st.work.length && `${st.work.length} in progress`].filter(Boolean).join(', ')}` : 'Which chords do you play well?'}</span><button id="my" aria-haspopup="dialog">${marked ? 'Edit' : 'Choose'}</button></div>` : '') +
+    `</div><div class="setup"><span>${st.lefty ? 'Left' : 'Right'}-handed, ${cap() ? `capo ${cap()}` : 'no capo'}</span><button id="again" aria-haspopup="dialog">Start over</button></div>`;
   $('showt').textContent = small.matches && inKeyView ? `Key: ${key} ${mode}${cap() ? `, capo ${cap()}` : ''}` : 'Key and settings';
   $('show').classList.toggle('main', inKeyView);
   $('show').setAttribute('aria-label', small.matches && inKeyView ? `${$('showt').textContent}. Change key and settings` : 'Key and settings');
   $('keycap').textContent = inKeyView ? 'Key' : 'Chord starts with';
   $('keys').innerHTML = (inKeyView ? names : FLAT).map((n, i) => btn(i === st.key, `id="k${i}" data-key="${i}"`, n + (inKeyView && st.minor ? 'm' : ''))).join('');
-  $('mode').innerHTML = `<div class="with"><div class="pair">${btn(!st.minor, 'id="m-a" data-mode=""', 'Major')}${btn(st.minor, 'id="m-i" data-mode="1"', 'Minor')}</div>${info('mode')}</div><div class="with"><div class="pair one">${btn(st.sev, 'id="m-7" data-flip="sev"', 'Add 7ths')}</div>${info('sevenths')}</div>`;
-  const marked = st.know.length + st.work.length > 0;
-  $('mine').innerHTML = `<div class="setup"><span>${marked ? `My chords: ${[st.know.length && `${st.know.length} nailed`, st.work.length && `${st.work.length} in progress`].filter(Boolean).join(', ')}` : 'Which chords do you play well?'}</span><button id="my" aria-haspopup="dialog">${marked ? 'Edit' : 'Choose'}</button></div>`;
+  $('mode').innerHTML = `<div class="with"><div class="pair">${btn(!st.minor, 'id="m-a" data-mode=""', 'Major')}${btn(st.minor, 'id="m-i" data-mode="1"', 'Minor')}</div>${info('mode')}</div>`;
   st.shape = shapeFor(st);
   const from = st.shape || key;
   $('b-next').innerHTML = info('next'); $('b-chords').innerHTML = info('chords');
@@ -1091,6 +1099,7 @@ document.addEventListener('click', async e => {
     return;
   }
   if (b.id === 'more') { if (!swiped) fold(!st.less); swiped = false; return; }
+  if (b.id === 'o-more') { extras = !extras; if (/^(sevenths|roots)$/.test(open)) closeTip(); render(); $('o-more').focus({ preventScroll: true }); if (extras) $('extra').scrollIntoView({ block: 'nearest' }); return; }
   if (b.id === 'o-guide') return openGuide();
   if (b.id === 'guide-x') return $('guide').close();
   if (/^my/.test(b.id)) return openPick();
@@ -1174,7 +1183,7 @@ function arrange() {
   $('goes').classList.toggle('less', !!st.less && !!$('patterns').firstChild); $('more').hidden = !$('patterns').firstChild;
   $('more').setAttribute('aria-expanded', !st.less); $('more').setAttribute('aria-label', st.less ? 'Show genres and all patterns' : 'Show only this pattern');
 }
-$('pick').addEventListener('close', () => { newGenre = true; render(); $(narrow.matches && $('app').classList.contains('shut') ? 'l-e' : 'my')?.focus({ preventScroll: true }); });
+$('pick').addEventListener('close', () => { newGenre = true; render(); (extras && !(narrow.matches && $('app').classList.contains('shut')) && $('my') || $('l-e') || $('my2'))?.focus({ preventScroll: true }); });
 sizers(); render(); small.addEventListener('change', render); wide.addEventListener('change', render);
 new ResizeObserver(() => $('page').style.setProperty('--bar', $('bar').offsetHeight + 'px')).observe($('bar'));
 if (isNew) openStart();
