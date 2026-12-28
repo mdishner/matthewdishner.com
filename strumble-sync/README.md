@@ -8,7 +8,7 @@ Keeps Strumble settings the same on every device that opened a person's private 
 
 **Who can use it:** only people with a profile. The link is the password, so anyone who has it can read and change those settings.
 
-## Set it up
+## Set it up (done Dec 27, 2026; only needed to start over)
 
 1. `npx wrangler d1 create strumble-sync`, then put the id it prints in `wrangler.toml`.
 2. `npx wrangler d1 execute strumble-sync --remote --file schema.sql`

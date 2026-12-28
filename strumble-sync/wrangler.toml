@@ -5,4 +5,4 @@ compatibility_date = "2026-12-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "strumble-sync"
-database_id = "fill-in-after-creating-the-database"
+database_id = "1a480f4a-ff40-4424-8523-a170f03eb56c"

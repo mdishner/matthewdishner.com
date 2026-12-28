@@ -1197,7 +1197,7 @@ new ResizeObserver(() => $('page').style.setProperty('--bar', $('bar').offsetHei
 // st.me holds that key, the name, and `base`: what the server had last time. Whatever differs from base is this
 // device's own change, so it is sent; whatever the server has that this device didn't change is taken over.
 // The server code and setup steps are in /strumble-sync/. With no address here, none of this runs.
-const SYNC_URL = '';
+const SYNC_URL = 'https://strumble-sync.matthewdishner.workers.dev';
 {
   let busy = false, timer = 0, trouble = '';
   const invite = () => /^#me=([\w-]{20,64})$/.exec(location.hash)?.[1];
