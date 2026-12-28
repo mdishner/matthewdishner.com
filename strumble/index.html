@@ -917,6 +917,7 @@ function keyCards(from, mode, pats) {
   return { cards: [...cards, ...guests], swapped, guests };
 }
 let extras = false; // More settings starts closed on every visit
+let hideRest = false; // only this pattern's chords show. Never saved: every visit starts with all chords (Matthew, Dec 27, 2026)
 let lastLit = '', newGenre = false, justHid = false, chordTip = [], pat = 0;
 function render() {
   const names = st.minor ? SHARP : FLAT, mode = st.minor ? 'minor' : 'major', key = names[st.key];
@@ -969,10 +970,11 @@ function render() {
   // Where the patterns are pinned, the chosen pattern's chords come first, in playing order
   if (pat >= pats.length) pat = 0;
   const line = docks() && on ? pats[pat][1].map(([r, t]) => cardFor(cards, r, t)) : [], inPat = new Set(line);
-  // Dock pulled down = ready to play, so the chart keeps only that pattern's chords too. Pulling it up brings the rest back
-  // (Matthew, Dec 27, 2026: "hide cords I don't plan to use... an easy auto refresh that I don't have to think about").
+  // Hiding the other chords is always the player's own tap. With no pattern there is nothing to hide, and it doesn't come back by itself
+  // (Matthew, Dec 27, 2026: "Do not auto hide chords... I want the default to show all"). While hidden, the chart follows the pattern.
   // A chord picked by name still shows. Nothing here touches My chords.
-  const only = !!st.less && inPat.size > 0;
+  hideRest &&= inPat.size > 0;
+  const only = hideRest;
   if (only && justHid | newGenre && !inPat.has(here)) { here = line[0]; st.root = here.root; st.type = here.type; }
   newGenre = justHid = false;
   const next = on ? follow(here) : [];
@@ -992,7 +994,7 @@ function render() {
   const semis = k => mod(pc(k.root) - pc(from));
   const others = cards.filter(k => !inPat.has(k)), order = [...inPat, ...(only ? others.filter(k => k === here) : others)];
   show('family', `Chords in ${inKey}`, order.map(k => item(k.root, k.type, { sub: c ? `sounds ${full(spell(key, k.d, semis(k)), k.type)}` : '', mark: k === here ? 'here' : bold.includes(k) ? 'next' : also.includes(k) ? 'also' : '', keep: inPat.has(k) })));
-  // A visible way to do what the dock's handle does: beside the title, or on a phone, which has no title, under the pattern's chords
+  // The button that hides or shows the other chords: beside the title, or on a phone, which has no title, under the pattern's chords
   const away = cards.length - (only ? order.length : inPat.size), tight = small.matches;
   const swap = inPat.size && away ? `<button id="rest">${only ? `Show ${away} hidden` : `Hide ${away} other${away > 1 ? 's' : ''}`}</button>` : '';
   $('restat').innerHTML = tight ? '' : swap;
@@ -1112,7 +1114,7 @@ document.addEventListener('click', async e => {
     return;
   }
   if (b.id === 'more') { if (!swiped) fold(!st.less); swiped = false; return; }
-  if (b.id === 'rest') { fold(!st.less); return $('rest')?.focus({ preventScroll: true }); }
+  if (b.id === 'rest') { hideRest = justHid = !hideRest; render(); if (small.matches) toChord(); return $('rest')?.focus({ preventScroll: true }); }
   if (b.id === 'o-more') { extras = !extras; if (/^(sevenths|roots)$/.test(open)) closeTip(); render(); $('o-more').focus({ preventScroll: true }); if (extras) $('extra').scrollIntoView({ block: 'nearest' }); return; }
   if (b.id === 'o-guide') return openGuide();
   if (b.id === 'guide-x') return $('guide').close();
@@ -1195,7 +1197,7 @@ function arrange() {
   if ($('size').parentNode !== home) { if (docked) home.append($('size')); else home.prepend($('size')); }
   if (docked) $('show').after($('b-chords')); else $('fh').after($('b-chords'));
   $('goes').classList.toggle('less', !!st.less && !!$('patterns').firstChild); $('more').hidden = !$('patterns').firstChild;
-  $('more').setAttribute('aria-expanded', !st.less); $('more').setAttribute('aria-label', st.less ? 'Show all chords and patterns' : 'Show only this pattern and its chords');
+  $('more').setAttribute('aria-expanded', !st.less); $('more').setAttribute('aria-label', st.less ? 'Show all patterns' : 'Show only this pattern');
 }
 $('pick').addEventListener('close', () => { newGenre = true; render(); (extras && !(narrow.matches && $('app').classList.contains('shut')) && $('my') || $('l-e') || $('my2'))?.focus({ preventScroll: true }); });
 sizers(); render(); small.addEventListener('change', render); wide.addEventListener('change', render);
@@ -1203,7 +1205,7 @@ new ResizeObserver(() => $('page').style.setProperty('--bar', $('bar').offsetHei
 if (isNew) openStart();
 // The handle works by tap or by swiping it down and up
 let swiped = false, from = null;
-const fold = less => { st.less = less; justHid = less; render(); if (small.matches) toChord(); };
+const fold = less => { st.less = less; arrange(); fade(); save(); };
 $('more').addEventListener('pointerdown', e => { from = e.clientY; swiped = false; $('more').setPointerCapture(e.pointerId); });
 $('more').addEventListener('pointerup', e => { const dy = e.clientY - from; if (from !== null && Math.abs(dy) > 14) { swiped = true; fold(dy > 0); } from = null; });
 $('more').addEventListener('pointercancel', () => { from = null; });
