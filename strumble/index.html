@@ -1643,7 +1643,7 @@ const inKey = () => { showHelp(false); st.view = 'key'; st.back = null; guest = 
 const redraw = () => { render(); if (docks()) requestAnimationFrame(toChord); }; // after the strip has its new message, which can make it taller
 const sayKey = () => `${(st.minor ? SHARP : FLAT)[st.key]} ${st.minor ? 'minor' : 'major'}`;
 // The chords to walk through: the selected pattern, or the whole key when no genre is picked
-const path = () => { const sel = [...document.querySelectorAll('#patterns .sel [data-play]')]; return (sel.length ? sel : [...$('family').querySelectorAll('[data-play]')]).map(b => b.dataset.play).filter((c, i, all) => c !== all[i - 1]).filter((c, i, all) => !i || i < all.length - 1 || c !== all[0]); }; // it loops, so an ending on the first chord counts once
+const path = () => { const song = tune(), tuned = song && ((song.parts[st.part] || song.parts[0])?.ch.length ? (song.parts[st.part] || song.parts[0]).ch : allOf(song)).map(c => `${c[0]}|${c[1]}`), sel = [...document.querySelectorAll('#patterns .sel [data-play]')]; return (tuned?.length ? tuned : (sel.length ? sel : [...$('family').querySelectorAll('[data-play]')]).map(b => b.dataset.play)).filter((c, i, all) => c !== all[i - 1]).filter((c, i, all) => !i || i < all.length - 1 || c !== all[0]); }; // it loops, so an ending on the first chord counts once
 function walk(by) {
   inKey(); render();
   const l = path(), now = `${st.root}|${st.type}`; if (!l.length) return;
@@ -1663,7 +1663,7 @@ function showChord({ root, type }) {
   $('family').firstChild.classList.add('here');
   if (docks()) requestAnimationFrame(toChord); else scrollTo(0, 0);
 }
-const where = () => ({ key: st.key, minor: st.minor, capo: st.capo, genres: [...st.genres], root: st.root, type: st.type, pat });
+const where = () => ({ key: st.key, minor: st.minor, capo: st.capo, genres: [...st.genres], song: st.song || '', part: st.part || 0, root: st.root, type: st.type, pat });
 const setting = () => ({ key: sayKey() + (cap() ? `, capo ${cap()}` : ''), over: [...document.querySelectorAll('#patterns .sel button')].map(b => b.firstChild.textContent).join(' → '), at: where() });
 function jot(text) {
   listeningForNote = 0; showHelp(false);
@@ -1687,7 +1687,9 @@ function handsFree(words) {
   if (/^(got it|hide( that| help)?)$/.test(t)) { showHelp(false); return true; }
   if (phase === 'ready' && /^(stop listening|turn off( the)? (mic|microphone))$/.test(t)) { NOODLE_BUTTONS.off(); return true; }
   if (/^(show( me)?|try|go to|play)?( the| a)? ?(next|another|different|new) (pattern|progression)$/.test(t)) {
-    inKey(); render(); const n = $('patterns').querySelectorAll('.seq').length;
+    inKey(); const song = tune(); // with a song open, its parts are the progressions
+    if (song) { const l = song.parts.flatMap((p, i) => p.ch.length ? [i] : []), to = l.find(i => i > (st.part || 0)) ?? l[0]; if (to === undefined) tell('No chords in this song'); else { toPart(song, to); render(); walk(0); tell(song.parts[to].name); } return true; }
+    render(); const n = $('patterns').querySelectorAll('.seq').length;
     if (!n) { tell('Pick a genre first'); return true; }
     pat = (pat + 1) % n; render(); walk(0); return true;
   }
@@ -1698,7 +1700,7 @@ function handsFree(words) {
   const k = m && heardChord(m[1]);
   if (k && /^(maj|min)$/.test(k.type)) { inKey(); st.key = pc(k.root); st.minor = k.type === 'min'; home(); pat = 0; step = 0; redraw(); tell(sayKey()); return true; }
   const g = Object.keys(GENRES).find(x => new RegExp(`^((show|play|try|give|switch|change|go|let'?s|some|something|how about)\\b.*\\b)?${x.toLowerCase()}( please| progressions?| patterns?| chords)?$`).test(t));
-  if (g) { inKey(); st.genres = [g]; newGenre = true; pat = 0; render(); walk(0); tell(g); return true; }
+  if (g) { inKey(); st.song = ''; st.genres = [g]; newGenre = true; pat = 0; render(); walk(0); tell(g); return true; }
   m = t.match(/^(?:show(?: me)?|try|play|go to|give me|let'?s (?:try|see|play)|how about|what about|what'?s|how do (?:i|you) play)\b (.+)$/);
   const c = m ? heardChord(m[1]) || heardChord(m[1].replace(/^(a|an|the) /, '')) : heardChord(t);
   if (c && (m || c.sure)) { showChord(c); return true; }
@@ -1962,7 +1964,7 @@ $('riffs').addEventListener('click', async e => {
     try { await downloads.save({ filename: x.name.replace(/[^\p{L}\p{N} ,.'-]/gu, ' ').trim() + '.wav', data: x.wav }); b.textContent = 'Saved'; }
     catch (err) { b.textContent = err?.code === 'declined' ? 'Save file' : 'Not saved. Try again'; }
   }
-  if (b.dataset.do === 'back') { const { pat: n, ...set } = x.at; inKey(); Object.assign(st, set); home(); st.root = set.root; st.type = set.type; pat = n; $('riffs').close(); return redraw(); }
+  if (b.dataset.do === 'back') { const { pat: n, ...set } = x.at; inKey(); Object.assign(st, { song: '' }, set); home(); st.root = set.root; st.type = set.type; pat = n; $('riffs').close(); return redraw(); }
   if (b.dataset.do === 'delete') {
     if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Delete for good?'; return; }
     riffs = riffs.filter(o => o !== x); box.remove(); countRiffs(); if (!riffs.length) drawRiffs();
