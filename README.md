@@ -1,6 +1,6 @@
 # Matthew Dishner – personal site
 
-A one-page personal website. Plain HTML, CSS and a small script in a single file. There is no framework, no build step and no server code, so anyone can own and run it.
+A one-page personal website. Plain HTML, CSS and a small script in a single file. There is no framework and no build step, so anyone can own and run it.
 
 ## What's here
 
@@ -9,6 +9,7 @@ A one-page personal website. Plain HTML, CSS and a small script in a single file
 | `index.html` | The whole site: content, styles and script. Comments mark each section. |
 | `claude-limits/` | A 56-second cartoon that explains Claude's usage limits. One self-contained page. |
 | `strumble/` | Strumble, the interactive guitar chord chart. jsPDF is served from the same folder. |
+| `strumble-sync/` | The small server that keeps Strumble settings the same on every device, with setup steps. |
 | `wanderlick/` | Forwards old links to `strumble/`. The app used that name and address from Dec 24 to Dec 27, 2026. Keep it so old bookmarks work. |
 | `brand/` | The brand sheet: inspiration, color directions, approved palette, contrast tests and sign-off. If you change a site color, update the `SCHEMES` list in its script too. |
 | `img/` | Photos. All are resized, and location data is stripped. |
@@ -45,4 +46,4 @@ Opening `index.html` by double-clicking also works for a quick look.
 4. At your DNS provider (Porkbun), point the domain at GitHub Pages. For the root domain, add the four GitHub Pages A records. For a subdomain, add a CNAME record to `<username>.github.io`. The GitHub Pages docs list the current addresses.
 5. Once the certificate is ready, tick "Enforce HTTPS".
 
-The site has no database, logins or server, so there is nothing else to keep running.
+The pages need no server. The one exception is optional: Strumble sync (see `strumble-sync/README.md`).

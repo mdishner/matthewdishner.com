@@ -298,6 +298,7 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
   <div id="keyopts"><div id="mode"></div></div>
   <button id="riffs-open" hidden></button>
   <div id="opts"></div>
+  <div id="mebar" class="setup" hidden><span id="me-say" role="status"></span><button id="me-open" aria-haspopup="dialog">Devices</button></div>
   <div id="donebar"><button id="done" class="cta">OK, I’m done</button></div>
 </aside>
 <button id="scrim" aria-label="Close the drawer"></button>
@@ -324,6 +325,7 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
 <dialog id="guide" aria-labelledby="guide-h"><h2 id="guide-h"></h2><div id="hand"></div><p>These marks show which finger goes where.</p><div class="foot"><button id="guide-x" class="cta">Got it</button></div></dialog>
 <dialog id="pick" aria-labelledby="pick-h"><h2 id="pick-h">My chords</h2><div id="picks"></div><div class="foot"><button id="pick-x" class="cta">Done</button></div></dialog>
 <dialog id="act" aria-labelledby="act-h"><button id="act-x" aria-label="Close">×</button><h2 id="act-h"></h2><div id="acts"></div></dialog>
+<dialog id="me" aria-labelledby="me-h"><h2 id="me-h"></h2><p id="me-p"></p><div id="me-with"><p>To add another device, open your private link there. Anyone with the link can change your settings, so keep it to yourself.</p><div class="pair"><button id="me-copy">Copy my link</button><button id="me-stop">Stop on this device</button></div></div><div class="foot" style="margin-top:12px"><button id="me-x" class="cta">Done</button></div></dialog>
 <dialog id="start" aria-labelledby="start-h"><h2 id="start-h">Start with a key</h2><div id="ask"></div><div class="foot"><button id="go" class="cta">Start playing</button></div></dialog>
 <div id="tip" hidden><button id="tip-x" aria-label="Close tip">×</button><div id="tip-body" aria-live="polite"></div></div>
 <script src="jspdf.umd.min.js"></script>
@@ -812,7 +814,12 @@ async function picks(samples, sampleRate, talk = [], chords = [], shapeOf = () =
 {
 const $ = i => document.getElementById(i);
 const st = { key: 7, minor: false, sev: false, shape: null, label: 'fingers', lefty: false, roots: false, view: 'key', root: 'G', type: 'maj', look: 'maj', genres: [], size: {}, picks: {}, know: [], work: [], lean: '' };
-let isNew = false;
+// SYNC, part 1. The settings that follow a person to every device, as a flat list with one entry per marked chord.
+// Chord size, print ticks and the drawer stay on each device, because a phone and a computer need different ones.
+const SHARED = { key: v => v >= 0 && v < 12, minor: v => v === !!v, sev: v => v === !!v, label: v => /^(fingers|notes)$/.test(v), lefty: v => v === !!v, roots: v => v === !!v, genres: v => Array.isArray(v) && v.every(g => GENRES[g]), lean: v => /^(easy|stretch|)$/.test(v), capo: v => v >= 0 && v < 12 };
+const flat = () => Object.fromEntries([...Object.keys(SHARED).map(k => [k, JSON.stringify(st[k] ?? 0)]), ...['know', 'work'].flatMap(k => st[k].map(id => ['chord:' + id, k]))]);
+const DEFAULTS = flat();
+let isNew = false, sync = () => {}, soon = () => {}; // both are filled in by part 2, near the end
 try { const kept = localStorage.getItem('chord-chart'); isNew = !kept; Object.assign(st, JSON.parse(kept || '{}')); } catch {}
 if (st.view === 'noodle') st.view = 'key'; // an early test copy saved this view
 // First visit: ask the start questions. The capo is kept as a fret, because it stays put on the guitar when the key changes.
@@ -821,7 +828,7 @@ delete st.picks.next; // suggestions are lit on the key's chords now, so they no
 const small = matchMedia('(max-width:560px) and (min-height:500px)'); // upright phone: see the PHONES, UPRIGHT styles
 const wide = matchMedia('(min-width:561px) and (min-height:600px)'), docks = () => small.matches || wide.matches; // where the patterns are pinned in view
 let printing = false; // print ticks and Save PDF show only after "Print chords" is tapped
-const save = () => { try { localStorage.setItem('chord-chart', JSON.stringify(st)); } catch {} };
+const save = () => { try { localStorage.setItem('chord-chart', JSON.stringify(st)); } catch {} soon(); };
 // My chords. Each way to play a chord is marked on its own, because knowing the open C says nothing about the barre at
 // fret 8 (Matthew, Dec 26, 2026). A mark is pitch class + type + frets, so C♯m and D♭m count as one. With a capo on, the
 // chart shows shapes, so knowing the open G counts in every key it is used for.
@@ -1289,7 +1296,86 @@ function arrange() {
 $('pick').addEventListener('close', () => { newGenre = true; render(); (extras && !(narrow.matches && $('app').classList.contains('shut')) && $('my') || $('l-e') || $('my2'))?.focus({ preventScroll: true }); });
 sizers(); render(); small.addEventListener('change', render); wide.addEventListener('change', render);
 new ResizeObserver(() => $('page').style.setProperty('--bar', $('bar').offsetHeight + 'px')).observe($('bar'));
-if (isNew) openStart();
+// SYNC, part 2. A person's private link ends in #me= and their key. Opening it once connects this browser.
+// st.me holds that key, the name, and `base`: what the server had last time. Whatever differs from base is this
+// device's own change, so it is sent; whatever the server has that this device didn't change is taken over.
+// The server code and setup steps are in /strumble-sync/. With no address here, none of this runs.
+const SYNC_URL = 'https://strumble-sync.matthewdishner.workers.dev';
+{
+  let busy = false, timer = 0, trouble = '';
+  const invite = () => /^#me=([\w-]{20,64})$/.exec(location.hash)?.[1];
+  const bar = () => { $('mebar').hidden = !st.me; if (st.me) $('me-say').textContent = trouble || `Saved for ${st.me.name} on every device`; };
+  const paused = () => !!document.querySelector('dialog[open]'); // a redraw behind an open pop-up would pull the page from under it
+  const ask = async (key, changes, last) => {
+    const r = await fetch(SYNC_URL, { method: 'POST', keepalive: last, headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' }, body: JSON.stringify({ changes }), signal: AbortSignal.timeout(10000) });
+    if (!r.ok) throw r.status;
+    return r.json();
+  };
+  const differs = (now, base) => Object.fromEntries([...new Set([...Object.keys(now), ...Object.keys(base)])].filter(k => now[k] !== base[k]).map(k => [k, now[k] ?? null]));
+  const put = (k, v) => {
+    if (k.startsWith('chord:')) {
+      const id = k.slice(6); st.know = st.know.filter(x => x !== id); st.work = st.work.filter(x => x !== id);
+      if (v === 'know' || v === 'work') st[v].push(id);
+    } else if (SHARED[k]) { try { const x = JSON.parse(v); if (SHARED[k](x)) st[k] = x; } catch {} }
+  };
+  // Take over the server's settings, except those changed here since `sent` was read
+  const take = (settings, keys, sent) => {
+    const now = flat(), want = { ...DEFAULTS, ...settings }, moved = keys.filter(k => now[k] === sent[k] && now[k] !== want[k]);
+    moved.forEach(k => put(k, want[k]));
+    st.me.base = want;
+    if (!moved.length) return save();
+    if (moved.some(k => /^(key|minor|capo)$/.test(k))) { home(); pat = 0; if (st.view === 'chord') { st.view = 'key'; st.back = null; } }
+    const at = document.activeElement?.id; render(); if (at) $(at)?.focus({ preventScroll: true });
+  };
+  sync = async last => {
+    clearTimeout(timer); timer = 0;
+    if (!SYNC_URL || !st.me || busy || (paused() && !last)) return;
+    busy = true;
+    const { key, base } = st.me, sent = flat(), changes = differs(sent, base);
+    try {
+      const got = await ask(key, changes, !!last);
+      if (st.me?.key === key && !paused()) { trouble = ''; st.me.name = got.name; take(got.settings, [...new Set([...Object.keys(base), ...Object.keys(got.settings)])], sent); }
+    } catch (e) { trouble = e === 401 ? 'This link was turned off. Settings stay on this device.' : 'Not saved online yet. Will try again.'; }
+    busy = false; bar();
+  };
+  soon = () => { if (st.me && !timer && Object.keys(differs(flat(), st.me.base)).length) timer = setTimeout(sync, 1200); };
+  const join = async key => {
+    history.replaceState(null, '', location.pathname + location.search); // keep the key out of the address bar and screenshots
+    document.querySelectorAll('dialog[open]').forEach(d => d.close());
+    try {
+      const { name, settings } = await ask(key, {});
+      // The profile wins where both have a say. Chords marked only on this device are kept and sent.
+      const sent = flat(); st.me = { key, name, base: DEFAULTS }; isNew = false; trouble = '';
+      take(settings, Object.keys(settings), sent); await sync();
+      open('You’re connected, ' + name, 'Your key, capo, genres and chords now match on every device that opened your link. Chord size stays separate on each one.');
+    } catch (e) { open('That didn’t connect', e === 401 ? 'This link doesn’t work. Check that you copied all of it.' : 'Check your internet connection, then open the link again.'); }
+    bar();
+  };
+  const open = (title, text) => { $('me-h').textContent = title; $('me-p').textContent = text; $('me-with').hidden = !st.me; $('me-copy').textContent = 'Copy my link'; $('me').showModal(); $('me-x').focus(); };
+  $('me-open').onclick = () => open(`${st.me.name}’s settings`, 'They match on every device that opened your link. Chord size stays separate on each one.');
+  $('me-x').onclick = () => $('me').close();
+  $('me-stop').onclick = () => { delete st.me; save(); $('me').close(); bar(); };
+  $('me-copy').onclick = async () => {
+    const link = location.origin + location.pathname + '#me=' + st.me.key;
+    try { await navigator.clipboard.writeText(link); $('me-copy').textContent = 'Copied'; } catch { prompt('Copy your link', link); }
+  };
+  if (SYNC_URL) {
+    addEventListener('hashchange', () => { if (invite()) join(invite()); });
+    document.addEventListener('close', () => sync(), true);
+    document.addEventListener('visibilitychange', () => sync(document.hidden));
+    addEventListener('online', () => sync());
+    setInterval(() => { if (!document.hidden) sync(); }, 20000);
+    // Connected or stopped in another tab: follow it, or this tab's next save would undo that
+    addEventListener('storage', e => {
+      if (e.key !== 'chord-chart' || !e.newValue) return;
+      const other = JSON.parse(e.newValue); if (other.me?.key === st.me?.key) return;
+      for (const k of [...Object.keys(SHARED), 'know', 'work']) st[k] = other[k];
+      st.me = other.me; home(); render(); bar();
+    });
+    bar();
+    if (invite()) join(invite()); else { sync(); if (isNew) openStart(); }
+  } else if (isNew) openStart();
+}
 // The handle works by tap or by swiping it down and up
 let swiped = false, from = null;
 const fold = less => { if ($('app').classList.contains('noodling')) pulled = !less; else st.less = less; arrange(); fade(); save(); };
