@@ -262,6 +262,15 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
   #bar.away{transform:translateY(100%)}
 }
 @media (prefers-reduced-motion:reduce){#bar{transition:none}}
+/* The manual. On phones it is only the icon, in the top bar, because the heading's row is not shown there. */
+.book{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:6px 14px 6px 11px;border:1.5px solid var(--soft);border-radius:8px;color:var(--ink);font-weight:500;text-decoration:none}.book:hover{border-color:var(--ink)}
+.book svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.book.tiny{display:none}
+#new{margin:12px 0 0;text-align:center;font-size:15px;color:var(--soft)}#new a{color:var(--ink);display:inline-block;padding:4px 0}
+@media(max-width:560px) and (min-height:500px){
+  .book.tiny{display:inline-flex;justify-content:center;flex:none;width:44px;padding:0;margin-left:auto}.book.tiny span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .book.tiny+.noodle{margin-left:0}
+  #topbar .noodle{padding:6px 9px;gap:6px}}
+@media(max-width:389px) and (min-height:500px){#topbar{gap:2px;padding-inline:8px}#show{gap:6px;padding:0 9px 0 7px;font-size:15px}#topbar .noodle{padding:6px 7px;gap:5px;font-size:14px}}
 /* NOODLE. There are two buttons, one in the drawer and one in the top bar, because only one of those is on screen at a time.
    The ring is the record sign. It fills while recording. It isn't red, since red means selected. */
 .noodle{flex:none;display:inline-flex;align-items:center;gap:9px;margin-left:auto;font-weight:500;white-space:nowrap}
@@ -301,7 +310,9 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
 </style></head><body>
 <!-- The "Nailed it" sign: rock horns, drawn here so it takes the text color and looks the same on every phone -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="horns" viewBox="0 0 24 24"><mask id="horns-gap"><rect width="24" height="24" style="fill:#fff"/><path d="M4.6 15.6L13.4 14.6" style="stroke:#000;stroke-width:5.6;stroke-linecap:round"/></mask>
-<g mask="url(#horns-gap)"><rect x="4.4" y="1" width="3.8" height="14" rx="1.9"/><rect x="16.8" y="2.6" width="3.6" height="13" rx="1.8"/><rect x="8.9" y="8" width="3.4" height="8" rx="1.7"/><rect x="12.9" y="8" width="3.3" height="8" rx="1.65"/><path d="M4.4 12.5H20.4V16.4c0 3.8-2.8 6.6-6.6 6.6H11c-3.8 0-6.6-2.8-6.6-6.6z"/></g><path class="thumb" d="M4.6 15.6L13.4 14.6"/></symbol></svg>
+<g mask="url(#horns-gap)"><rect x="4.4" y="1" width="3.8" height="14" rx="1.9"/><rect x="16.8" y="2.6" width="3.6" height="13" rx="1.8"/><rect x="8.9" y="8" width="3.4" height="8" rx="1.7"/><rect x="12.9" y="8" width="3.3" height="8" rx="1.65"/><path d="M4.4 12.5H20.4V16.4c0 3.8-2.8 6.6-6.6 6.6H11c-3.8 0-6.6-2.8-6.6-6.6z"/></g><path class="thumb" d="M4.6 15.6L13.4 14.6"/></symbol>
+<!-- The manual: light coming up out of an open book -->
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 20.8c-2.5-1.7-5.6-2.3-9.2-2.3V9.9c3.6 0 6.7.7 9.2 2.4 2.5-1.7 5.6-2.4 9.2-2.4v8.6c-3.6 0-6.7.6-9.2 2.3zM12 12.3v8.5M12 8.4V3M7.8 7.5 5.6 3.9M16.2 7.5l2.2-3.6"/></symbol></svg>
 <div id="app">
 <aside class="top" id="drawer" aria-label="Key and settings">
   <div class="gh"><button id="hide" aria-label="Hide the drawer" title="Hide the drawer"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="3" width="18" height="16" rx="3"/><path d="M8.5 3v16"/></svg></button><h1>Strumble</h1><button class="noodle"><i class="rec" aria-hidden="true"></i><span class="noodle-text">Noodle</span></button></div>
@@ -320,9 +331,9 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
 <button id="scrim" aria-label="Close the drawer"></button>
 <div id="page">
 <div id="strip" role="region" aria-label="Noodle recorder" hidden></div>
-<div id="topbar"><button id="show" aria-controls="drawer"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="3" width="18" height="16" rx="3"/><path d="M8.5 3v16"/></svg><span id="showt">Key and settings</span></button><button class="noodle"><i class="rec" aria-hidden="true"></i><span class="noodle-text">Noodle</span></button></div>
+<div id="topbar"><button id="show" aria-controls="drawer"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="3" width="18" height="16" rx="3"/><path d="M8.5 3v16"/></svg><span id="showt">Key and settings</span></button><a class="book tiny" href="manual/"><svg aria-hidden="true"><use href="#book"/></svg><span>Manual</span></a><button class="noodle"><i class="rec" aria-hidden="true"></i><span class="noodle-text">Noodle</span></button></div>
 <main id="v-key">
-<section><div class="gh"><h2><span id="fh"></span><span id="b-chords"></span></h2><span id="restat"></span><div class="size" data-group="family"></div></div><div class="cards" id="family"></div></section>
+<section><div class="gh"><h2><span id="fh"></span><span id="b-chords"></span></h2><span id="restat"></span><div class="size" data-group="family"></div><a class="book" href="manual/"><svg aria-hidden="true"><use href="#book"/></svg><span>Manual</span></a></div><div class="cards" id="family"></div></section>
 <section class="goes" id="goes"><button id="more"></button><h2 id="say" aria-live="polite"><span id="nh"></span><span id="b-next"></span></h2>
   <div class="row" id="genres" role="group" aria-label="What to show"></div>
   <div class="gh" id="phead"><h3 id="ph"></h3><div class="size" data-group="patterns"></div></div>
@@ -342,7 +353,7 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
 <dialog id="pick" aria-labelledby="pick-h"><h2 id="pick-h">My chords</h2><div id="picks"></div><div class="foot"><button id="pick-x" class="cta">Done</button></div></dialog>
 <dialog id="act" aria-labelledby="act-h"><button id="act-x" aria-label="Close">×</button><h2 id="act-h"></h2><div id="acts"></div></dialog>
 <dialog id="me" aria-labelledby="me-h"><h2 id="me-h"></h2><p id="me-p"></p><div id="me-with"><p>Keep the link to yourself. Anyone who has it can change your settings.</p><div class="pair"><button id="me-copy">Copy my link</button><button id="me-stop">Sign out here</button></div></div><div class="foot" style="margin-top:12px"><button id="me-x" class="cta">Done</button></div></dialog>
-<dialog id="start" aria-labelledby="start-h"><h2 id="start-h">Start with a key</h2><div id="ask"></div><div class="foot"><button id="go" class="cta">Start playing</button></div></dialog>
+<dialog id="start" aria-labelledby="start-h"><h2 id="start-h">Start with a key</h2><div id="ask"></div><div class="foot"><button id="go" class="cta">Start playing</button><p id="new">New here? <a href="manual/">Read the manual</a></p></div></dialog>
 <div id="tip" hidden><button id="tip-x" aria-label="Close tip">×</button><div id="tip-body" aria-live="polite"></div></div>
 <script src="jspdf.umd.min.js"></script>
 <script>
