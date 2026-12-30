@@ -248,6 +248,10 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
   /* With the drawer hidden the patterns are back at the bottom, flat on the page: no raised sheet (Matthew, Dec 29, 2026) */
   #v-key .goes{background:var(--bg);border-radius:0;box-shadow:none;border-top:1.5px solid var(--rule)}
   #app:not(.printing) #phead{display:none}
+  #drawer .goes .row #song{grid-column:1/-1}#drawer .goes.tune .row{display:flex;flex-wrap:wrap}#drawer .goes.tune .row button{padding-inline:12px}#drawer .goes.tune #song{width:100%}#drawer .goes.tune .gap{width:100%}
+  #drawer .goes .seq.blues{width:auto}
+  #v-key>#patterns{position:sticky;bottom:var(--bar,60px);z-index:1;margin-top:auto;padding:14px max(16px,calc((100% - 1240px)/2),3vw) 10px;max-height:min(42vh,300px);background:var(--sheet);border-radius:22px 22px 0 0;box-shadow:0 -8px 28px var(--shade);display:block}
+  #v-key>#patterns:empty{display:none}#drawer.choosing~* #v-key>#patterns{display:none}
 }
 @media(min-width:561px) and (max-width:899px) and (min-height:600px){.goes .row{flex-wrap:nowrap;overflow-x:auto;padding:4px;margin-inline:-4px;scrollbar-width:none;mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}.goes .row button{flex:none}}
 @media(max-width:560px){
@@ -1455,7 +1459,7 @@ $('patterns').addEventListener('scroll', fade, { passive: true });
 function toChord() {
   const card = $('family').querySelector('.card.here') || $('family').querySelector('.here'); scrollTo(0, 0); if (!card) return;
   const c = card.getBoundingClientRect(), top = Math.max($('topbar').getBoundingClientRect().bottom, $('strip').getBoundingClientRect().bottom);
-  if (c.bottom > $(beside() ? 'bar' : 'goes').getBoundingClientRect().top) scrollBy(0, c.top - top - 4);
+  if (c.bottom > $(!beside() ? 'goes' : $('patterns').parentNode === $('goes') ? 'bar' : 'patterns').getBoundingClientRect().top) scrollBy(0, c.top - top - 4);
 }
 // The drawer remembers being hidden on wide screens. On narrow ones it opens over the page and starts closed.
 const narrow = matchMedia('(max-width:899px)');
@@ -1486,6 +1490,9 @@ function arrange() {
   if (st.view !== 'key') setup = false;
   const left = beside(), goes = $('goes'), had = goes.contains(document.activeElement) && document.activeElement, less = !left && isLess();
   if (left !== $('drawer').contains(goes)) { if (left) $('donebar').before(goes); else $('v-key').append(goes); if (had) had.focus({ preventScroll: true }); }
+  // A song's tab needs the width, so on computers that part is pinned under the chords and the list of parts stays in the drawer
+  const under = left && goes.classList.contains('tune') && !!$('patterns').querySelector('pre');
+  if (under !== ($('patterns').parentNode !== goes)) { if (under) $('v-key').append($('patterns')); else $('phead').after($('patterns')); }
   $('drawer').classList.toggle('play', left && !setup); $('drawer').classList.toggle('choosing', left && setup);
   goes.classList.toggle('less', less && !!$('patterns').firstChild); $('more').hidden = left || !$('patterns').firstChild;
   $('more').setAttribute('aria-expanded', !less); $('more').setAttribute('aria-label', less ? 'Show all patterns' : 'Show only this pattern');
