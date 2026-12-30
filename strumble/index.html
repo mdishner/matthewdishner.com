@@ -325,7 +325,7 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
 <dialog id="guide" aria-labelledby="guide-h"><h2 id="guide-h"></h2><div id="hand"></div><p>These marks show which finger goes where.</p><div class="foot"><button id="guide-x" class="cta">Got it</button></div></dialog>
 <dialog id="pick" aria-labelledby="pick-h"><h2 id="pick-h">My chords</h2><div id="picks"></div><div class="foot"><button id="pick-x" class="cta">Done</button></div></dialog>
 <dialog id="act" aria-labelledby="act-h"><button id="act-x" aria-label="Close">×</button><h2 id="act-h"></h2><div id="acts"></div></dialog>
-<dialog id="me" aria-labelledby="me-h"><h2 id="me-h"></h2><p id="me-p"></p><div id="me-with"><p>To add another device, open your private link there. Anyone with the link can change your settings, so keep it to yourself.</p><div class="pair"><button id="me-copy">Copy my link</button><button id="me-stop">Stop on this device</button></div></div><div class="foot" style="margin-top:12px"><button id="me-x" class="cta">Done</button></div></dialog>
+<dialog id="me" aria-labelledby="me-h"><h2 id="me-h"></h2><p id="me-p"></p><div id="me-with"><p>Keep the link to yourself. Anyone who has it can change your settings.</p><div class="pair"><button id="me-copy">Copy my link</button><button id="me-stop">Sign out here</button></div></div><div class="foot" style="margin-top:12px"><button id="me-x" class="cta">Done</button></div></dialog>
 <dialog id="start" aria-labelledby="start-h"><h2 id="start-h">Start with a key</h2><div id="ask"></div><div class="foot"><button id="go" class="cta">Start playing</button></div></dialog>
 <div id="tip" hidden><button id="tip-x" aria-label="Close tip">×</button><div id="tip-body" aria-live="polite"></div></div>
 <script src="jspdf.umd.min.js"></script>
@@ -1304,7 +1304,7 @@ const SYNC_URL = 'https://strumble-sync.matthewdishner.workers.dev';
 {
   let busy = false, timer = 0, trouble = '';
   const invite = () => /^#me=([\w-]{20,64})$/.exec(location.hash)?.[1];
-  const bar = () => { $('mebar').hidden = !st.me; if (st.me) $('me-say').textContent = trouble || `Saved for ${st.me.name} on every device`; };
+  const bar = () => { $('mebar').hidden = !st.me; if (st.me) $('me-say').textContent = trouble || `Signed in as ${st.me.name}`; };
   const paused = () => !!document.querySelector('dialog[open]'); // a redraw behind an open pop-up would pull the page from under it
   const ask = async (key, changes, last) => {
     const r = await fetch(SYNC_URL, { method: 'POST', keepalive: last, headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' }, body: JSON.stringify({ changes }), signal: AbortSignal.timeout(10000) });
@@ -1347,12 +1347,14 @@ const SYNC_URL = 'https://strumble-sync.matthewdishner.workers.dev';
       // The profile wins where both have a say. Chords marked only on this device are kept and sent.
       const sent = flat(); st.me = { key, name, base: DEFAULTS }; isNew = false; trouble = '';
       take(settings, Object.keys(settings), sent); await sync();
-      open('You’re connected, ' + name, 'Your key, capo, genres and chords now match on every device that opened your link. Chord size stays separate on each one.');
-    } catch (e) { open('That didn’t connect', e === 401 ? 'This link doesn’t work. Check that you copied all of it.' : 'Check your internet connection, then open the link again.'); }
+      signedIn();
+    } catch (e) { open('That didn’t sign you in', e === 401 ? 'This link doesn’t work. Check that you copied all of it.' : 'Check your internet connection, then open the link again.'); }
     bar();
   };
   const open = (title, text) => { $('me-h').textContent = title; $('me-p').textContent = text; $('me-with').hidden = !st.me; $('me-copy').textContent = 'Copy my link'; $('me').showModal(); $('me-x').focus(); };
-  $('me-open').onclick = () => open(`${st.me.name}’s settings`, 'They match on every device that opened your link. Chord size stays separate on each one.');
+  // Matthew read the first wording as "tied to this device" (Dec 29, 2026), so this says whose settings they are first
+  const signedIn = () => open('You’re signed in as ' + st.me.name, `Your settings are saved to you, not to this device. Open your private link on your ${matchMedia('(pointer:coarse)').matches ? 'computer' : 'phone'} to see them there too.`);
+  $('me-open').onclick = signedIn;
   $('me-x').onclick = () => $('me').close();
   $('me-stop').onclick = () => { delete st.me; save(); $('me').close(); bar(); };
   $('me-copy').onclick = async () => {
