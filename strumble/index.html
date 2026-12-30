@@ -235,7 +235,7 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
 }
 /* COMPUTERS. While playing, the genres and patterns sit in the drawer where the key was. Nothing covers the chords. */
 @media(min-width:900px){
-  #drawer.choosing #donebar{display:block}#drawer.choosing .goes,#drawer.play :is(.about,#keycap,#keys,#keyopts,#opts){display:none!important}
+  #drawer.choosing #donebar{display:block}#drawer.choosing .goes,#drawer.play :is(.about,#keycap,#keys,#keyopts,#opts,#mebar){display:none!important}
   #drawer.play #rekey{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;font-weight:600}#rekey small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
   #rekey::after{content:"";flex:none;width:9px;height:9px;margin-right:4px;border:solid currentColor;border-width:2px 2px 0 0;rotate:45deg}
   #drawer .goes{padding:0 0 10px}#drawer .goes h2{display:flex;align-items:center;min-height:56px;font-size:18px;margin:10px 0 0;justify-content:space-between}#drawer .goes h2 .i{margin-right:-4px}
@@ -245,6 +245,8 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
   #drawer #patterns{max-height:none;overflow:visible;mask-image:none}#drawer .prog{padding:0;gap:0}#drawer .prog+.prog{padding-top:10px;margin-top:6px}
   #drawer .goes .seq{flex-wrap:nowrap;width:calc(100% + 8px);margin:0 -4px 6px;gap:3px;padding:4px;border-radius:12px}#drawer .goes .seq button{flex:0 1 25%;min-width:0;padding-inline:2px;font-size:16px}
   #drawer .goes .runs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}#drawer .goes .seq.sel{background:color-mix(in srgb,var(--hot) 22%,transparent)}
+  /* With the drawer hidden the patterns are back at the bottom, flat on the page: no raised sheet (Matthew, Dec 29, 2026) */
+  #v-key .goes{background:var(--bg);border-radius:0;box-shadow:none;border-top:1.5px solid var(--rule)}
   #app:not(.printing) #phead{display:none}
 }
 @media(min-width:561px) and (max-width:899px) and (min-height:600px){.goes .row{flex-wrap:nowrap;overflow-x:auto;padding:4px;margin-inline:-4px;scrollbar-width:none;mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}.goes .row button{flex:none}}
