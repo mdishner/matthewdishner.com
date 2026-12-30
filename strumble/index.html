@@ -177,14 +177,13 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
 #tip{position:fixed;z-index:10;width:min(400px,calc(100vw - 24px));max-height:min(70vh,560px);overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border:1.5px solid var(--soft);border-radius:12px;padding:16px 18px 8px;box-shadow:0 10px 34px #0007}
 #tip p{color:var(--ink);margin:0 0 10px}#tip .cards{margin:0 0 8px;--w:80px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 4px}#tip .card{width:auto}
 #tip-x{float:right;border:0;font-size:24px;line-height:1;padding:0;margin:-10px -12px 0 6px}
-#donebar{display:none}
+#donebar{display:none}#rekey{display:none}
 .cta{background:var(--cta);border-color:var(--cta);color:var(--cta-ink);font-weight:600}.cta:hover{background:var(--cta-hover)}
 /* Points right, toward the chords waiting behind the drawer */
-@media(max-width:899px){
-  #donebar{display:block;position:sticky;bottom:-18px;margin:auto -18px -18px;padding:10px 38px 18px 18px;background:var(--field)}
-  #done{position:relative;width:100%;height:48px;border:0;border-radius:12px 0 0 12px}
-  #done::after{content:"";position:absolute;top:0;right:-21px;width:22px;height:48px;background:inherit;clip-path:path("M0 0H1Q5 0 8 3L20 20Q23 24 20 28L8 45Q5 48 1 48H0Z")}
-}
+#donebar{position:sticky;bottom:-18px;margin:auto -18px -18px;padding:10px 38px 18px 18px;background:var(--field)}
+#done{position:relative;width:100%;height:48px;border:0;border-radius:12px 0 0 12px}
+#done::after{content:"";position:absolute;top:0;right:-21px;width:22px;height:48px;background:inherit;clip-path:path("M0 0H1Q5 0 8 3L20 20Q23 24 20 28L8 45Q5 48 1 48H0Z")}
+@media(max-width:899px){#donebar{display:block}}
 .gh h2,.gh h3{display:flex;align-items:center}
 /* PHONES, UPRIGHT. The person is out with a guitar and wants help now: pick a key, see what goes together and in
    what order, all on one screen. So the genres and patterns dock at the bottom while the chords scroll above them,
@@ -233,6 +232,22 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
   .goes .prog{padding:2px 0;gap:0 24px}.goes .seq{margin:0 0 4px -4px;padding:4px;border-radius:12px}.goes .seq.sel{background:color-mix(in srgb,var(--hot) 13%,transparent)}
   .goes .runs small{display:block;font-size:12px;color:inherit}.goes .runs button{line-height:1.2}
   .goes.less>:not(#more,#patterns),.goes.less .prog>b,.goes.less .seq:not(.sel){display:none}.goes.less .prog{border:0;padding:0}
+}
+/* COMPUTERS. While playing, the genres and patterns sit in the drawer where the key was. Nothing covers the chords. */
+@media(min-width:900px){
+  #drawer.choosing #donebar{display:block}#drawer.choosing .goes,#drawer.play :is(.about,#keycap,#keys,#keyopts,#opts,#mebar){display:none!important}
+  #drawer.play #rekey{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;font-weight:600}#rekey small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+  #rekey::after{content:"";flex:none;width:9px;height:9px;margin-right:4px;border:solid currentColor;border-width:2px 2px 0 0;rotate:45deg}
+  #drawer .goes{padding:0 0 10px}#drawer .goes h2{display:flex;align-items:center;min-height:56px;font-size:18px;margin:10px 0 0;justify-content:space-between}#drawer .goes h2 .i{margin-right:-4px}
+  /* Genres in three even columns; the groups before them get a row of their own */
+  #drawer .goes .row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:10px 0 14px}#drawer .goes .row button{grid-column:span 2;padding-inline:4px}
+  #drawer .goes .row :is(#l-e,#l-s){grid-column:span 3}#drawer .goes .row #my2{grid-column:1/-1}#drawer .goes .row .gap{grid-column:1/-1;width:auto;height:1.5px;margin:4px 0}
+  #drawer #patterns{max-height:none;overflow:visible;mask-image:none}#drawer .prog{padding:0;gap:0}#drawer .prog+.prog{padding-top:10px;margin-top:6px}
+  #drawer .goes .seq{flex-wrap:nowrap;width:calc(100% + 8px);margin:0 -4px 6px;gap:3px;padding:4px;border-radius:12px}#drawer .goes .seq button{flex:0 1 25%;min-width:0;padding-inline:2px;font-size:16px}
+  #drawer .goes .runs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}#drawer .goes .seq.sel{background:color-mix(in srgb,var(--hot) 22%,transparent)}
+  /* With the drawer hidden the patterns are back at the bottom, flat on the page: no raised sheet (Matthew, Dec 29, 2026) */
+  #v-key .goes{background:var(--bg);border-radius:0;box-shadow:none;border-top:1.5px solid var(--rule)}
+  #app:not(.printing) #phead{display:none}
 }
 @media(min-width:561px) and (max-width:899px) and (min-height:600px){.goes .row{flex-wrap:nowrap;overflow-x:auto;padding:4px;margin-inline:-4px;scrollbar-width:none;mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}.goes .row button{flex:none}}
 @media(max-width:560px){
@@ -290,9 +305,10 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
 <div id="app">
 <aside class="top" id="drawer" aria-label="Key and settings">
   <div class="gh"><button id="hide" aria-label="Hide the drawer" title="Hide the drawer"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="3" width="18" height="16" rx="3"/><path d="M8.5 3v16"/></svg></button><h1>Strumble</h1><button class="noodle"><i class="rec" aria-hidden="true"></i><span class="noodle-text">Noodle</span></button></div>
-  <p style="margin:0 0 4px;font-size:15px;color:var(--soft)">Start with a chord, find your song.</p>
-  <a href="../" style="display:inline-block;margin:0 0 8px;font-size:14px;color:var(--soft)">← Matthew Dishner</a>
+  <p class="about" style="margin:0 0 4px;font-size:15px;color:var(--soft)">Start with a chord, find your song.</p>
+  <a class="about" href="../" style="display:inline-block;margin:0 0 8px;font-size:14px;color:var(--soft)">← Matthew Dishner</a>
   <div class="tabs" id="tabs" role="group" aria-label="View"></div>
+  <button id="rekey"></button>
   <span class="cap" id="keycap"></span>
   <div class="key" id="keys" role="group" aria-label="Note"></div>
   <div id="keyopts"><div id="mode"></div></div>
@@ -826,7 +842,12 @@ if (st.view === 'noodle') st.view = 'key'; // an early test copy saved this view
 st.capo ??= st.shape ? mod(st.key - pc(st.shape)) : 0;
 delete st.picks.next; // suggestions are lit on the key's chords now, so they no longer print on their own
 const small = matchMedia('(max-width:560px) and (min-height:500px)'); // upright phone: see the PHONES, UPRIGHT styles
-const wide = matchMedia('(min-width:561px) and (min-height:600px)'), docks = () => small.matches || wide.matches; // where the patterns are pinned in view
+const wide = matchMedia('(min-width:561px) and (min-height:600px)'), docks = () => small.matches || wide.matches || beside(); // where the patterns are pinned in view
+// COMPUTERS: the key is set once, then the genres and patterns take its place in the drawer and the chords get the whole height
+// (Matthew, Dec 28, 2026: "I almost never go back and forth when I am playing in a key"). With the drawer hidden they dock at the bottom.
+const side = matchMedia('(min-width:900px)'), beside = () => side.matches && st.view === 'key' && !$('app').classList.contains('shut');
+let setup = false; // the drawer shows the key and settings instead, after a tap on "Key: ..."
+const setting = on => { setup = on; arrange(); $('drawer').scrollTop = 0; $(on ? 'k' + st.key : 'rekey').focus({ preventScroll: true }); };
 let printing = false; // print ticks and Save PDF show only after "Print chords" is tapped
 const save = () => { try { localStorage.setItem('chord-chart', JSON.stringify(st)); } catch {} soon(); };
 // My chords. Each way to play a chord is marked on its own, because knowing the open C says nothing about the barre at
@@ -1036,6 +1057,7 @@ function render() {
   $('showt').textContent = small.matches && inKeyView ? `Key: ${key} ${mode}${cap() ? `, capo ${cap()}` : ''}` : 'Key and settings';
   $('show').classList.toggle('main', inKeyView);
   $('show').setAttribute('aria-label', small.matches && inKeyView ? `${$('showt').textContent}. Change key and settings` : 'Key and settings');
+  $('rekey').innerHTML = `<span>Key: ${key} ${mode}${cap() ? `, capo ${cap()}` : ''}<small>Change key or settings</small></span>`;
   $('keycap').textContent = inKeyView ? 'Key' : 'Chord starts with';
   $('keys').innerHTML = (inKeyView ? names : FLAT).map((n, i) => btn(i === st.key, `id="k${i}" data-key="${i}"`, n + (inKeyView && st.minor ? 'm' : ''))).join('');
   $('mode').innerHTML = `<div class="with"><div class="pair">${btn(!st.minor, 'id="m-a" data-mode=""', 'Major')}${btn(st.minor, 'id="m-i" data-mode="1"', 'Minor')}</div>${info('mode')}</div>`;
@@ -1157,7 +1179,7 @@ function drawAsk() {
 }
 function openStart() { ask = { key: st.key, minor: st.minor, capo: 0, lefty: st.lefty, hand: isNew }; drawAsk(); $('start').showModal(); $('go').focus(); }
 function begin() {
-  const { hand, ...set } = ask; Object.assign(st, set, { genres: [], view: 'key', back: null }); pat = 0; home();
+  setup = false; const { hand, ...set } = ask; Object.assign(st, set, { genres: [], view: 'key', back: null }); pat = 0; home();
   $('start').close(); render(); if (narrow.matches) drawer(false); scrollTo(0, 0);
 }
 // Moves the chart to a typed chord as soon as the name makes sense; explains only once typing stops
@@ -1194,7 +1216,7 @@ document.addEventListener('click', async e => {
   const d = b.dataset;
   if (/^(hide|show|scrim|done)$/.test(b.id)) return;
   if (b.id === 'reset') return reset();
-  if (b.id === 'prep') { printing = !printing; return tally(); }
+  if (b.id === 'prep') { printing = !printing; if (printing) setup = false; arrange(); return tally(); }
   if (b.id === 'pdf') {
     try {
       const doc = new jspdf.jsPDF({ unit: 'pt', format: 'letter' });
@@ -1263,19 +1285,21 @@ $('patterns').addEventListener('scroll', fade, { passive: true });
 function toChord() {
   const card = $('family').querySelector('.card.here') || $('family').querySelector('.here'); scrollTo(0, 0); if (!card) return;
   const c = card.getBoundingClientRect(), top = Math.max($('topbar').getBoundingClientRect().bottom, $('strip').getBoundingClientRect().bottom);
-  if (c.bottom > $('goes').getBoundingClientRect().top) scrollBy(0, c.top - top - 4);
+  if (c.bottom > $(beside() ? 'bar' : 'goes').getBoundingClientRect().top) scrollBy(0, c.top - top - 4);
 }
 // The drawer remembers being hidden on wide screens. On narrow ones it opens over the page and starts closed.
 const narrow = matchMedia('(max-width:899px)');
 const drawer = (on, focus) => {
   $('app').classList.toggle('shut', !on);
   if (!narrow.matches) { st.drawer = on; save(); }
+  arrange();
   if (focus) $(on ? 'hide' : 'show').focus({ preventScroll: true });
 };
 const fit = () => drawer(narrow.matches ? false : st.drawer !== false);
 narrow.addEventListener('change', fit); fit();
 $('hide').addEventListener('click', () => drawer(false, true));
-$('done').addEventListener('click', () => { drawer(false, true); scrollTo(0, 0); });
+$('rekey').addEventListener('click', () => setting(true));
+$('done').addEventListener('click', () => { if (beside()) return setting(false); drawer(false, true); scrollTo(0, 0); });
 $('show').addEventListener('click', () => drawer(true, true));
 $('scrim').addEventListener('click', () => drawer(false, true));
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !open && !document.querySelector('dialog[open]') && narrow.matches && !$('app').classList.contains('shut')) drawer(false, true); });
@@ -1289,12 +1313,15 @@ function arrange() {
   $('app').classList.toggle('docked', docked);
   if ($('size').parentNode !== home) { if (docked) home.append($('size')); else home.prepend($('size')); }
   if (docked) $('show').after($('b-chords')); else $('fh').after($('b-chords'));
-  const less = isLess();
-  $('goes').classList.toggle('less', less && !!$('patterns').firstChild); $('more').hidden = !$('patterns').firstChild;
+  if (st.view !== 'key') setup = false;
+  const left = beside(), goes = $('goes'), had = goes.contains(document.activeElement) && document.activeElement, less = !left && isLess();
+  if (left !== $('drawer').contains(goes)) { if (left) $('donebar').before(goes); else $('v-key').append(goes); if (had) had.focus({ preventScroll: true }); }
+  $('drawer').classList.toggle('play', left && !setup); $('drawer').classList.toggle('choosing', left && setup);
+  goes.classList.toggle('less', less && !!$('patterns').firstChild); $('more').hidden = left || !$('patterns').firstChild;
   $('more').setAttribute('aria-expanded', !less); $('more').setAttribute('aria-label', less ? 'Show all patterns' : 'Show only this pattern');
 }
 $('pick').addEventListener('close', () => { newGenre = true; render(); (extras && !(narrow.matches && $('app').classList.contains('shut')) && $('my') || $('l-e') || $('my2'))?.focus({ preventScroll: true }); });
-sizers(); render(); small.addEventListener('change', render); wide.addEventListener('change', render);
+sizers(); render(); small.addEventListener('change', render); wide.addEventListener('change', render); side.addEventListener('change', render);
 new ResizeObserver(() => $('page').style.setProperty('--bar', $('bar').offsetHeight + 'px')).observe($('bar'));
 // SYNC, part 2. A person's private link ends in #me= and their key. Opening it once connects this browser.
 // st.me holds that key, the name, and `base`: what the server had last time. Whatever differs from base is this
