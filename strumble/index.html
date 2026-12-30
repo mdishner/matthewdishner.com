@@ -262,10 +262,18 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
   #bar.away{transform:translateY(100%)}
 }
 @media (prefers-reduced-motion:reduce){#bar{transition:none}}
-/* The manual. On phones it is only the icon, in the top bar, because the heading's row is not shown there. */
-.book{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:6px 14px 6px 11px;border:1.5px solid var(--soft);border-radius:8px;color:var(--ink);font-weight:500;text-decoration:none}.book:hover{border-color:var(--ink)}
+/* The manual. It is a solid button because people should use it (Matthew, Dec 29, 2026). Its light shines until it has been
+   opened once on this device. On phones it is only the icon, in the top bar, because the heading's row is not shown there. */
+.book{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:6px 14px 6px 11px;border:1.5px solid var(--act);border-radius:8px;background:var(--act);color:var(--act-ink);font-weight:600;text-decoration:none}.book:hover{background:var(--act-hover)}
 .book svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.book.tiny{display:none}
 #new{margin:12px 0 0;text-align:center;font-size:15px;color:var(--soft)}#new a{color:var(--ink);display:inline-block;padding:4px 0}
+@media(prefers-reduced-motion:no-preference){#app:not(.read) .rays{animation:shine 2.2s ease-in-out infinite}@keyframes shine{50%{opacity:.15}}}
+/* It opens in a pop-up, so the chords stay where they were */
+#man{width:min(1000px,calc(100vw - 48px));height:calc(100dvh - 48px);max-height:none;padding:0;overflow:hidden}#man[open]{display:flex;flex-direction:column}
+#man .gh{flex:none;flex-wrap:nowrap;padding:6px 6px 6px 18px;gap:12px;border-bottom:1.5px solid var(--rule)}#man h2{margin:0 auto 0 0;font-size:19px}#man a{color:var(--ink);font-size:15px;padding:10px 0}#man-x{border:0;font-size:26px;line-height:1;padding:0}
+#man iframe{flex:1;width:100%;border:0;background:#1c1a19;color-scheme:dark}#man-off{padding:20px;margin:0}
+@media(max-width:560px){#man{width:100vw;height:100dvh;max-width:none;border:0;border-radius:0}}
+#tip .more{margin:4px 0 6px}#tip .more a,#n-help a{color:var(--ink);display:inline-block;padding:8px 0;font-weight:500}
 @media(max-width:560px) and (min-height:500px){
   .book.tiny{display:inline-flex;justify-content:center;flex:none;width:44px;padding:0;margin-left:auto}.book.tiny span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .book.tiny+.noodle{margin-left:0}
@@ -310,9 +318,7 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
 </style></head><body>
 <!-- The "Nailed it" sign: rock horns, drawn here so it takes the text color and looks the same on every phone -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="horns" viewBox="0 0 24 24"><mask id="horns-gap"><rect width="24" height="24" style="fill:#fff"/><path d="M4.6 15.6L13.4 14.6" style="stroke:#000;stroke-width:5.6;stroke-linecap:round"/></mask>
-<g mask="url(#horns-gap)"><rect x="4.4" y="1" width="3.8" height="14" rx="1.9"/><rect x="16.8" y="2.6" width="3.6" height="13" rx="1.8"/><rect x="8.9" y="8" width="3.4" height="8" rx="1.7"/><rect x="12.9" y="8" width="3.3" height="8" rx="1.65"/><path d="M4.4 12.5H20.4V16.4c0 3.8-2.8 6.6-6.6 6.6H11c-3.8 0-6.6-2.8-6.6-6.6z"/></g><path class="thumb" d="M4.6 15.6L13.4 14.6"/></symbol>
-<!-- The manual: light coming up out of an open book -->
-<symbol id="book" viewBox="0 0 24 24"><path d="M12 20.8c-2.5-1.7-5.6-2.3-9.2-2.3V9.9c3.6 0 6.7.7 9.2 2.4 2.5-1.7 5.6-2.4 9.2-2.4v8.6c-3.6 0-6.7.6-9.2 2.3zM12 12.3v8.5M12 8.4V3M7.8 7.5 5.6 3.9M16.2 7.5l2.2-3.6"/></symbol></svg>
+<g mask="url(#horns-gap)"><rect x="4.4" y="1" width="3.8" height="14" rx="1.9"/><rect x="16.8" y="2.6" width="3.6" height="13" rx="1.8"/><rect x="8.9" y="8" width="3.4" height="8" rx="1.7"/><rect x="12.9" y="8" width="3.3" height="8" rx="1.65"/><path d="M4.4 12.5H20.4V16.4c0 3.8-2.8 6.6-6.6 6.6H11c-3.8 0-6.6-2.8-6.6-6.6z"/></g><path class="thumb" d="M4.6 15.6L13.4 14.6"/></symbol></svg>
 <div id="app">
 <aside class="top" id="drawer" aria-label="Key and settings">
   <div class="gh"><button id="hide" aria-label="Hide the drawer" title="Hide the drawer"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="3" width="18" height="16" rx="3"/><path d="M8.5 3v16"/></svg></button><h1>Strumble</h1><button class="noodle"><i class="rec" aria-hidden="true"></i><span class="noodle-text">Noodle</span></button></div>
@@ -331,9 +337,9 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
 <button id="scrim" aria-label="Close the drawer"></button>
 <div id="page">
 <div id="strip" role="region" aria-label="Noodle recorder" hidden></div>
-<div id="topbar"><button id="show" aria-controls="drawer"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="3" width="18" height="16" rx="3"/><path d="M8.5 3v16"/></svg><span id="showt">Key and settings</span></button><a class="book tiny" href="manual/"><svg aria-hidden="true"><use href="#book"/></svg><span>Manual</span></a><button class="noodle"><i class="rec" aria-hidden="true"></i><span class="noodle-text">Noodle</span></button></div>
+<div id="topbar"><button id="show" aria-controls="drawer"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="3" width="18" height="16" rx="3"/><path d="M8.5 3v16"/></svg><span id="showt">Key and settings</span></button><a class="book tiny" href="manual/" target="_blank" data-man=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.8c-2.5-1.7-5.6-2.3-9.2-2.3V9.9c3.6 0 6.7.7 9.2 2.4 2.5-1.7 5.6-2.4 9.2-2.4v8.6c-3.6 0-6.7.6-9.2 2.3zM12 12.3v8.5"/><path class="rays" d="M12 8.4V3M7.8 7.5 5.6 3.9M16.2 7.5l2.2-3.6"/></svg><span>Manual</span></a><button class="noodle"><i class="rec" aria-hidden="true"></i><span class="noodle-text">Noodle</span></button></div>
 <main id="v-key">
-<section><div class="gh"><h2><span id="fh"></span><span id="b-chords"></span></h2><span id="restat"></span><div class="size" data-group="family"></div><a class="book" href="manual/"><svg aria-hidden="true"><use href="#book"/></svg><span>Manual</span></a></div><div class="cards" id="family"></div></section>
+<section><div class="gh"><h2><span id="fh"></span><span id="b-chords"></span></h2><span id="restat"></span><div class="size" data-group="family"></div><a class="book" href="manual/" target="_blank" data-man=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.8c-2.5-1.7-5.6-2.3-9.2-2.3V9.9c3.6 0 6.7.7 9.2 2.4 2.5-1.7 5.6-2.4 9.2-2.4v8.6c-3.6 0-6.7.6-9.2 2.3zM12 12.3v8.5"/><path class="rays" d="M12 8.4V3M7.8 7.5 5.6 3.9M16.2 7.5l2.2-3.6"/></svg><span>Manual</span></a></div><div class="cards" id="family"></div></section>
 <section class="goes" id="goes"><button id="more"></button><h2 id="say" aria-live="polite"><span id="nh"></span><span id="b-next"></span></h2>
   <div class="row" id="genres" role="group" aria-label="What to show"></div>
   <div class="gh" id="phead"><h3 id="ph"></h3><div class="size" data-group="patterns"></div></div>
@@ -353,7 +359,8 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
 <dialog id="pick" aria-labelledby="pick-h"><h2 id="pick-h">My chords</h2><div id="picks"></div><div class="foot"><button id="pick-x" class="cta">Done</button></div></dialog>
 <dialog id="act" aria-labelledby="act-h"><button id="act-x" aria-label="Close">×</button><h2 id="act-h"></h2><div id="acts"></div></dialog>
 <dialog id="me" aria-labelledby="me-h"><h2 id="me-h"></h2><p id="me-p"></p><div id="me-with"><p>Keep the link to yourself. Anyone who has it can change your settings.</p><div class="pair"><button id="me-copy">Copy my link</button><button id="me-stop">Sign out here</button></div></div><div class="foot" style="margin-top:12px"><button id="me-x" class="cta">Done</button></div></dialog>
-<dialog id="start" aria-labelledby="start-h"><h2 id="start-h">Start with a key</h2><div id="ask"></div><div class="foot"><button id="go" class="cta">Start playing</button><p id="new">New here? <a href="manual/">Read the manual</a></p></div></dialog>
+<dialog id="start" aria-labelledby="start-h"><h2 id="start-h">Start with a key</h2><div id="ask"></div><div class="foot"><button id="go" class="cta">Start playing</button><p id="new">New here? <a href="manual/" target="_blank" data-man="start">Read the manual</a></p></div></dialog>
+<dialog id="man" aria-labelledby="man-h"><div class="gh"><h2 id="man-h">Manual</h2><a href="manual/" target="_blank">Open in a new tab</a><button id="man-x" aria-label="Close the manual">×</button></div><p id="man-off" hidden>The manual didn’t load. Try “Open in a new tab”.</p></dialog>
 <div id="tip" hidden><button id="tip-x" aria-label="Close tip">×</button><div id="tip-body" aria-live="polite"></div></div>
 <script src="jspdf.umd.min.js"></script>
 <script>
@@ -1005,13 +1012,41 @@ const INFO = {
   tension: ['tense chords', () => { const n = t => [rootName(st.key, t), t]; return { text: ['These sound uneasy on purpose. They are usually passing chords: play one briefly on the way to a chord that feels like home. dim is short for diminished and aug for augmented, meaning one note has been squeezed down or stretched up. m7♭5 shows up mostly in jazz and bossa nova.'], show: [n('dim'), n('dim7'), n('aug')] }; }],
 };
 const info = id => `<button class="i" id="ib-${id}" data-info="${id}" aria-expanded="${open === id}" aria-label="About ${INFO[id][0]}"></button>`;
+// THE MANUAL opens in a pop-up. Every "i" topic below has a section in manual/index.html with the same name: INFO.roots is
+// id="i-roots" there. So a tip finds its section by itself, and a new topic needs only a section with its name.
+const MANUAL = 'manual/';
+const manualLink = id => `<p class="more"><a href="${MANUAL}#${id}" target="_blank" data-man="${id}">More in the manual</a></p>`;
+let book = null, bookTimer = 0;
+function openManual(id) {
+  const url = MANUAL + (id ? '#' + id : '');
+  $('man').querySelector('a').href = url;
+  if (!$('man').open) $('man').showModal();
+  if (!book) { // the name tells the manual it is inside the pop-up
+    book = document.createElement('iframe'); book.name = 'strumble-manual'; book.title = 'Strumble manual'; book.src = url;
+    $('man').append(book); clearTimeout(bookTimer); bookTimer = setTimeout(() => { $('man-off').hidden = false; }, 6000);
+  } else if (id) book.contentWindow.postMessage({ show: id }, '*'); // no id: it is still where the reader left it
+  if (!st.read) { st.read = true; $('app').classList.add('read'); save(); }
+}
+addEventListener('message', e => {
+  if (!book || e.source !== book.contentWindow) return;
+  if (e.data === 'ready') { clearTimeout(bookTimer); $('man-off').hidden = true; }
+  if (e.data === 'close') $('man').close();
+});
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[data-man]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault(); openManual(a.dataset.man);
+});
+$('man-x').addEventListener('click', () => $('man').close());
+$('man').addEventListener('click', e => { if (e.target === $('man')) $('man').close(); });
+$('man').addEventListener('close', () => book?.contentWindow.postMessage({ stop: true }, '*'));
+$('app').classList.toggle('read', !!st.read);
 // Fills and places the one shared tip for whichever "i" button is open
 function drawTip() {
   const at = open && $('ib-' + open);
   document.querySelectorAll('.i').forEach(b => b.setAttribute('aria-expanded', b === at));
   if (!at || !at.getClientRects().length) { open = null; $('tip').hidden = true; return; }
   const { text, show: ex = [] } = INFO[open][1](st.shape || (st.minor ? SHARP : FLAT)[st.key]);
-  $('tip-body').innerHTML = text.map(t => `<p>${t}</p>`).join('') + (ex.length ? `<div class="cards">${ex.map(([a, t]) => cardHtml(item(a, t, { sub: chordNotes(a, t).join(' '), still: true }))).join('')}</div>` : '');
+  $('tip-body').innerHTML = text.map(t => `<p>${t}</p>`).join('') + (ex.length ? `<div class="cards">${ex.map(([a, t]) => cardHtml(item(a, t, { sub: chordNotes(a, t).join(' '), still: true }))).join('')}</div>` : '') + manualLink('i-' + open);
   $('tip').hidden = false; placeTip();
 }
 function placeTip() {
@@ -1787,7 +1822,7 @@ const SCREENS = {
   off: () => `<div id="n-text"><p role="alert">${trouble || 'Allow the microphone. ' + (Listener ? SPEECH_NOTE : '')}</p></div>
     <div class="row">${trouble ? button('mic', 'Try again', 1) : ''}${shut}</div>`,
   ready: () => `${meter}<div class="row">${button('begin', 'Start recording', 1)}<button class="icon" data-noodle="help" aria-label="What can I say?"><i aria-hidden="true">?</i></button>${shut}</div>${warn}
-    <div id="n-help" hidden>${Listener ? HELP.map(([say, does]) => `<p><b>${say}</b> ${does}</p>`).join('') + `<p>${SPEECH_NOTE}</p>` : "<p>This browser can't take voice commands. Chrome and Safari can.</p>"}</div>`,
+    <div id="n-help" hidden>${Listener ? HELP.map(([say, does]) => `<p><b>${say}</b> ${does}</p>`).join('') + `<p>${SPEECH_NOTE}</p>${manualLink('noodle')}` : "<p>This browser can't take voice commands. Chrome and Safari can.</p>"}</div>`,
   recording: () => `${meter}<div id="n-chord" aria-label="Chord right now"></div><div class="row">${button('finish', "I'm done", 1)}</div>${warn}`,
   thinking: () => '<p role="status">Listening back…</p>',
   // The pop-up
