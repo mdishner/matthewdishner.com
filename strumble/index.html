@@ -177,14 +177,13 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
 #tip{position:fixed;z-index:10;width:min(400px,calc(100vw - 24px));max-height:min(70vh,560px);overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border:1.5px solid var(--soft);border-radius:12px;padding:16px 18px 8px;box-shadow:0 10px 34px #0007}
 #tip p{color:var(--ink);margin:0 0 10px}#tip .cards{margin:0 0 8px;--w:80px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 4px}#tip .card{width:auto}
 #tip-x{float:right;border:0;font-size:24px;line-height:1;padding:0;margin:-10px -12px 0 6px}
-#donebar{display:none}
+#donebar{display:none}#rekey{display:none}
 .cta{background:var(--cta);border-color:var(--cta);color:var(--cta-ink);font-weight:600}.cta:hover{background:var(--cta-hover)}
 /* Points right, toward the chords waiting behind the drawer */
-@media(max-width:899px){
-  #donebar{display:block;position:sticky;bottom:-18px;margin:auto -18px -18px;padding:10px 38px 18px 18px;background:var(--field)}
-  #done{position:relative;width:100%;height:48px;border:0;border-radius:12px 0 0 12px}
-  #done::after{content:"";position:absolute;top:0;right:-21px;width:22px;height:48px;background:inherit;clip-path:path("M0 0H1Q5 0 8 3L20 20Q23 24 20 28L8 45Q5 48 1 48H0Z")}
-}
+#donebar{position:sticky;bottom:-18px;margin:auto -18px -18px;padding:10px 38px 18px 18px;background:var(--field)}
+#done{position:relative;width:100%;height:48px;border:0;border-radius:12px 0 0 12px}
+#done::after{content:"";position:absolute;top:0;right:-21px;width:22px;height:48px;background:inherit;clip-path:path("M0 0H1Q5 0 8 3L20 20Q23 24 20 28L8 45Q5 48 1 48H0Z")}
+@media(max-width:899px){#donebar{display:block}}
 .gh h2,.gh h3{display:flex;align-items:center}
 /* PHONES, UPRIGHT. The person is out with a guitar and wants help now: pick a key, see what goes together and in
    what order, all on one screen. So the genres and patterns dock at the bottom while the chords scroll above them,
@@ -233,6 +232,22 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
   .goes .prog{padding:2px 0;gap:0 24px}.goes .seq{margin:0 0 4px -4px;padding:4px;border-radius:12px}.goes .seq.sel{background:color-mix(in srgb,var(--hot) 13%,transparent)}
   .goes .runs small{display:block;font-size:12px;color:inherit}.goes .runs button{line-height:1.2}
   .goes.less>:not(#more,#patterns),.goes.less .prog>b,.goes.less .seq:not(.sel){display:none}.goes.less .prog{border:0;padding:0}
+}
+/* COMPUTERS. While playing, the genres and patterns sit in the drawer where the key was. Nothing covers the chords. */
+@media(min-width:900px){
+  #drawer.choosing #donebar{display:block}#drawer.choosing .goes,#drawer.play :is(.about,#keycap,#keys,#keyopts,#opts,#mebar){display:none!important}
+  #drawer.play #rekey{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;font-weight:600}#rekey small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+  #rekey::after{content:"";flex:none;width:9px;height:9px;margin-right:4px;border:solid currentColor;border-width:2px 2px 0 0;rotate:45deg}
+  #drawer .goes{padding:0 0 10px}#drawer .goes h2{display:flex;align-items:center;min-height:56px;font-size:18px;margin:10px 0 0;justify-content:space-between}#drawer .goes h2 .i{margin-right:-4px}
+  /* Genres in three even columns; the groups before them get a row of their own */
+  #drawer .goes .row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:10px 0 14px}#drawer .goes .row button{grid-column:span 2;padding-inline:4px}
+  #drawer .goes .row :is(#l-e,#l-s){grid-column:span 3}#drawer .goes .row #my2{grid-column:1/-1}#drawer .goes .row .gap{grid-column:1/-1;width:auto;height:1.5px;margin:4px 0}
+  #drawer #patterns{max-height:none;overflow:visible;mask-image:none}#drawer .prog{padding:0;gap:0}#drawer .prog+.prog{padding-top:10px;margin-top:6px}
+  #drawer .goes .seq{flex-wrap:nowrap;width:calc(100% + 8px);margin:0 -4px 6px;gap:3px;padding:4px;border-radius:12px}#drawer .goes .seq button{flex:0 1 25%;min-width:0;padding-inline:2px;font-size:16px}
+  #drawer .goes .runs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}#drawer .goes .seq.sel{background:color-mix(in srgb,var(--hot) 22%,transparent)}
+  /* With the drawer hidden the patterns are back at the bottom, flat on the page: no raised sheet (Matthew, Dec 29, 2026) */
+  #v-key .goes{background:var(--bg);border-radius:0;box-shadow:none;border-top:1.5px solid var(--rule)}
+  #app:not(.printing) #phead{display:none}
 }
 @media(min-width:561px) and (max-width:899px) and (min-height:600px){.goes .row{flex-wrap:nowrap;overflow-x:auto;padding:4px;margin-inline:-4px;scrollbar-width:none;mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}.goes .row button{flex:none}}
 @media(max-width:560px){
@@ -305,14 +320,16 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
 <div id="app">
 <aside class="top" id="drawer" aria-label="Key and settings">
   <div class="gh"><button id="hide" aria-label="Hide the drawer" title="Hide the drawer"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="3" width="18" height="16" rx="3"/><path d="M8.5 3v16"/></svg></button><h1>Strumble</h1><button class="noodle"><i class="rec" aria-hidden="true"></i><span class="noodle-text">Noodle</span></button></div>
-  <p style="margin:0 0 4px;font-size:15px;color:var(--soft)">Start with a chord, find your song.</p>
-  <a href="../" style="display:inline-block;margin:0 0 8px;font-size:14px;color:var(--soft)">← Matthew Dishner</a>
+  <p class="about" style="margin:0 0 4px;font-size:15px;color:var(--soft)">Start with a chord, find your song.</p>
+  <a class="about" href="../" style="display:inline-block;margin:0 0 8px;font-size:14px;color:var(--soft)">← Matthew Dishner</a>
   <div class="tabs" id="tabs" role="group" aria-label="View"></div>
+  <button id="rekey"></button>
   <span class="cap" id="keycap"></span>
   <div class="key" id="keys" role="group" aria-label="Note"></div>
   <div id="keyopts"><div id="mode"></div></div>
   <button id="riffs-open" hidden></button>
   <div id="opts"></div>
+  <div id="mebar" class="setup" hidden><span id="me-say" role="status"></span><button id="me-open" aria-haspopup="dialog">Devices</button></div>
   <div id="donebar"><button id="done" class="cta">OK, I’m done</button></div>
 </aside>
 <button id="scrim" aria-label="Close the drawer"></button>
@@ -339,6 +356,7 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
 <dialog id="guide" aria-labelledby="guide-h"><h2 id="guide-h"></h2><div id="hand"></div><p>These marks show which finger goes where.</p><div class="foot"><button id="guide-x" class="cta">Got it</button></div></dialog>
 <dialog id="pick" aria-labelledby="pick-h"><h2 id="pick-h">My chords</h2><div id="picks"></div><div class="foot"><button id="pick-x" class="cta">Done</button></div></dialog>
 <dialog id="act" aria-labelledby="act-h"><button id="act-x" aria-label="Close">×</button><h2 id="act-h"></h2><div id="acts"></div></dialog>
+<dialog id="me" aria-labelledby="me-h"><h2 id="me-h"></h2><p id="me-p"></p><div id="me-with"><p>Keep the link to yourself. Anyone who has it can change your settings.</p><div class="pair"><button id="me-copy">Copy my link</button><button id="me-stop">Sign out here</button></div></div><div class="foot" style="margin-top:12px"><button id="me-x" class="cta">Done</button></div></dialog>
 <dialog id="start" aria-labelledby="start-h"><h2 id="start-h">Start with a key</h2><div id="ask"></div><div class="foot"><button id="go" class="cta">Start playing</button></div></dialog>
 <dialog id="songs" aria-labelledby="songs-h"><button id="songs-x" aria-label="Close">×</button><h2 id="songs-h">Songs</h2><div id="song-list"></div><div class="foot"><button id="song-add" class="cta">Add a song</button></div></dialog>
 <dialog id="sf" aria-labelledby="sf-h"><button id="sf-x" aria-label="Close">×</button><h2 id="sf-h"></h2>
@@ -833,16 +851,26 @@ async function picks(samples, sampleRate, talk = [], chords = [], shapeOf = () =
 {
 const $ = i => document.getElementById(i);
 const st = { key: 7, minor: false, sev: false, shape: null, label: 'fingers', lefty: false, roots: false, view: 'key', root: 'G', type: 'maj', look: 'maj', genres: [], size: {}, picks: {}, know: [], work: [], lean: '' };
-let isNew = false;
+// SYNC, part 1. The settings that follow a person to every device, as a flat list with one entry per marked chord.
+// Chord size, print ticks and the drawer stay on each device, because a phone and a computer need different ones.
+const SHARED = { key: v => v >= 0 && v < 12, minor: v => v === !!v, sev: v => v === !!v, label: v => /^(fingers|notes)$/.test(v), lefty: v => v === !!v, roots: v => v === !!v, genres: v => Array.isArray(v) && v.every(g => GENRES[g]), lean: v => /^(easy|stretch|)$/.test(v), capo: v => v >= 0 && v < 12 };
+const flat = () => Object.fromEntries([...Object.keys(SHARED).map(k => [k, JSON.stringify(st[k] ?? 0)]), ...['know', 'work'].flatMap(k => st[k].map(id => ['chord:' + id, k]))]);
+const DEFAULTS = flat();
+let isNew = false, sync = () => {}, soon = () => {}; // both are filled in by part 2, near the end
 try { const kept = localStorage.getItem('chord-chart'); isNew = !kept; Object.assign(st, JSON.parse(kept || '{}')); } catch {}
 if (st.view === 'noodle') st.view = 'key'; // an early test copy saved this view
 // First visit: ask the start questions. The capo is kept as a fret, because it stays put on the guitar when the key changes.
 st.capo ??= st.shape ? mod(st.key - pc(st.shape)) : 0;
 delete st.picks.next; // suggestions are lit on the key's chords now, so they no longer print on their own
 const small = matchMedia('(max-width:560px) and (min-height:500px)'); // upright phone: see the PHONES, UPRIGHT styles
-const wide = matchMedia('(min-width:561px) and (min-height:600px)'), docks = () => small.matches || wide.matches; // where the patterns are pinned in view
+const wide = matchMedia('(min-width:561px) and (min-height:600px)'), docks = () => small.matches || wide.matches || beside(); // where the patterns are pinned in view
+// COMPUTERS: the key is set once, then the genres and patterns take its place in the drawer and the chords get the whole height
+// (Matthew, Dec 28, 2026: "I almost never go back and forth when I am playing in a key"). With the drawer hidden they dock at the bottom.
+const side = matchMedia('(min-width:900px)'), beside = () => side.matches && st.view === 'key' && !$('app').classList.contains('shut');
+let setup = false; // the drawer shows the key and settings instead, after a tap on "Key: ..."
+const setting = on => { setup = on; arrange(); $('drawer').scrollTop = 0; $(on ? 'k' + st.key : 'rekey').focus({ preventScroll: true }); };
 let printing = false; // print ticks and Save PDF show only after "Print chords" is tapped
-const save = () => { try { localStorage.setItem('chord-chart', JSON.stringify(st)); } catch {} };
+const save = () => { try { localStorage.setItem('chord-chart', JSON.stringify(st)); } catch {} soon(); };
 // My chords. Each way to play a chord is marked on its own, because knowing the open C says nothing about the barre at
 // fret 8 (Matthew, Dec 26, 2026). A mark is pitch class + type + frets, so C♯m and D♭m count as one. With a capo on, the
 // chart shows shapes, so knowing the open G counts in every key it is used for.
@@ -1181,6 +1209,7 @@ function render() {
   $('showt').textContent = small.matches && inKeyView ? `Key: ${key} ${mode}${cap() ? `, capo ${cap()}` : ''}` : 'Key and settings';
   $('show').classList.toggle('main', inKeyView);
   $('show').setAttribute('aria-label', small.matches && inKeyView ? `${$('showt').textContent}. Change key and settings` : 'Key and settings');
+  $('rekey').innerHTML = `<span>Key: ${key} ${mode}${cap() ? `, capo ${cap()}` : ''}<small>Change key or settings</small></span>`;
   $('keycap').textContent = inKeyView ? 'Key' : 'Chord starts with';
   $('keys').innerHTML = (inKeyView ? names : FLAT).map((n, i) => btn(i === st.key, `id="k${i}" data-key="${i}"`, n + (inKeyView && st.minor ? 'm' : ''))).join('');
   $('mode').innerHTML = `<div class="with"><div class="pair">${btn(!st.minor, 'id="m-a" data-mode=""', 'Major')}${btn(st.minor, 'id="m-i" data-mode="1"', 'Minor')}</div>${info('mode')}</div>`;
@@ -1309,7 +1338,7 @@ function drawAsk() {
 }
 function openStart() { ask = { key: st.key, minor: st.minor, capo: 0, lefty: st.lefty, hand: isNew }; drawAsk(); $('start').showModal(); $('go').focus(); }
 function begin() {
-  const { hand, ...set } = ask; Object.assign(st, set, { genres: [], view: 'key', back: null }); pat = 0; home();
+  setup = false; const { hand, ...set } = ask; Object.assign(st, set, { genres: [], view: 'key', back: null }); pat = 0; home();
   $('start').close(); render(); if (narrow.matches) drawer(false); scrollTo(0, 0);
 }
 // Moves the chart to a typed chord as soon as the name makes sense; explains only once typing stops
@@ -1347,7 +1376,7 @@ document.addEventListener('click', async e => {
   const d = b.dataset;
   if (/^(hide|show|scrim|done)$/.test(b.id)) return;
   if (b.id === 'reset') return reset();
-  if (b.id === 'prep') { printing = !printing; return tally(); }
+  if (b.id === 'prep') { printing = !printing; if (printing) setup = false; arrange(); return tally(); }
   if (b.id === 'pdf') {
     try {
       const doc = new jspdf.jsPDF({ unit: 'pt', format: 'letter' });
@@ -1426,19 +1455,21 @@ $('patterns').addEventListener('scroll', fade, { passive: true });
 function toChord() {
   const card = $('family').querySelector('.card.here') || $('family').querySelector('.here'); scrollTo(0, 0); if (!card) return;
   const c = card.getBoundingClientRect(), top = Math.max($('topbar').getBoundingClientRect().bottom, $('strip').getBoundingClientRect().bottom);
-  if (c.bottom > $('goes').getBoundingClientRect().top) scrollBy(0, c.top - top - 4);
+  if (c.bottom > $(beside() ? 'bar' : 'goes').getBoundingClientRect().top) scrollBy(0, c.top - top - 4);
 }
 // The drawer remembers being hidden on wide screens. On narrow ones it opens over the page and starts closed.
 const narrow = matchMedia('(max-width:899px)');
 const drawer = (on, focus) => {
   $('app').classList.toggle('shut', !on);
   if (!narrow.matches) { st.drawer = on; save(); }
+  arrange();
   if (focus) $(on ? 'hide' : 'show').focus({ preventScroll: true });
 };
 const fit = () => drawer(narrow.matches ? false : st.drawer !== false);
 narrow.addEventListener('change', fit); fit();
 $('hide').addEventListener('click', () => drawer(false, true));
-$('done').addEventListener('click', () => { drawer(false, true); scrollTo(0, 0); });
+$('rekey').addEventListener('click', () => setting(true));
+$('done').addEventListener('click', () => { if (beside()) return setting(false); drawer(false, true); scrollTo(0, 0); });
 $('show').addEventListener('click', () => drawer(true, true));
 $('scrim').addEventListener('click', () => drawer(false, true));
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !open && !document.querySelector('dialog[open]') && narrow.matches && !$('app').classList.contains('shut')) drawer(false, true); });
@@ -1452,14 +1483,98 @@ function arrange() {
   $('app').classList.toggle('docked', docked);
   if ($('size').parentNode !== home) { if (docked) home.append($('size')); else home.prepend($('size')); }
   if (docked) $('show').after($('b-chords')); else $('fh').after($('b-chords'));
-  const less = isLess();
-  $('goes').classList.toggle('less', less && !!$('patterns').firstChild); $('more').hidden = !$('patterns').firstChild;
+  if (st.view !== 'key') setup = false;
+  const left = beside(), goes = $('goes'), had = goes.contains(document.activeElement) && document.activeElement, less = !left && isLess();
+  if (left !== $('drawer').contains(goes)) { if (left) $('donebar').before(goes); else $('v-key').append(goes); if (had) had.focus({ preventScroll: true }); }
+  $('drawer').classList.toggle('play', left && !setup); $('drawer').classList.toggle('choosing', left && setup);
+  goes.classList.toggle('less', less && !!$('patterns').firstChild); $('more').hidden = left || !$('patterns').firstChild;
   $('more').setAttribute('aria-expanded', !less); $('more').setAttribute('aria-label', less ? 'Show all patterns' : 'Show only this pattern');
 }
 $('pick').addEventListener('close', () => { newGenre = true; render(); (extras && !(narrow.matches && $('app').classList.contains('shut')) && $('my') || $('l-e') || $('my2'))?.focus({ preventScroll: true }); });
-sizers(); render(); small.addEventListener('change', render); wide.addEventListener('change', render);
+sizers(); render(); small.addEventListener('change', render); wide.addEventListener('change', render); side.addEventListener('change', render);
 new ResizeObserver(() => $('page').style.setProperty('--bar', $('bar').offsetHeight + 'px')).observe($('bar'));
-if (isNew) openStart();
+// SYNC, part 2. A person's private link ends in #me= and their key. Opening it once connects this browser.
+// st.me holds that key, the name, and `base`: what the server had last time. Whatever differs from base is this
+// device's own change, so it is sent; whatever the server has that this device didn't change is taken over.
+// The server code and setup steps are in /strumble-sync/. With no address here, none of this runs.
+const SYNC_URL = 'https://strumble-sync.matthewdishner.workers.dev';
+{
+  let busy = false, timer = 0, trouble = '';
+  const invite = () => /^#me=([\w-]{20,64})$/.exec(location.hash)?.[1];
+  const bar = () => { $('mebar').hidden = !st.me; if (st.me) $('me-say').textContent = trouble || `Signed in as ${st.me.name}`; };
+  const paused = () => !!document.querySelector('dialog[open]'); // a redraw behind an open pop-up would pull the page from under it
+  const ask = async (key, changes, last) => {
+    const r = await fetch(SYNC_URL, { method: 'POST', keepalive: last, headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' }, body: JSON.stringify({ changes }), signal: AbortSignal.timeout(10000) });
+    if (!r.ok) throw r.status;
+    return r.json();
+  };
+  const differs = (now, base) => Object.fromEntries([...new Set([...Object.keys(now), ...Object.keys(base)])].filter(k => now[k] !== base[k]).map(k => [k, now[k] ?? null]));
+  const put = (k, v) => {
+    if (k.startsWith('chord:')) {
+      const id = k.slice(6); st.know = st.know.filter(x => x !== id); st.work = st.work.filter(x => x !== id);
+      if (v === 'know' || v === 'work') st[v].push(id);
+    } else if (SHARED[k]) { try { const x = JSON.parse(v); if (SHARED[k](x)) st[k] = x; } catch {} }
+  };
+  // Take over the server's settings, except those changed here since `sent` was read
+  const take = (settings, keys, sent) => {
+    const now = flat(), want = { ...DEFAULTS, ...settings }, moved = keys.filter(k => now[k] === sent[k] && now[k] !== want[k]);
+    moved.forEach(k => put(k, want[k]));
+    st.me.base = want;
+    if (!moved.length) return save();
+    if (moved.some(k => /^(key|minor|capo)$/.test(k))) { home(); pat = 0; if (st.view === 'chord') { st.view = 'key'; st.back = null; } }
+    const at = document.activeElement?.id; render(); if (at) $(at)?.focus({ preventScroll: true });
+  };
+  sync = async last => {
+    clearTimeout(timer); timer = 0;
+    if (!SYNC_URL || !st.me || busy || (paused() && !last)) return;
+    busy = true;
+    const { key, base } = st.me, sent = flat(), changes = differs(sent, base);
+    try {
+      const got = await ask(key, changes, !!last);
+      if (st.me?.key === key && !paused()) { trouble = ''; st.me.name = got.name; take(got.settings, [...new Set([...Object.keys(base), ...Object.keys(got.settings)])], sent); }
+    } catch (e) { trouble = e === 401 ? 'This link was turned off. Settings stay on this device.' : 'Not saved online yet. Will try again.'; }
+    busy = false; bar();
+  };
+  soon = () => { if (st.me && !timer && Object.keys(differs(flat(), st.me.base)).length) timer = setTimeout(sync, 1200); };
+  const join = async key => {
+    history.replaceState(null, '', location.pathname + location.search); // keep the key out of the address bar and screenshots
+    document.querySelectorAll('dialog[open]').forEach(d => d.close());
+    try {
+      const { name, settings } = await ask(key, {});
+      // The profile wins where both have a say. Chords marked only on this device are kept and sent.
+      const sent = flat(); st.me = { key, name, base: DEFAULTS }; isNew = false; trouble = '';
+      take(settings, Object.keys(settings), sent); await sync();
+      signedIn();
+    } catch (e) { open('That didn’t sign you in', e === 401 ? 'This link doesn’t work. Check that you copied all of it.' : 'Check your internet connection, then open the link again.'); }
+    bar();
+  };
+  const open = (title, text) => { $('me-h').textContent = title; $('me-p').textContent = text; $('me-with').hidden = !st.me; $('me-copy').textContent = 'Copy my link'; $('me').showModal(); $('me-x').focus(); };
+  // Matthew read the first wording as "tied to this device" (Dec 29, 2026), so this says whose settings they are first
+  const signedIn = () => open('You’re signed in as ' + st.me.name, `Your settings are saved to you, not to this device. Open your private link on your ${matchMedia('(pointer:coarse)').matches ? 'computer' : 'phone'} to see them there too.`);
+  $('me-open').onclick = signedIn;
+  $('me-x').onclick = () => $('me').close();
+  $('me-stop').onclick = () => { delete st.me; save(); $('me').close(); bar(); };
+  $('me-copy').onclick = async () => {
+    const link = location.origin + location.pathname + '#me=' + st.me.key;
+    try { await navigator.clipboard.writeText(link); $('me-copy').textContent = 'Copied'; } catch { prompt('Copy your link', link); }
+  };
+  if (SYNC_URL) {
+    addEventListener('hashchange', () => { if (invite()) join(invite()); });
+    document.addEventListener('close', () => sync(), true);
+    document.addEventListener('visibilitychange', () => sync(document.hidden));
+    addEventListener('online', () => sync());
+    setInterval(() => { if (!document.hidden) sync(); }, 20000);
+    // Connected or stopped in another tab: follow it, or this tab's next save would undo that
+    addEventListener('storage', e => {
+      if (e.key !== 'chord-chart' || !e.newValue) return;
+      const other = JSON.parse(e.newValue); if (other.me?.key === st.me?.key) return;
+      for (const k of [...Object.keys(SHARED), 'know', 'work']) st[k] = other[k];
+      st.me = other.me; home(); render(); bar();
+    });
+    bar();
+    if (invite()) join(invite()); else { sync(); if (isNew) openStart(); }
+  } else if (isNew) openStart();
+}
 // The handle works by tap or by swiping it down and up
 let swiped = false, from = null;
 const fold = less => { if ($('app').classList.contains('noodling')) pulled = !less; else st.less = less; arrange(); fade(); save(); };
