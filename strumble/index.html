@@ -145,7 +145,7 @@ dialog h2{margin:0 0 12px}dialog p{margin:0 0 12px;color:var(--soft)}dialog .key
 @media (prefers-reduced-motion:no-preference){.nailed .ok .horns{animation:rock .5s ease-out}@keyframes rock{30%{transform:scale(1.9) rotate(-16deg)}60%{transform:scale(1.4) rotate(12deg)}}}
 /* What you can do with the selected chord. The dots on its name say there is more behind a second tap. */
 .card .dots{display:inline-block;margin-left:.35em;padding:0 .4em;border-radius:.6em;background:var(--on);color:var(--on-ink);font-size:.8em;line-height:1.3}
-#act{width:min(320px,calc(100vw - 24px));padding-bottom:20px}#act-x{float:right;border:0;font-size:26px;line-height:1;padding:0;margin:-8px -10px 0 0}#acts button{display:block;width:100%;min-height:52px;margin-top:10px;text-align:left}#acts i{display:inline-block;width:1.7em;font-style:normal}
+#act{width:min(320px,calc(100vw - 24px));padding-bottom:20px}#act-x{float:right;border:0;font-size:26px;line-height:1;padding:0;margin:-8px -10px 0 0}#acts button{display:block;width:100%;min-height:52px;margin-top:10px;text-align:left}#acts i{display:inline-block;width:1.7em;font-style:normal}#acts h3{font-size:16px;margin:18px 0 0}#acts .cards{--w:112px;justify-content:space-evenly;margin:6px 0 0 -10px}
 #back{margin-bottom:14px}
 #pick h3{font-size:16px;margin:4px 0 0}#pick .cards{--w:104px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 6px;margin:6px 0 18px}#pick .card{width:auto;background:none;color:var(--ink)}
 .card .ok{font-size:.8em;margin-left:.25em}
@@ -928,7 +928,7 @@ function openGuide() {
   $('guide').showModal();
 }
 // My chords: the common shapes first, then whatever else is on screen or already marked. The rest of the 204 are marked
-// one at a time in "Look up a chord", which lists every way to play each one.
+// one at a time where a chord is looked up, which lists every way to play each one.
 const COMMON = 'C D E|G A F|Am Em Dm|C7 D7 E7|G7 A7 B7|Cmaj7 Fmaj7 Cadd9|Am7 Em7 Bm'.split(/[ |]/);
 function drawPick() {
   const seen = new Set(), way = (root, type, v = voicings(root, type)[0]) => ({ root, type, v, name: full(root, type) });
@@ -936,15 +936,42 @@ function drawPick() {
   $('picks').innerHTML = HOW + part('Common chords', COMMON.map(n => { const c = readChord(n); return way(c.root, c.type); })) +
     part('Also in your key now', groups.family.items.map(i => way(i.root, i.type))) +
     part('Others you marked', [...st.know, ...st.work].flatMap(k => { const [p, t] = k.split('|'), root = rootName(+p, t); return voicings(root, t).filter(v => shapeId(root, t, v) === k).map(v => way(root, t, v)); })) +
-    '<p>Play one a different way? Find it in “Look up a chord” and mark that shape there.</p>';
+    '<p>Play one a different way? Tap it in the chart, then its three dots, and press “See every way to play it”. Mark that shape there.</p>';
+}
+// EASIER WAYS. For a chord that is hard to play, the chord's menu shows up to two easier ones (Matthew, Dec 31, 2026):
+// the same chord on fewer strings, still with every note in it, and a close chord that stays in the key (Bm7 for Bm).
+const STAND = { maj: ['maj7', '7', 'add9', 'sus2'], min: ['m7'], 7: ['maj'], maj7: ['maj'], m7: ['min'], add9: ['maj'], 6: ['maj'], 9: ['7', 'maj'], m6: ['min'], sus2: ['maj'], sus4: ['maj'], '7sus4': ['7', 'sus4'] };
+// How much a shape asks of the hand: fingers, a finger lying across strings, a long reach, and being far up the neck
+function work({ frets, fingers }) {
+  const on = frets.map((f, i) => f ? i : -1).filter(i => i >= 0), at = on.map(i => frets[i]), held = [1, 2, 3, 4].map(n => on.filter(i => fingers[i] === n)).filter(l => l.length);
+  return held.length + held.reduce((t, l) => t + (l.length < 2 ? 0 : l.at(-1) - l[0] < 2 ? 1 : 3), 0) + (Math.max(...at) - Math.min(...at) > 2 ? 2 : 0) + (Math.min(...at) > 9 ? 2 : Math.min(...at) > 5 ? .5 : 0) + (frets.filter(f => f !== null).length < 4 ? .5 : 0);
+}
+// The easiest version of a chord that keeps every note, on three or more strings side by side
+function easiest(root, type) {
+  const need = new Set(chordNotes(root, type).map(pc)), out = [];
+  for (const v of voicings(root, type)) for (let a = 0; a < 4; a++) for (let b = a + 2; b < 6; b++) {
+    const cut = l => l.map((x, i) => i < a || i > b ? (l === v.frets ? null : 0) : x), w = { frets: cut(v.frets), fingers: cut(v.fingers) };
+    if (w.frets.slice(a, b + 1).includes(null) || !w.frets.some(f => f) || new Set(w.frets.flatMap((f, i) => f === null ? [] : mod(TUNING[i] + f))).size < need.size) continue;
+    out.push(w);
+  }
+  const strings = v => v.frets.filter(f => f !== null).length;
+  return out.sort((x, y) => work(x) - work(y) || strings(y) - strings(x))[0];
+}
+function easier(root, type, v) {
+  const from = pc(st.shape || (st.minor ? SHARP : FLAT)[st.key]), scale = (st.minor ? MINOR : MAJOR).map(k => mod(from + k[1])), now = work(v);
+  const near = (STAND[type] || []).filter(t => chordNotes(root, t).every(n => scale.includes(pc(n))));
+  const best = l => l.map(t => ({ t, v: easiest(root, t) })).filter(x => x.v && work(x.v) < now).sort((x, y) => work(x.v) - work(y.v))[0];
+  return [best([type]), best(near)].filter(Boolean);
 }
 // The chart's chord menu. First tap on a chord selects it, a tap on the selected one opens this (Matthew, Dec 26, 2026).
 let acting = null;
 function openAct(root, type) {
   const v = shapeOf(root, type), id = shapeId(root, type, v), now = levelOf(id);
+  const easy = now === 'well' || (now !== 'work' && work(v) < 3.5) ? [] : easier(root, type, v); // an open G or C needs no help
   acting = { root, type, id };
   $('act-h').textContent = full(root, type);
   $('acts').innerHTML = (groups.family.items.length > 1 ? '<button data-act="hide"><i aria-hidden="true">–</i>Hide for now</button>' : '') + btn(now === 'well', 'data-act="well"', `<i>${HORNS}</i>Nailed it`) + btn(now === 'work', 'data-act="work"', '<i aria-hidden="true">↻</i>Working on it') +
+    (easy.length ? `<h3>Easier ways to play it</h3><div class="cards">${easy.map(e => cardHtml(item(root, e.t, { v: e.v, still: true, sub: e.t === type ? 'fewer strings' : 'sounds close' }))).join('')}</div>` : '') +
     '<button data-act="look"><i aria-hidden="true">→</i>See every way to play it</button>';
   $('act').showModal();
 }
