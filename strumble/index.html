@@ -247,6 +247,10 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
   /* With the drawer hidden the patterns are back at the bottom, flat on the page: no raised sheet (Matthew, Dec 29, 2026) */
   #v-key .goes{background:var(--bg);border-radius:0;box-shadow:none;border-top:1.5px solid var(--rule)}
   #app:not(.printing) #phead{display:none}
+  #drawer .goes .row #song{grid-column:1/-1}#drawer .goes.tune .row{display:flex;flex-wrap:wrap}#drawer .goes.tune .row button{padding-inline:12px}#drawer .goes.tune #song{width:100%}#drawer .goes.tune .gap{width:100%}
+  #drawer .goes .seq.blues{width:auto}
+  #v-key>#patterns{position:sticky;bottom:var(--bar,60px);z-index:1;margin-top:auto;padding:14px max(16px,calc((100% - 1240px)/2),3vw) 10px;max-height:min(42vh,300px);background:var(--sheet);border-radius:22px 22px 0 0;box-shadow:0 -8px 28px var(--shade);display:block}
+  #v-key>#patterns:empty{display:none}
 }
 @media(min-width:561px) and (max-width:899px) and (min-height:600px){.goes .row{flex-wrap:nowrap;overflow-x:auto;padding:4px;margin-inline:-4px;scrollbar-width:none;mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}.goes .row button{flex:none}}
 @media(max-width:560px){
@@ -314,6 +318,21 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
 .took{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.took button{line-height:1.2;text-align:left}.took b{display:block;font-size:19px;font-weight:600}.took small{font-size:14px;color:var(--soft)}
 .took button:has(.tab){flex:0 1 auto;max-width:100%}.took .tabs-x{display:block;overflow-x:auto;margin-top:6px}.tab{display:block;stroke:var(--soft);fill:var(--ink)}.tab text{stroke:none;font:600 13px Lexend,sans-serif;text-anchor:middle}.tab rect{fill:var(--bg);stroke:none}.tab .bar{stroke-width:2.5;stroke:var(--ink)}
 .took button[aria-current=true]{outline:3px solid var(--hot)}
+/* SONGS. A song you are learning takes the place of the genres and patterns: its parts are buttons, and the open part
+   (chords, tab or a tip) stays pinned under the chart. One part at a time, because the chords need the room. */
+.goes.tune #say{display:none}.goes.tune .row{margin-top:10px}#song{font-weight:600}
+#song::after{content:"";display:inline-block;width:7px;height:7px;margin:0 2px 3px 9px;border:solid currentColor;border-width:0 2px 2px 0;rotate:45deg}
+.goes.tune #patterns{max-height:min(38vh,240px);overflow-y:auto}.goes.tune .prog{display:block}
+.prog pre{margin:2px 0 8px;overflow-x:auto;color:var(--ink);font:500 clamp(11px,calc((100vw - 34px)/var(--cols)/.61),18px)/1.3 ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace}
+.prog p{margin:0 0 6px;color:var(--ink);line-height:1.4}
+/* The tab comes before its explanation, and beside it where there is room */
+.prog:has(pre){display:flex!important;flex-flow:column}.prog pre{order:-1}
+@media(min-width:561px){.goes.tune .row button{padding-inline:10px}.prog:has(pre){display:grid!important;grid-template-columns:auto minmax(0,1fr);gap:0 28px}.prog pre{grid-row:1/span 40}.prog:has(pre)>:not(pre){grid-column:2}.prog pre~pre{grid-row:auto}}
+#songs-x,#sf-x{float:right;border:0;font-size:26px;line-height:1;padding:0;margin:-8px -10px 0 0}
+.srow{display:flex;gap:8px;margin-bottom:8px}.srow button:first-child{flex:1;text-align:left;font-weight:600;overflow-wrap:anywhere}#song-off{width:100%;margin:4px 0 8px}
+#sf{width:min(620px,calc(100vw - 24px))}#sf label{display:block;font-weight:500;margin-bottom:12px}
+#sf input,#sf textarea,#sf select{display:block;width:100%;margin-top:6px;min-height:48px;padding:8px 12px;border:1.5px solid var(--soft);border-radius:8px;background:var(--bg);color:var(--ink);font:16px/1.4 Lexend,sans-serif}
+#sf textarea{height:min(38vh,320px);resize:vertical;font:15px/1.35 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto}#sf-say{min-height:24px;color:var(--ink)}#sf .foot{display:flex;gap:8px}#sf-del{flex:none}
 </style></head><body>
 <!-- The "Nailed it" sign: rock horns, drawn here so it takes the text color and looks the same on every phone -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="horns" viewBox="0 0 24 24"><mask id="horns-gap"><rect width="24" height="24" style="fill:#fff"/><path d="M4.6 15.6L13.4 14.6" style="stroke:#000;stroke-width:5.6;stroke-linecap:round"/></mask>
@@ -357,6 +376,12 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
 <dialog id="me" aria-labelledby="me-h"><h2 id="me-h"></h2><p id="me-p"></p><div id="me-with"><p>Keep the link to yourself. Anyone who has it can change your settings.</p><div class="pair"><button id="me-copy">Copy my link</button><button id="me-stop">Sign out here</button></div></div><div class="foot" style="margin-top:12px"><button id="me-x" class="cta">Done</button></div></dialog>
 <dialog id="start" aria-labelledby="start-h"><h2 id="start-h">Start with a key</h2><div id="ask"></div><div class="foot"><button id="go" class="cta">Start playing</button><p id="new">New here? <a href="manual/" target="_blank" data-man="start">Read the manual</a></p></div></dialog>
 <dialog id="man" aria-labelledby="man-h"><div class="gh"><h2 id="man-h">Manual</h2><a href="manual/" target="_blank">Open in a new tab</a><button id="man-x" aria-label="Close the manual">×</button></div><p id="man-off" hidden>The manual didn’t load. Try “Open in a new tab”.</p></dialog>
+<dialog id="songs" aria-labelledby="songs-h"><button id="songs-x" aria-label="Close">×</button><h2 id="songs-h">Songs</h2><div id="song-list"></div><div class="foot"><button id="song-add" class="cta">Add a song</button></div></dialog>
+<dialog id="sf" aria-labelledby="sf-h"><button id="sf-x" aria-label="Close">×</button><h2 id="sf-h"></h2>
+  <label>Name<input id="sf-title" type="text" autocomplete="off" maxlength="80"></label>
+  <label>Paste or type the chords, tab or lesson<textarea id="sf-text" spellcheck="false" autocapitalize="off" placeholder="Verse: Em, D, Bm, C&#10;Chorus: G, D, Bm, C"></textarea></label>
+  <label>Key<select id="sf-key"></select></label><p id="sf-say" role="status"></p>
+  <div class="foot"><button id="sf-del">Delete</button><button id="sf-save" class="cta">Save and open</button></div></dialog>
 <div id="tip" hidden><button id="tip-x" aria-label="Close tip">×</button><div id="tip-body" aria-live="polite"></div></div>
 <script src="jspdf.umd.min.js"></script>
 <script>
@@ -1013,6 +1038,137 @@ function look() {
   more();
   show('ways', `Ways to play ${name}`, voicings(root(st.look), st.look).map(v => item(root(st.look), st.look, { v, learn: true })));
 }
+// SONGS TO LEARN. Kept only in this browser, as the text that was typed or pasted, and read each time it is opened, so a
+// better reader improves old songs too. This page is public: never put a song's tab or lyrics in this file.
+let songs = [];
+const loadSongs = () => { try { const l = JSON.parse(localStorage.getItem('strumble-songs')); songs = Array.isArray(l) ? l.filter(x => x && x.id && typeof x.text === 'string') : []; } catch { songs = []; } };
+const keepSongs = () => { try { localStorage.setItem('strumble-songs', JSON.stringify(songs)); return true; } catch { return false; } };
+loadSongs();
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const sharps = t => t.replace(/(^|\/)([A-G])#/g, '$1$2♯').replace(/(^|\/)([A-G])b/g, '$1$2♭');
+const asChord = w => { const c = /^[A-G]/.test(w) && readChord(w); return c && c.type ? [c.root, c.type, sharps(w)] : null; };
+// The chords a line opens with, and whatever follows them. `ends` = the chords are a whole line or sentence.
+function chordRun(text) {
+  const ch = []; let rest = text, m;
+  while ((m = /^[\s,|–—→>-]*([^\s,|–—→>-]+)/.exec(rest))) {
+    const word = m[1].replace(/[.;]$/, ''), c = asChord(word);
+    if (!c && !(ch.length && /^\(?(x\d+|\d+x|%)\)?$/i.test(word))) break;
+    if (c) ch.push(c);
+    rest = rest.slice(m[0].length);
+    if (word !== m[1]) return { ch, rest: rest.trim(), ends: true };
+  }
+  rest = rest.replace(/^[\s,|–—→>-]+/, '');
+  return { ch, rest, ends: !rest };
+}
+const isTab = l => /^\s*[A-Ga-g]?[#b♯♭]?\s*[|:].*(-.*){6}/.test(l) || /^\s*[-\d|hpbrx~/\\^]{8,}\s*$/.test(l);
+const bare = l => l.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\*\*|__|`/g, '').replace(/^\s*(#+|[-*•]|\d+[.)])\s+/, '').trim();
+// Splits a lesson, chord sheet or tab into named parts. Reads what Claude writes and what song sheets look like.
+const reads = new Map();
+function readSong({ text, pick }) {
+  const memo = JSON.stringify([text, pick]); if (reads.has(memo)) return reads.get(memo);
+  const lines = text.replace(/\r/g, '').split('\n').filter(l => !/^\s*```/.test(l)), parts = [];
+  const start = name => parts.push({ name, items: [] }), add = x => { if (!parts.length) start(''); parts.at(-1).items.push(x); };
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i], line = bare(raw), blank = !i || !lines[i - 1].trim();
+    if (isTab(raw)) {
+      const tab = [raw]; while (i + 1 < lines.length && isTab(lines[i + 1])) tab.push(lines[++i]);
+      const over = parts.at(-1)?.items.at(-1), ch = !blank && over?.raw ? over.ch : [];
+      if (ch.length) { tab.unshift(over.raw); parts.at(-1).items.pop(); }
+      const pad = Math.min(...tab.map(l => l.search(/\S/)));
+      add({ tab: tab.map(l => l.slice(pad).trimEnd()), ch }); continue;
+    }
+    if (!line) continue;
+    const run = chordRun(line), label = /^([A-Z][\w'’]*(?: [\w'’]+){0,2}):\s+(.+)$/.exec(line);
+    if (run.ch.length && run.ends && (run.ch.length > 1 || !run.rest)) { add({ ch: run.ch, raw: raw.replace(/\*\*|`/g, '') }); if (run.rest) add({ text: run.rest }); continue; }
+    const title = /^\s*(\d+[.)]\s+)?(\*\*[^*]+\*\*:?|\[[^\]]+\])\s*$/.test(raw) || /^\s*#+\s/.test(raw) || (/:$/.test(line) && line.length < 40) ||
+      ((blank || /^\s*\d+[.)]\s/.test(raw)) && line.length < 32 && /^[A-Z]/.test(line) && !/[.,!?:]/.test(line));
+    if (title) { start(line.replace(/^\[|\]$|:$/g, '')); continue; }
+    if (label && !/^(key|capo|tempo|bpm|tuning|title|song|artist)\b/i.test(label[1])) {
+      const r = chordRun(label[2]); start(label[1]);
+      if (r.ch.length > 1 || (r.ch.length && r.ends)) { add({ ch: r.ch }); if (r.rest) add({ text: r.rest }); } else add({ text: label[2] });
+      continue;
+    }
+    add({ text: line });
+  }
+  const seen = new Set(), full1 = parts.filter(p => { const k = JSON.stringify(p); return p.items.length && !seen.has(k) && seen.add(k); });
+  // What you play comes first, then tips, then whatever stood above the first heading
+  const rank = p => p.items.some(x => x.ch) ? 0 : p.name ? 1 : 2;
+  full1.sort((a, b) => rank(a) - rank(b));
+  for (const p of full1) { p.ch = p.items.flatMap(x => x.ch || []); p.name ||= p.ch.length ? 'Chords' : 'About'; }
+  const flat = text.replace(/\*\*|\[(?=[^\]]+\]\()|\]\([^)]*\)/g, ''), bpm = +(/(\d{2,3})\s*bpm/i.exec(flat) || /\b(?:tempo|bpm)\D{0,12}(\d{2,3})/i.exec(flat))?.[1] || 0;
+  let capo = /\bno capo\b/i.test(flat) ? 0 : +(/\bcapo\D{0,12}(\d{1,2})(?!\d)/i.exec(flat)?.[1] || 0); if (capo > 11) capo = 0;
+  const out = { parts: full1, bpm, capo, ...songKey(full1.flatMap(p => p.ch), flat, pick, capo) };
+  reads.set(memo, out); return out;
+}
+// The key the chords are played in, before any capo: the one that fits most of them, helped by the first chord and by what the text says
+function songKey(ch, text, pick, capo) {
+  if (pick >= 0) return { key: mod(pick % 12 - capo), minor: pick > 11 };
+  const said = /\b(?:key(?: of)?:?\s*|in (?=[A-G]\S{0,2} (?:sharp |flat )?(?:major|minor)))([A-G])(#|♯|b|♭| sharp| flat)?\s*(major|minor|maj|min|m)?\b/i.exec(text);
+  const name = said && { key: pc(said[1].toUpperCase() + (/#|♯|sharp/.test(said[2]) ? '♯' : said[2] ? '♭' : '')), minor: /^m(in|$)/.test(said[3] || '') };
+  if (!ch.length) return name ? { ...name, key: mod(name.key - capo) } : { key: mod(st.key - capo), minor: st.minor };
+  const each = [...new Map(ch.map(c => [chordId(c[0], c[1]), c])).values()]; let best = null;
+  for (const minor of [false, true]) for (let key = 0; key < 12; key++) {
+    const fit = c => (minor ? MINOR : MAJOR).some(([, s, t]) => mod(key + s) === pc(c[0]) && (family(t) === family(c[1]) || c[1] === '5'));
+    const home = pc(ch[0][0]) === key && family(ch[0][1]) === (minor ? 'min' : 'maj');
+    const score = each.filter(fit).length + (home ? .6 : 0) + (name && name.minor === minor && [key, mod(key + capo)].includes(name.key) ? 1.5 : 0);
+    if (!best || score > best.score) best = { key, minor, score };
+  }
+  return { key: best.key, minor: best.minor };
+}
+// The open song. Picking another key, mode or capo leaves the song; it stays in the list.
+function tune() {
+  const s = songs.find(x => x.id === st.song); if (!s) return null;
+  const r = readSong(s);
+  return st.key === mod(r.key + r.capo) && st.minor === r.minor && cap() === r.capo ? { ...s, ...r } : null;
+}
+const allOf = song => [...new Map(song.parts.flatMap(p => p.ch).map(c => [chordId(c[0], c[1]), c])).values()];
+function toPart(song, i) { st.part = i; pat = 0; const c = song.parts[i]?.ch[0]; if (c) { st.root = c[0]; st.type = c[1]; } }
+function openSong(id) {
+  const s = songs.find(x => x.id === id), r = readSong(s), key = mod(r.key + r.capo);
+  st.view = 'key'; st.back = null; st.song = id; st.less = false;
+  if (st.key !== key || st.minor !== r.minor || cap() !== r.capo) { Object.assign(st, { key, minor: r.minor, capo: r.capo }); home(); }
+  for (const c of allOf(r)) hidden.delete(chordId(c[0], c[1]));
+  toPart(r, 0); render(); if (narrow.matches) drawer(false); scrollTo(0, 0); $('song').focus({ preventScroll: true });
+}
+const partHtml = (p, now) => `<div class="prog">${p.items.map(x => {
+  if (x.tab) return `<pre tabindex="0" style="--cols:${Math.max(...x.tab.map(l => l.length))}">${esc(x.tab.join('\n'))}</pre>`;
+  if (x.text) return `<p>${esc(x.text)}</p>`;
+  const b = x.ch.map(([r, t, n]) => `<button data-pat="0"${now(r, t) ? ' class="here"' : ''} data-play="${r}|${t}">${esc(n)}</button>`);
+  return x.ch.length > 4 ? `<div class="seq blues sel">${b.join('')}</div>` : `<div class="seq sel">${b.join('<span aria-hidden="true">→</span>')}</div>`;
+}).join('')}</div>`;
+function drawSongs() {
+  $('song-list').innerHTML = songs.map(s => `<div class="srow">${btn(s.id === st.song, `data-song="${esc(s.id)}"`, esc(s.title))}<button data-edit="${esc(s.id)}" aria-label="Edit ${esc(s.title)}">Edit</button></div>`).join('') +
+    (st.song ? '<button id="song-off">Back to all patterns</button>' : '');
+}
+function openSongs() { loadSongs(); if (!songs.length) return openForm(); drawSongs(); $('songs').showModal(); }
+let editing = null;
+// A new song that isn't saved yet survives a closed form or a reloaded page
+const DRAFT = 'strumble-song-draft';
+$('sf').addEventListener('input', () => { if (!editing) try { localStorage.setItem(DRAFT, JSON.stringify([$('sf-title').value, $('sf-text').value])); } catch {} });
+function openForm(s = null, title = '', text = '') {
+  editing = s; $('songs').close();
+  if (!s && !text) try { [title, text] = JSON.parse(localStorage.getItem(DRAFT)) || ['', '']; } catch {}
+  $('sf-h').textContent = s ? 'Edit song' : 'Add a song';
+  $('sf-title').value = s ? s.title : title; $('sf-text').value = s ? s.text : text;
+  $('sf-key').innerHTML = '<option value="-1">Work it out for me</option>' + [[FLAT, '', 0], [SHARP, 'm', 12]].map(([l, m, o]) => l.map((n, i) => `<option value="${i + o}">${n}${m}</option>`).join('')).join('');
+  $('sf-key').value = s?.pick ?? -1; $('sf-say').textContent = ''; $('sf-del').hidden = !s; $('sf-del').textContent = 'Delete';
+  $('sf').showModal(); $('sf').scrollTop = 0;
+}
+function saveSong() {
+  const text = $('sf-text').value, title = $('sf-title').value.trim() || 'My song';
+  if (!text.trim()) { $('sf-say').textContent = 'Add the chords, tab or lesson first.'; return $('sf-text').focus(); }
+  loadSongs(); // another tab may have changed the list
+  const s = { id: editing?.id || Date.now().toString(36), title, text, pick: +$('sf-key').value }, i = songs.findIndex(x => x.id === s.id);
+  if (i < 0) songs.push(s); else songs[i] = s;
+  if (!keepSongs()) { loadSongs(); $('sf-say').textContent = 'This browser wouldn’t save it. Copy your text so you don’t lose it.'; return; }
+  if (!editing) try { localStorage.removeItem(DRAFT); } catch {}
+  $('sf').close(); openSong(s.id);
+}
+function deleteSong() {
+  if ($('sf-del').textContent === 'Delete') { $('sf-del').textContent = 'Tap again to delete'; return; }
+  loadSongs(); songs = songs.filter(x => x.id !== editing.id); keepSongs(); if (st.song === editing.id) st.song = '';
+  $('sf').close(); render(); $('song')?.focus({ preventScroll: true });
+}
 // Plain-language help. A tip is one short line, so its button to the manual is easy to see. The detail lives there (Matthew, Dec 30, 2026).
 let open = null;
 const INFO = {
@@ -1124,33 +1280,35 @@ function render() {
   const c = cap(), inKey = `${key} ${mode}${c ? `, capo ${c}` : ''}`;
   $('fh').textContent = `Chords in ${inKey}`;
   // Every control sits beside what it changes, and works the moment it shows. So leaning lives here, not in the drawer, and needs no genre.
-  $('genres').innerHTML = (marked ? btn(st.lean === 'easy', 'id="l-e" data-lean="easy"', 'Easy<span class="wide"> for me</span>') + btn(st.lean === 'stretch', 'id="l-s" data-lean="stretch"', 'Stretch<span class="wide"> me</span>')
+  $('genres').innerHTML = '<button id="song" aria-haspopup="dialog">Songs</button><span class="gap" aria-hidden="true"></span>' + (marked ? btn(st.lean === 'easy', 'id="l-e" data-lean="easy"', 'Easy<span class="wide"> for me</span>') + btn(st.lean === 'stretch', 'id="l-s" data-lean="stretch"', 'Stretch<span class="wide"> me</span>')
     : '<button id="my2" aria-haspopup="dialog">Use my chords</button>') + '<span class="gap" aria-hidden="true"></span>' + Object.keys(GENRES).map(g => btn(st.genres.includes(g), `id="g-${g}" data-genre="${g}"`, g)).join('');
 
   // One row of chords does two jobs: it shows the key, and once a genre is picked it lights up what to play next.
   // Patterns are measured from the key the shapes are in.
   // Leaning only changes the order. Easy: least new to learn first. Stretch: chords in progress first, then patterns with
   // one new chord, then two, and nothing new last.
-  const lean = marked ? st.lean : '';
+  const lean = marked && !(inKeyView && tune()) ? st.lean : '';
   const count = (ch, l) => new Set(ch.filter(([r, t]) => level(r, t) === l).map(([r, t]) => chordId(r, t))).size;
   const effort = ([, ch]) => { const w = count(ch, 'work'), n = count(ch, ''); return lean === 'easy' ? w + 2 * n : lean === 'stretch' ? w + 10 * n || 99 : 0; };
+  const song = inKeyView ? tune() : null, part = song && (song.parts[st.part] || song.parts[0]);
+  if (inKeyView && !song) st.song = '';
   const patsOf = g => GENRES[g][mode].map(p => [g, p.split(' ').map(n => numeral(n, st.minor)).map(n => [spell(from, n.d, n.s), n.t]), p]);
   const byEffort = (a, b) => effort(a) - effort(b);
   // No genre picked: the four best fits from every genre, taking each genre's first pattern before its second.
   // The 12-bar blues waits for the Blues button: its 7ths would crowd the chart
   const best = () => { const all = Object.keys(GENRES).map(patsOf), seen = new Set(); return [0, 1, 2].flatMap(i => all.map(l => l[i]).filter(Boolean)).filter(p => p[1].length < 5 && !seen.has(p[2]) && seen.add(p[2])).sort(byEffort).slice(0, 4); };
-  const any = !st.genres.length && !!lean, pats = any ? best() : st.genres.flatMap(g => patsOf(g).sort(byEffort)), styles = [...new Set(pats.map(p => p[0]))];
-  const { cards, swapped, guests } = keyCards(from, mode, pats);
-  const on = pats.length > 0, follow = k => pairings(pats.map(p => [p[0], p[2]]), st.minor, mod(pc(k.root) - pc(from)), k.type);
+  const any = !st.genres.length && !!lean, songAll = song ? allOf(song) : [], pats = song ? (songAll.length ? [[song.title, part.ch.length ? part.ch : songAll]] : []) : any ? best() : st.genres.flatMap(g => patsOf(g).sort(byEffort)), styles = [...new Set(pats.map(p => p[0]))];
+  const { cards, swapped, guests } = keyCards(from, mode, song ? [[song.title, songAll]] : pats);
+  const on = pats.length > 0, follow = k => song ? pats[0][1].filter((c, i, l) => cardFor(cards, ...l.at(i - 1)) === k) : pairings(pats.map(p => [p[0], p[2]]), st.minor, mod(pc(k.root) - pc(from)), k.type);
   let here = cardFor(cards, st.root, st.type) || cards[0];
   if (newGenre && on && !follow(here).length) { here = cards.find(k => !hid(k) && follow(k).length) || cards[0]; st.root = here.root; st.type = here.type; } // a fresh genre always has something to show
   // Where the patterns are pinned, the chosen pattern's chords come first, in playing order
   if (pat >= pats.length) pat = 0;
-  const line = docks() && on ? pats[pat][1].map(([r, t]) => cardFor(cards, r, t)) : [], inPat = new Set(line);
+  const line = (docks() || song) && on ? [...pats[pat][1], ...songAll].map(([r, t]) => cardFor(cards, r, t)) : [], inPat = new Set(line);
   newGenre = false;
   hidden.delete(chordId(here.root, here.type)); // a chord picked from a pattern comes back, because the selected chord always shows
   const next = on ? follow(here) : [];
-  const goes = next.map(n => cardFor(cards, spell(from, n.d, n.s), n.t)).filter(k => k && k !== here), lit = new Set(goes.filter(k => !hid(k)));
+  const goes = next.map(n => song ? cardFor(cards, n[0], n[1]) : cardFor(cards, spell(from, n.d, n.s), n.t)).filter(k => k && k !== here), lit = new Set(goes.filter(k => !hid(k)));
   // The bold outline goes to the chords the player leans toward. The others stay bright. With no such chord, all are bold.
   const at = l => [...lit].filter(k => level(k.root, k.type) === l);
   const wanted = lean === 'easy' ? at('well') : lean === 'stretch' ? (at('work').length ? at('work') : at('')) : [];
@@ -1172,7 +1330,12 @@ function render() {
   $('nh').textContent = !on ? `Pick ${marked ? 'one' : 'a genre'} to see what goes with ${hereName}` : lit.size ? `From ${hereName}, change to ${list(names1(bold), 'or')}${also.length ? `. ${lean === 'easy' ? 'More work' : 'Also'}: ${list(names1(also), 'or')}` : ''}` : goes.length ? `The chords that go with ${hereName} are hidden` : `${hereName} isn't in these patterns. Tap another chord.`;
   $('phead').hidden = !on;
   $('ph').textContent = on ? any ? `${lean === 'easy' ? 'Easiest patterns' : 'Patterns to stretch you'} in ${inKey}, from any genre` : `Common ${st.genres.length === 1 ? st.genres[0] + ' ' : ''}patterns in ${inKey}${lean ? `, ${lean === 'easy' ? 'easiest' : 'a small stretch'} first` : ''}` : '';
-  $('patterns').innerHTML = (any ? [''] : st.genres).map(g => `<div class="prog">${st.genres.length > 1 ? `<b>${g}</b>` : ''}${pats.filter(p => any || p[0] === g).map(([, ch]) => {
+  $('goes').classList.toggle('tune', !!song);
+  if (song) {
+    $('genres').innerHTML = `<button id="song" aria-haspopup="dialog">${esc(song.title)}${song.bpm ? `, ${song.bpm} bpm` : ''}</button><span class="gap" aria-hidden="true"></span>` + song.parts.map((p, i) => btn(p === part, `id="sp${i}" data-part="${i}"`, esc(p.name))).join('');
+    $('ph').textContent = song.title;
+  }
+  $('patterns').innerHTML = song ? (part ? partHtml(part, (r, t) => cardFor(cards, r, t) === here) : '') : (any ? [''] : st.genres).map(g => `<div class="prog">${st.genres.length > 1 ? `<b>${g}</b>` : ''}${pats.filter(p => any || p[0] === g).map(([, ch]) => {
     const i = pats.findIndex(p => p[1] === ch), sel = i === pat ? ' sel' : '';
     // Twelve boxes would fill the dock, so there a long pattern is one row: a box per chord change, with how many bars it lasts
     if (ch.length > 4 && docks()) {
@@ -1183,7 +1346,7 @@ function render() {
     const b = ch.map(([r, t]) => `<button data-pat="${i}"${cardFor(cards, r, t) === here ? ' class="here"' : ''} data-play="${r}|${t}">${full(r, t)}</button>`);
     return ch.length > 4 ? `<div class="seq blues${sel}" role="group" aria-label="12 bars, one box per bar">${b.join('')}</div>` : `<div class="seq${sel}">${b.join('<span aria-hidden="true">→</span>')}</div>`;
   }).join('')}</div>`).join('');
-  groups.patterns = { title: `Common patterns in ${inKey}`, lines: pats.map(([g, ch]) => [g, ch.map(([r, t]) => full(r, t))]) };
+  groups.patterns = song ? { title: song.title, lines: song.parts.flatMap(p => p.items.filter(x => x.ch?.length).flatMap(x => Array.from({ length: Math.ceil(x.ch.length / 4) }, (_, i) => [p.name.length > 10 ? p.name.slice(0, 9) + '…' : p.name, x.ch.slice(i * 4, i * 4 + 4).map(c => c[2])]))) } : { title: `Common patterns in ${inKey}`, lines: pats.map(([g, ch]) => [g, ch.map(([r, t]) => full(r, t))]) };
 
   look();
   arrange(); fade(); tally(); save(); drawTip();
@@ -1262,6 +1425,7 @@ document.addEventListener('input', e => {
   tally(); save();
 });
 document.addEventListener('click', async e => {
+  if (e.target.id === 'sf') return; // a stray tap must not lose what was typed
   if (e.target.matches('dialog')) return e.target.close(); // a tap on the dark area around a pop-up
   if (open && !e.target.closest('#tip,.i')) closeTip(); // tapping anywhere else puts the tip away
   const b = e.target.closest('button'); if (!b) return;
@@ -1286,6 +1450,16 @@ document.addEventListener('click', async e => {
   if (d.act) return act(d.act);
   if (b.id === 'act-x') return $('act').close();
   if (b.id === 'back') { goBack(); render(); scrollTo(0, 0); return; }
+  if (b.id === 'song') return openSongs();
+  if (b.id === 'songs-x') return $('songs').close();
+  if (b.id === 'song-add') return openForm();
+  if (b.id === 'song-off') { st.song = ''; pat = 0; $('songs').close(); render(); return $('song').focus({ preventScroll: true }); }
+  if (b.id === 'sf-x') return $('sf').close();
+  if (b.id === 'sf-save') return saveSong();
+  if (b.id === 'sf-del') return deleteSong();
+  if (d.song) { $('songs').close(); return openSong(d.song); }
+  if (d.edit) return openForm(songs.find(x => x.id === d.edit));
+  if (d.part) { toPart(tune(), +d.part); render(); $('patterns').scrollTop = 0; fade(); $(b.id).focus({ preventScroll: true }); if (docks()) toChord(); return; }
   if (b.id === 'pick-x') return $('pick').close();
   if (b.id === 'again') return openStart();
   if (b.id === 'go') return begin();
@@ -1337,7 +1511,7 @@ $('patterns').addEventListener('scroll', fade, { passive: true });
 function toChord() {
   const card = $('family').querySelector('.card.here') || $('family').querySelector('.here'); scrollTo(0, 0); if (!card) return;
   const c = card.getBoundingClientRect(), top = Math.max($('topbar').getBoundingClientRect().bottom, $('strip').getBoundingClientRect().bottom);
-  if (c.bottom > $(beside() ? 'bar' : 'goes').getBoundingClientRect().top) scrollBy(0, c.top - top - 4);
+  if (c.bottom > $(!beside() ? 'goes' : $('patterns').parentNode === $('goes') ? 'bar' : 'patterns').getBoundingClientRect().top) scrollBy(0, c.top - top - 4);
 }
 // The drawer remembers being hidden on wide screens. On narrow ones it opens over the page and starts closed.
 const narrow = matchMedia('(max-width:899px)');
@@ -1366,6 +1540,9 @@ function arrange() {
   if (docked) $('show').after($('b-chords')); else $('fh').after($('b-chords'));
   const left = beside(), goes = $('goes'), had = goes.contains(document.activeElement) && document.activeElement, less = !left && isLess();
   if (left !== $('drawer').contains(goes)) { if (left) $('opts').before(goes); else $('v-key').append(goes); if (had) had.focus({ preventScroll: true }); }
+  // A song's tab needs the width, so on computers that part is pinned under the chords and the list of parts stays in the drawer
+  const under = left && goes.classList.contains('tune') && !!$('patterns').querySelector('pre');
+  if (under !== ($('patterns').parentNode !== goes)) { if (under) $('v-key').append($('patterns')); else $('phead').after($('patterns')); }
   goes.classList.toggle('less', less && !!$('patterns').firstChild); $('more').hidden = left || !$('patterns').firstChild;
   $('more').setAttribute('aria-expanded', !less); $('more').setAttribute('aria-label', less ? 'Show all patterns' : 'Show only this pattern');
 }
@@ -1460,6 +1637,15 @@ const fold = less => { if ($('app').classList.contains('noodling')) pulled = !le
 $('more').addEventListener('pointerdown', e => { from = e.clientY; swiped = false; $('more').setPointerCapture(e.pointerId); });
 $('more').addEventListener('pointerup', e => { const dy = e.clientY - from; if (from !== null && Math.abs(dy) > 14) { swiped = true; fold(dy > 0); } from = null; });
 $('more').addEventListener('pointercancel', () => { from = null; });
+// A link that ends in #song= and a lesson (name on the first line) opens the form filled in. Nothing is kept until Save.
+function songLink() {
+  const m = /^#song=(.+)/s.exec(location.hash); if (!m) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  let t; try { t = decodeURIComponent(m[1]); } catch { return; }
+  document.querySelectorAll('dialog[open]').forEach(d => d.close());
+  const [title, ...text] = t.split('\n'); openForm(null, title.slice(0, 80), text.join('\n').trim());
+}
+addEventListener('hashchange', songLink); songLink();
 // Phones: slide the bottom bar out of the way while scrolling down, bring it back when scrolling up or at the end of the page.
 const phone = matchMedia('(pointer:coarse) and (max-width:932px)');
 let lastY = scrollY;
@@ -1628,7 +1814,7 @@ const inKey = () => { showHelp(false); st.view = 'key'; st.back = null; guest = 
 const redraw = () => { render(); if (docks()) requestAnimationFrame(toChord); }; // after the strip has its new message, which can make it taller
 const sayKey = () => `${(st.minor ? SHARP : FLAT)[st.key]} ${st.minor ? 'minor' : 'major'}`;
 // The chords to walk through: the selected pattern, or the whole key when no genre is picked
-const path = () => { const sel = [...document.querySelectorAll('#patterns .sel [data-play]')]; return (sel.length ? sel : [...$('family').querySelectorAll('[data-play]')]).map(b => b.dataset.play).filter((c, i, all) => c !== all[i - 1]).filter((c, i, all) => !i || i < all.length - 1 || c !== all[0]); }; // it loops, so an ending on the first chord counts once
+const path = () => { const song = tune(), tuned = song && ((song.parts[st.part] || song.parts[0])?.ch.length ? (song.parts[st.part] || song.parts[0]).ch : allOf(song)).map(c => `${c[0]}|${c[1]}`), sel = [...document.querySelectorAll('#patterns .sel [data-play]')]; return (tuned?.length ? tuned : (sel.length ? sel : [...$('family').querySelectorAll('[data-play]')]).map(b => b.dataset.play)).filter((c, i, all) => c !== all[i - 1]).filter((c, i, all) => !i || i < all.length - 1 || c !== all[0]); }; // it loops, so an ending on the first chord counts once
 function walk(by) {
   inKey(); render();
   const l = path(), now = `${st.root}|${st.type}`; if (!l.length) return;
@@ -1648,7 +1834,7 @@ function showChord({ root, type }) {
   $('family').firstChild.classList.add('here');
   if (docks()) requestAnimationFrame(toChord); else scrollTo(0, 0);
 }
-const where = () => ({ key: st.key, minor: st.minor, capo: st.capo, genres: [...st.genres], root: st.root, type: st.type, pat });
+const where = () => ({ key: st.key, minor: st.minor, capo: st.capo, genres: [...st.genres], song: st.song || '', part: st.part || 0, root: st.root, type: st.type, pat });
 const setting = () => ({ key: sayKey() + (cap() ? `, capo ${cap()}` : ''), over: [...document.querySelectorAll('#patterns .sel button')].map(b => b.firstChild.textContent).join(' → '), at: where() });
 function jot(text) {
   listeningForNote = 0; showHelp(false);
@@ -1672,7 +1858,9 @@ function handsFree(words) {
   if (/^(got it|hide( that| help)?)$/.test(t)) { showHelp(false); return true; }
   if (phase === 'ready' && /^(stop listening|turn off( the)? (mic|microphone))$/.test(t)) { NOODLE_BUTTONS.off(); return true; }
   if (/^(show( me)?|try|go to|play)?( the| a)? ?(next|another|different|new) (pattern|progression)$/.test(t)) {
-    inKey(); render(); const n = $('patterns').querySelectorAll('.seq').length;
+    inKey(); const song = tune(); // with a song open, its parts are the progressions
+    if (song) { const l = song.parts.flatMap((p, i) => p.ch.length ? [i] : []), to = l.find(i => i > (st.part || 0)) ?? l[0]; if (to === undefined) tell('No chords in this song'); else { toPart(song, to); render(); walk(0); tell(song.parts[to].name); } return true; }
+    render(); const n = $('patterns').querySelectorAll('.seq').length;
     if (!n) { tell('Pick a genre first'); return true; }
     pat = (pat + 1) % n; render(); walk(0); return true;
   }
@@ -1683,7 +1871,7 @@ function handsFree(words) {
   const k = m && heardChord(m[1]);
   if (k && /^(maj|min)$/.test(k.type)) { inKey(); st.key = pc(k.root); st.minor = k.type === 'min'; home(); pat = 0; step = 0; redraw(); tell(sayKey()); return true; }
   const g = Object.keys(GENRES).find(x => new RegExp(`^((show|play|try|give|switch|change|go|let'?s|some|something|how about)\\b.*\\b)?${x.toLowerCase()}( please| progressions?| patterns?| chords)?$`).test(t));
-  if (g) { inKey(); st.genres = [g]; newGenre = true; pat = 0; render(); walk(0); tell(g); return true; }
+  if (g) { inKey(); st.song = ''; st.genres = [g]; newGenre = true; pat = 0; render(); walk(0); tell(g); return true; }
   m = t.match(/^(?:show(?: me)?|try|play|go to|give me|let'?s (?:try|see|play)|how about|what about|what'?s|how do (?:i|you) play)\b (.+)$/);
   const c = m ? heardChord(m[1]) || heardChord(m[1].replace(/^(a|an|the) /, '')) : heardChord(t);
   if (c && (m || c.sure)) { showChord(c); return true; }
@@ -1947,7 +2135,7 @@ $('riffs').addEventListener('click', async e => {
     try { await downloads.save({ filename: x.name.replace(/[^\p{L}\p{N} ,.'-]/gu, ' ').trim() + '.wav', data: x.wav }); b.textContent = 'Saved'; }
     catch (err) { b.textContent = err?.code === 'declined' ? 'Save file' : 'Not saved. Try again'; }
   }
-  if (b.dataset.do === 'back') { const { pat: n, ...set } = x.at; inKey(); Object.assign(st, set); home(); st.root = set.root; st.type = set.type; pat = n; $('riffs').close(); return redraw(); }
+  if (b.dataset.do === 'back') { const { pat: n, ...set } = x.at; inKey(); Object.assign(st, { song: '' }, set); home(); st.root = set.root; st.type = set.type; pat = n; $('riffs').close(); return redraw(); }
   if (b.dataset.do === 'delete') {
     if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Delete for good?'; return; }
     riffs = riffs.filter(o => o !== x); box.remove(); countRiffs(); if (!riffs.length) drawRiffs();
