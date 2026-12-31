@@ -79,7 +79,7 @@ button.do{background:var(--cream);border-color:var(--cream);color:#2b3a42;font-w
 <div class="two" style="margin-top:44px"><div><h3>Reading a diagram</h3><p>Picture the guitar standing up and facing you. The lines going down are the strings. The lines going across are the frets.</p>
 <dl><dt>O</dt><dd>Play this string open.</dd><dt>✕</dt><dd>Don’t play this string.</dd><dt>Thick bar</dt><dd>One finger holds down several strings. This is a barre chord, and it’s hard at first.</dd><dt>Number at the side</dt><dd>The diagram starts at this fret.</dd></dl></div>
 <div class="try" style="margin:0"><div class="top" style="margin-bottom:8px"><p>Which finger goes where?</p></div><div class="hand"><svg id="hand" viewBox="0 0 240 236" role="group" aria-label="Left hand. Pick a finger."></svg><div id="fc"></div></div><p class="say" id="fsay" aria-live="polite"></p></div></div></section>
-<section class="slate" id="yours"><div class="two"><div id="i-chords"><h2>Make it yours</h2><p>Tap a chord to pick it. Then tap it again, or tap its three dots, to open this menu.</p>
+<section class="slate" id="yours"><div class="two"><div id="i-chords"><h2>Make it yours</h2><p>The chords you see belong to your key, so they sound right together. A genre may swap one or add one. Blues plays D7 in place of D, for example.</p><p>Tap a chord to pick it. Then tap it again, or tap its three dots, to open this menu.</p>
 <ul><li><b>Hide for now</b> clears a chord out of your way. “Show 1 hidden” brings it back.</li><li><b>Nailed it</b> marks a chord you play well.</li><li><b>Working on it</b> marks one you’re learning.</li><li><b>See every way to play it</b> shows other shapes, which can be easier.</li></ul>
 <p style="margin-top:18px">Once you’ve marked a chord, two buttons show up beside the genres. <b>Easy for me</b> puts patterns you can already play first. <b>Stretch me</b> leans toward chords you’re still learning. On a phone they say “Easy” and “Stretch”.</p>
 <p>To mark many chords at once, press “Use my chords”.</p></div><img class="one" src="img/menu.webp" width="640" height="656" loading="lazy" alt="The menu for G: Hide for now, Nailed it, Working on it, See every way to play it"></div></section>
@@ -96,7 +96,7 @@ button.do{background:var(--cream);border-color:var(--cream);color:#2b3a42;font-w
 <div><h3>Use a capo, or switch hands</h3><p>Press “Key”, then “Start over”. Say your key is G. “Fret 3, play in E” means: put the capo on fret 3 and play E shapes. It still sounds in G.</p></div>
 <div><h3>Make the chords bigger</h3><p>Drag “Chord size” at the bottom of the screen.</p></div>
 <div><h3>Get more room</h3><p>On a phone, tap the small handle on the bottom drawer. On a computer, press the icon beside the name Strumble.</p></div>
-<div><h3>Go further</h3><p>“More settings” has 7th chords, note names, root notes and the finger guide. Tap any “i” for a plain explanation. “More in the manual” brings you to the right spot here.</p></div>
+<div><h3>Go further</h3><p>“More settings” has 7th chords, note names, root notes and the finger guide. Tap any “i” for a one-line answer. “Show me in the manual” brings you to the right spot here.</p></div>
 <div><h3>Print a chart</h3><p>On a computer, press “Print chords”. Tick “Print” beside what you want, then press “Save PDF to print”.</p></div>
 <div><h3>What it remembers</h3><p>Your key, settings and marked chords stay in this browser, on this device. Hidden chords come back when you reload.</p></div></div></section>
 <section class="red" id="tell"><h2>Then tell Matthew</h2><p>He’s still building this. Honest answers help most, even “I got lost”.</p><ul style="--red:#fff"><li>What did you try first?</li><li>Where did you get stuck, or have to guess?</li><li>Did you play something you wouldn’t have found on your own?</li><li>Would you open it again? When?</li></ul></section>
@@ -164,14 +164,14 @@ drawHand();
 // Go deeper: one article per "i" button in Strumble. The id is i- plus the topic's name in Strumble's INFO, and the "i" tip
 // links to it by that name. Topics i-next and i-chords live in the sections above.
 const DEEP = [
-  ['mode', 'Major and minor keys', 'A key is a home chord plus the chords that sit well around it. Not sure which key you’re in? Find the chord where the song feels finished. That’s usually your key.',
+  ['mode', 'Major and minor keys', 'A key is a home chord plus the chords that sit well around it. Not sure which key you’re in? Find the chord where the song feels finished. That’s usually your key. Many minor songs also borrow a major chord: in E minor, try B in place of Bm.',
     [['E', 'E major sounds bright and settled.'], ['Em', 'Lift one finger and it’s E minor. It sounds darker.']]],
-  ['sevenths', '7th chords', 'A 7th chord adds a fourth note. It sounds richer, and a little less settled. If one is hard to play, the basic chord nearly always works in its place.',
+  ['sevenths', '7th chords', 'A 7th chord adds a fourth note. It sounds richer, and a little less settled. You’ll hear them a lot in blues, jazz and soul. If one is hard to play, the basic chord nearly always works in its place.',
     [['D', 'Plain D. Start here.'], ['D7', 'D7 is bluesy. It wants to move on, often to G.'], ['Em', 'Plain E minor.'], ['Em7', 'Em7 is mellow, and it takes one finger.'], ['G', 'Plain G.'], ['Gmaj7', 'Gmaj7 is soft and dreamy.']]],
-  ['roots', 'Root notes', 'The root is the note a chord is named after. It’s red here. Move this shape along the neck, and the root names each new chord. “Show root notes” marks the roots on every chord in Strumble.', null],
-  ['color', 'Extra color chords', 'These swap or add a note to make a basic chord more interesting. You’ll find them under “Look up a chord”.',
+  ['roots', 'Root notes', 'The root is the note a chord is named after. It’s red here. This shape has no open strings, so you can move it along the neck, and the root names each new chord. In Strumble, “Show root notes” makes the roots solid.', null],
+  ['color', 'Extra color chords', 'These swap or add a note to make a basic chord more interesting. You’ll find them under “Look up a chord”. The names tell you the flavor: sus is open, add9 and 6 are sweet, and 9 is funky.',
     [['Dsus4', 'Dsus4 sounds open and unfinished. Play it just before D.'], ['D', 'D settles it. Go back and forth a few times.'], ['Dsus2', 'Dsus2 is airy. Lift one finger from D.']]],
-  ['tension', 'Tense chords', 'These sound uneasy on purpose. They’re usually passing chords. Play one briefly, on the way to a chord that feels like home.',
+  ['tension', 'Tense chords', 'These sound uneasy on purpose. They’re usually passing chords. Play one briefly, on the way to a chord that feels like home. “dim” means a note was squeezed down. “aug” means one was stretched up.',
     [['F♯dim', 'F♯dim is tense. Give it one or two strums.'], ['G', 'Then land on G. The tension lets go.']]],
 ];
 $('deep').innerHTML = DEEP.map(([id, h, t, o]) => `<article id="i-${id}"><h3>${h}</h3><div class="txt"><p>${t}</p></div><div class="ch"></div>` +
