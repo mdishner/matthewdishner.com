@@ -169,9 +169,10 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
   #app:not(.shut) #scrim{display:block;position:fixed;inset:0;z-index:4;background:#0009;border:0;border-radius:0}
 }
 .i{border:0;padding:0;width:44px;flex:none;display:inline-grid;place-items:center;vertical-align:middle}
-.i::before{content:"i";width:24px;height:24px;border:1.8px solid currentColor;border-radius:50%;font-weight:600;font-size:15px;line-height:21px;text-align:center}
-.i[aria-expanded=true]::before{background:var(--ink);color:var(--bg)}
-.i:hover::before{border-width:3px;line-height:18px}
+/* A guitar pick with an "i" on it (Matthew asked for something cuter, Dec 30, 2026). It fills in while its tip is open. */
+.i svg{display:block;width:27px;height:29px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transform-origin:50% 90%;rotate:-8deg}.i .dot{fill:currentColor;stroke:none}.i .stem{stroke-width:3}
+.i:hover svg{stroke-width:2.8}.i[aria-expanded=true] .pk{fill:currentColor}.i[aria-expanded=true] .dot{fill:var(--bg)}.i[aria-expanded=true] .stem{stroke:var(--bg)}
+@media (prefers-reduced-motion:no-preference){.i:is(:hover,[aria-expanded=true]) svg{animation:pick .5s ease-out}@keyframes pick{25%{transform:rotate(16deg)}55%{transform:rotate(-10deg)}80%{transform:rotate(5deg)}}}
 /* THE TIP: one floating panel shared by every "i" button. To add a tip, add a topic to INFO and place info('topic').
    It opens beside its button on wide screens and as a sheet at the bottom on phones. */
 #tip{position:fixed;z-index:10;width:min(330px,calc(100vw - 24px));max-height:min(70vh,560px);overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border:1.5px solid var(--soft);border-radius:12px;padding:16px 18px 8px;box-shadow:0 10px 34px #0007}
@@ -1003,7 +1004,7 @@ const INFO = {
   color: ['extra color chords', 'These add flavor to a basic chord.'],
   tension: ['tense chords', 'These sound uneasy on purpose. Play one, then move on.'],
 };
-const info = id => `<button class="i" id="ib-${id}" data-info="${id}" aria-expanded="${open === id}" aria-label="About ${INFO[id][0]}"></button>`;
+const info = id => `<button class="i" id="ib-${id}" data-info="${id}" aria-expanded="${open === id}" aria-label="About ${INFO[id][0]}"><svg viewBox="0 0 28 30" aria-hidden="true"><path class="pk" d="M14 2C20.5 2 26 3.8 26 8.8 26 15.5 18.4 28 14 28S2 15.5 2 8.8C2 3.8 7.5 2 14 2Z"/><circle class="dot" cx="14" cy="8.3" r="2.1"/><path class="stem" d="M14 13.5v6"/></svg></button>`;
 // THE MANUAL opens in a pop-up. Every "i" topic below has a section in manual/index.html with the same name: INFO.roots is
 // id="i-roots" there. So a tip finds its section by itself, and a new topic needs only a section with its name.
 const MANUAL = 'manual/';
