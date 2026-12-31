@@ -86,6 +86,7 @@ button:hover{border-color:currentColor}
 .setup{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1.5px solid var(--rule);margin:14px 0 10px;padding-top:14px;color:var(--soft);font-size:15px}.setup button{flex:none;color:var(--ink)}
 #o-more{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;margin-top:8px}#o-more small{display:block;font-size:14px;color:var(--soft)}
 #o-more::after{content:"";flex:none;width:9px;height:9px;margin:-4px 4px 0 0;border:solid currentColor;border-width:0 2px 2px 0;rotate:45deg}#o-more[aria-expanded=true]::after{rotate:225deg;margin-top:4px}
+#opts>.with{align-items:center;margin:0}#opts>.with #o-more{margin:0;flex:1;width:auto}.about{margin:14px 0;font-size:14px;color:var(--soft)}.about a{display:block;width:max-content;padding:8px 0;color:inherit}
 #extra{padding-top:10px;scroll-margin-bottom:84px}
 .key{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
 .key button{padding:6px 2px;font-weight:500}
@@ -121,9 +122,6 @@ svg .pos,svg .open{fill:var(--ink)}svg .open{font-weight:400;font-size:10.5px}sv
 .seq button{font-weight:600;font-size:17px;min-width:64px}.seq.blues{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,420px)}
 .seq span{color:var(--soft)}
 .grp{padding:14px 0 26px}.grp+.grp{border-top:1px solid var(--rule)}
-.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:18px;padding:4px;border-radius:12px;background:var(--well);border:1.5px solid var(--rule)}
-.tabs button{border:0;border-radius:8px;padding:6px 4px;font-size:15px;font-weight:500;line-height:1.2;text-wrap:balance} /* labels may wrap to two lines when text is enlarged (zoom, text-only zoom, minimum font size) */
-.tabs button:not([aria-pressed=true]):hover{background:#ffffff1c}.tabs button[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--hot)}
 /* The light is on the fretboard itself, so it always lines up with the diagram (the card is wider on the left, to
    leave room for fret numbers). Glow (--hot) = your chord. Bold = change to this. Lines, not pale fills, because
    dark-mode extensions recolor fills. */
@@ -147,7 +145,7 @@ dialog h2{margin:0 0 12px}dialog p{margin:0 0 12px;color:var(--soft)}dialog .key
 @media (prefers-reduced-motion:no-preference){.nailed .ok .horns{animation:rock .5s ease-out}@keyframes rock{30%{transform:scale(1.9) rotate(-16deg)}60%{transform:scale(1.4) rotate(12deg)}}}
 /* What you can do with the selected chord. The dots on its name say there is more behind a second tap. */
 .card .dots{display:inline-block;margin-left:.35em;padding:0 .4em;border-radius:.6em;background:var(--on);color:var(--on-ink);font-size:.8em;line-height:1.3}
-#act{width:min(320px,calc(100vw - 24px));padding-bottom:20px}#act-x{float:right;border:0;font-size:26px;line-height:1;padding:0;margin:-8px -10px 0 0}#acts button{display:block;width:100%;min-height:52px;margin-top:10px;text-align:left}#acts i{display:inline-block;width:1.7em;font-style:normal}
+#act{width:min(320px,calc(100vw - 24px));padding-bottom:20px}#act-x{float:right;border:0;font-size:26px;line-height:1;padding:0;margin:-8px -10px 0 0}#acts button{display:block;width:100%;min-height:52px;margin-top:10px;text-align:left}#acts i{display:inline-block;width:1.7em;font-style:normal}#acts h3{font-size:16px;margin:18px 0 0}#acts .cards{--w:112px;justify-content:space-evenly;margin:6px 0 0 -10px}
 #back{margin-bottom:14px}
 #pick h3{font-size:16px;margin:4px 0 0}#pick .cards{--w:104px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 6px;margin:6px 0 18px}#pick .card{width:auto;background:none;color:var(--ink)}
 .card .ok{font-size:.8em;margin-left:.25em}
@@ -169,15 +167,16 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
   #app:not(.shut) #scrim{display:block;position:fixed;inset:0;z-index:4;background:#0009;border:0;border-radius:0}
 }
 .i{border:0;padding:0;width:44px;flex:none;display:inline-grid;place-items:center;vertical-align:middle}
-.i::before{content:"i";width:24px;height:24px;border:1.8px solid currentColor;border-radius:50%;font-weight:600;font-size:15px;line-height:21px;text-align:center}
-.i[aria-expanded=true]::before{background:var(--ink);color:var(--bg)}
-.i:hover::before{border-width:3px;line-height:18px}
+/* A guitar pick with an "i" on it (Matthew asked for something cuter, Dec 30, 2026). It fills in while its tip is open. */
+.i svg{display:block;width:27px;height:29px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transform-origin:50% 90%;rotate:-8deg}.i .dot{fill:currentColor;stroke:none}.i .stem{stroke-width:3}
+.i:hover svg{stroke-width:2.8}.i[aria-expanded=true] .pk{fill:currentColor}.i[aria-expanded=true] .dot{fill:var(--bg)}.i[aria-expanded=true] .stem{stroke:var(--bg)}
+@media (prefers-reduced-motion:no-preference){.i:is(:hover,[aria-expanded=true]) svg{animation:pick .5s ease-out}@keyframes pick{25%{transform:rotate(16deg)}55%{transform:rotate(-10deg)}80%{transform:rotate(5deg)}}}
 /* THE TIP: one floating panel shared by every "i" button. To add a tip, add a topic to INFO and place info('topic').
    It opens beside its button on wide screens and as a sheet at the bottom on phones. */
-#tip{position:fixed;z-index:10;width:min(400px,calc(100vw - 24px));max-height:min(70vh,560px);overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border:1.5px solid var(--soft);border-radius:12px;padding:16px 18px 8px;box-shadow:0 10px 34px #0007}
-#tip p{color:var(--ink);margin:0 0 10px}#tip .cards{margin:0 0 8px;--w:80px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 4px}#tip .card{width:auto}
+#tip{position:fixed;z-index:10;width:min(330px,calc(100vw - 24px));max-height:min(70vh,560px);overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border:1.5px solid var(--soft);border-radius:12px;padding:16px 18px 8px;box-shadow:0 10px 34px #0007}
+#tip p{color:var(--ink);margin:0 0 10px}
 #tip-x{float:right;border:0;font-size:24px;line-height:1;padding:0;margin:-10px -12px 0 6px}
-#donebar{display:none}#rekey{display:none}
+#donebar{display:none}
 .cta{background:var(--cta);border-color:var(--cta);color:var(--cta-ink);font-weight:600}.cta:hover{background:var(--cta-hover)}
 /* Points right, toward the chords waiting behind the drawer */
 #donebar{position:sticky;bottom:-18px;margin:auto -18px -18px;padding:10px 38px 18px 18px;background:var(--field)}
@@ -190,7 +189,7 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
    the chosen pattern's chords come first, and settings wait in the side drawer. The chord size slider is always in sight, for tired eyes and small phones. */
 @media(max-width:560px){
   /* One chord across: center its fretboard, not the card, which is wider on the left for fret numbers */
-  .solo .cards:not(#tip *){justify-content:center}.solo .card{translate:-7.3% 0}
+  .solo .cards{justify-content:center}.solo .card{translate:-7.3% 0}
   #app.docked #bar,#bar .paper-only{display:none!important}.cards{column-gap:calc(var(--w)*.05)}
   #tip{left:12px!important;right:12px;top:auto!important;bottom:12px;width:auto}
 }
@@ -233,11 +232,8 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
   .goes .runs small{display:block;font-size:12px;color:inherit}.goes .runs button{line-height:1.2}
   .goes.less>:not(#more,#patterns),.goes.less .prog>b,.goes.less .seq:not(.sel){display:none}.goes.less .prog{border:0;padding:0}
 }
-/* COMPUTERS. While playing, the genres and patterns sit in the drawer where the key was. Nothing covers the chords. */
+/* COMPUTERS. The genres and patterns sit in the drawer, under the key. Nothing covers the chords. */
 @media(min-width:900px){
-  #drawer.choosing #donebar{display:block}#drawer.choosing .goes,#drawer.play :is(.about,#keycap,#keys,#keyopts,#opts,#mebar){display:none!important}
-  #drawer.play #rekey{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;font-weight:600}#rekey small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
-  #rekey::after{content:"";flex:none;width:9px;height:9px;margin-right:4px;border:solid currentColor;border-width:2px 2px 0 0;rotate:45deg}
   #drawer .goes{padding:0 0 10px}#drawer .goes h2{display:flex;align-items:center;min-height:56px;font-size:18px;margin:10px 0 0;justify-content:space-between}#drawer .goes h2 .i{margin-right:-4px}
   /* Genres in three even columns; the groups before them get a row of their own */
   #drawer .goes .row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:10px 0 14px}#drawer .goes .row button{grid-column:span 2;padding-inline:4px}
@@ -245,6 +241,9 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
   #drawer #patterns{max-height:none;overflow:visible;mask-image:none}#drawer .prog{padding:0;gap:0}#drawer .prog+.prog{padding-top:10px;margin-top:6px}
   #drawer .goes .seq{flex-wrap:nowrap;width:calc(100% + 8px);margin:0 -4px 6px;gap:3px;padding:4px;border-radius:12px}#drawer .goes .seq button{flex:0 1 25%;min-width:0;padding-inline:2px;font-size:16px}
   #drawer .goes .runs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}#drawer .goes .seq.sel{background:color-mix(in srgb,var(--hot) 22%,transparent)}
+  /* The key stays open above the patterns, so everything here sits a little closer. A mouse needs less room than a finger. */
+  #drawer>.gh{margin-bottom:6px}#drawer .cap{margin-bottom:4px}#drawer .key{gap:8px;margin-bottom:8px}#drawer #mode .with{margin-bottom:0}#drawer .goes h2{min-height:48px;margin-top:6px;line-height:1.2}#drawer .goes .row{margin:4px 0 10px}#drawer .goes .row .gap{margin:2px 0}
+  @media(pointer:fine){#drawer :is(.key,.pair,.goes .row,.goes .seq) button{min-height:40px}}
   /* With the drawer hidden the patterns are back at the bottom, flat on the page: no raised sheet (Matthew, Dec 29, 2026) */
   #v-key .goes{background:var(--bg);border-radius:0;box-shadow:none;border-top:1.5px solid var(--rule)}
   #app:not(.printing) #phead{display:none}
@@ -262,6 +261,23 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
   #bar.away{transform:translateY(100%)}
 }
 @media (prefers-reduced-motion:reduce){#bar{transition:none}}
+/* The manual. It is a solid button because people should use it (Matthew, Dec 29, 2026). Its light shines until it has been
+   opened once on this device. On phones it is only the icon, in the top bar, because the heading's row is not shown there. */
+.book{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:6px 14px 6px 11px;border:1.5px solid var(--act);border-radius:8px;background:var(--act);color:var(--act-ink);font-weight:600;text-decoration:none}.book:hover{background:var(--act-hover)}
+.book svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.book.tiny{display:none}
+#new{margin:12px 0 0;text-align:center;font-size:15px;color:var(--soft)}#new a{color:var(--ink);display:inline-block;padding:4px 0}
+@media(prefers-reduced-motion:no-preference){#app:not(.read) .rays{animation:shine 2.2s ease-in-out infinite}@keyframes shine{50%{opacity:.15}}}
+/* It opens in a pop-up, so the chords stay where they were */
+#man{width:min(1000px,calc(100vw - 48px));height:calc(100dvh - 48px);max-height:none;padding:0;overflow:hidden}#man[open]{display:flex;flex-direction:column}
+#man .gh{flex:none;flex-wrap:nowrap;padding:6px 6px 6px 18px;gap:12px;border-bottom:1.5px solid var(--rule)}#man h2{margin:0 auto 0 0;font-size:19px}#man a{color:var(--ink);font-size:15px;padding:10px 0}#man-x{border:0;font-size:26px;line-height:1;padding:0}
+#man iframe{flex:1;width:100%;border:0;background:#1c1a19;color-scheme:dark}#man-off{padding:20px;margin:0}
+@media(max-width:560px){#man{width:100vw;height:100dvh;max-width:none;border:0;border-radius:0}}
+#tip .more{margin:12px 0 10px}#tip .more a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:8px;background:var(--act);color:var(--act-ink);font-weight:600;text-decoration:none}#tip .more a:hover{background:var(--act-hover)}#n-help a{color:var(--ink);display:inline-block;padding:8px 0;font-weight:500}
+@media(max-width:560px) and (min-height:500px){
+  .book.tiny{display:inline-flex;justify-content:center;flex:none;width:44px;padding:0;margin-left:auto}.book.tiny span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .book.tiny+.noodle{margin-left:0}
+  #topbar .noodle{padding:6px 9px;gap:6px}}
+@media(max-width:389px) and (min-height:500px){#topbar{gap:2px;padding-inline:8px}#show{gap:6px;padding:0 9px 0 7px;font-size:15px}#topbar .noodle{padding:6px 7px;gap:5px;font-size:14px}}
 /* NOODLE. There are two buttons, one in the drawer and one in the top bar, because only one of those is on screen at a time.
    The ring is the record sign. It fills while recording. It isn't red, since red means selected. */
 .noodle{flex:none;display:inline-flex;align-items:center;gap:9px;margin-left:auto;font-weight:500;white-space:nowrap}
@@ -305,24 +321,21 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
 <div id="app">
 <aside class="top" id="drawer" aria-label="Key and settings">
   <div class="gh"><button id="hide" aria-label="Hide the drawer" title="Hide the drawer"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="3" width="18" height="16" rx="3"/><path d="M8.5 3v16"/></svg></button><h1>Strumble</h1><button class="noodle"><i class="rec" aria-hidden="true"></i><span class="noodle-text">Noodle</span></button></div>
-  <p class="about" style="margin:0 0 4px;font-size:15px;color:var(--soft)">Start with a chord, find your song.</p>
-  <a class="about" href="../" style="display:inline-block;margin:0 0 8px;font-size:14px;color:var(--soft)">← Matthew Dishner</a>
-  <div class="tabs" id="tabs" role="group" aria-label="View"></div>
-  <button id="rekey"></button>
   <span class="cap" id="keycap"></span>
   <div class="key" id="keys" role="group" aria-label="Note"></div>
   <div id="keyopts"><div id="mode"></div></div>
   <button id="riffs-open" hidden></button>
   <div id="opts"></div>
   <div id="mebar" class="setup" hidden><span id="me-say" role="status"></span><button id="me-open" aria-haspopup="dialog">Devices</button></div>
+  <p class="about">Start with a chord, find your song. <a href="../">← Matthew Dishner</a></p>
   <div id="donebar"><button id="done" class="cta">OK, I’m done</button></div>
 </aside>
 <button id="scrim" aria-label="Close the drawer"></button>
 <div id="page">
 <div id="strip" role="region" aria-label="Noodle recorder" hidden></div>
-<div id="topbar"><button id="show" aria-controls="drawer"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="3" width="18" height="16" rx="3"/><path d="M8.5 3v16"/></svg><span id="showt">Key and settings</span></button><button class="noodle"><i class="rec" aria-hidden="true"></i><span class="noodle-text">Noodle</span></button></div>
+<div id="topbar"><button id="show" aria-controls="drawer"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="3" width="18" height="16" rx="3"/><path d="M8.5 3v16"/></svg><span id="showt">Key and settings</span></button><a class="book tiny" href="manual/" target="_blank" data-man=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.8c-2.5-1.7-5.6-2.3-9.2-2.3V9.9c3.6 0 6.7.7 9.2 2.4 2.5-1.7 5.6-2.4 9.2-2.4v8.6c-3.6 0-6.7.6-9.2 2.3zM12 12.3v8.5"/><path class="rays" d="M12 8.4V3M7.8 7.5 5.6 3.9M16.2 7.5l2.2-3.6"/></svg><span>Manual</span></a><button class="noodle"><i class="rec" aria-hidden="true"></i><span class="noodle-text">Noodle</span></button></div>
 <main id="v-key">
-<section><div class="gh"><h2><span id="fh"></span><span id="b-chords"></span></h2><span id="restat"></span><div class="size" data-group="family"></div></div><div class="cards" id="family"></div></section>
+<section><div class="gh"><h2><span id="fh"></span><span id="b-chords"></span></h2><span id="restat"></span><div class="size" data-group="family"></div><a class="book" href="manual/" target="_blank" data-man=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.8c-2.5-1.7-5.6-2.3-9.2-2.3V9.9c3.6 0 6.7.7 9.2 2.4 2.5-1.7 5.6-2.4 9.2-2.4v8.6c-3.6 0-6.7.6-9.2 2.3zM12 12.3v8.5"/><path class="rays" d="M12 8.4V3M7.8 7.5 5.6 3.9M16.2 7.5l2.2-3.6"/></svg><span>Manual</span></a></div><div class="cards" id="family"></div></section>
 <section class="goes" id="goes"><button id="more"></button><h2 id="say" aria-live="polite"><span id="nh"></span><span id="b-next"></span></h2>
   <div class="row" id="genres" role="group" aria-label="What to show"></div>
   <div class="gh" id="phead"><h3 id="ph"></h3><div class="size" data-group="patterns"></div></div>
@@ -342,7 +355,8 @@ dialog .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 18px}di
 <dialog id="pick" aria-labelledby="pick-h"><h2 id="pick-h">My chords</h2><div id="picks"></div><div class="foot"><button id="pick-x" class="cta">Done</button></div></dialog>
 <dialog id="act" aria-labelledby="act-h"><button id="act-x" aria-label="Close">×</button><h2 id="act-h"></h2><div id="acts"></div></dialog>
 <dialog id="me" aria-labelledby="me-h"><h2 id="me-h"></h2><p id="me-p"></p><div id="me-with"><p>Keep the link to yourself. Anyone who has it can change your settings.</p><div class="pair"><button id="me-copy">Copy my link</button><button id="me-stop">Sign out here</button></div></div><div class="foot" style="margin-top:12px"><button id="me-x" class="cta">Done</button></div></dialog>
-<dialog id="start" aria-labelledby="start-h"><h2 id="start-h">Start with a key</h2><div id="ask"></div><div class="foot"><button id="go" class="cta">Start playing</button></div></dialog>
+<dialog id="start" aria-labelledby="start-h"><h2 id="start-h">Start with a key</h2><div id="ask"></div><div class="foot"><button id="go" class="cta">Start playing</button><p id="new">New here? <a href="manual/" target="_blank" data-man="start">Read the manual</a></p></div></dialog>
+<dialog id="man" aria-labelledby="man-h"><div class="gh"><h2 id="man-h">Manual</h2><a href="manual/" target="_blank">Open in a new tab</a><button id="man-x" aria-label="Close the manual">×</button></div><p id="man-off" hidden>The manual didn’t load. Try “Open in a new tab”.</p></dialog>
 <div id="tip" hidden><button id="tip-x" aria-label="Close tip">×</button><div id="tip-body" aria-live="polite"></div></div>
 <script src="jspdf.umd.min.js"></script>
 <script>
@@ -837,17 +851,15 @@ const flat = () => Object.fromEntries([...Object.keys(SHARED).map(k => [k, JSON.
 const DEFAULTS = flat();
 let isNew = false, sync = () => {}, soon = () => {}; // both are filled in by part 2, near the end
 try { const kept = localStorage.getItem('chord-chart'); isNew = !kept; Object.assign(st, JSON.parse(kept || '{}')); } catch {}
-if (st.view === 'noodle') st.view = 'key'; // an early test copy saved this view
+if (st.view !== 'chord' || !st.back) st.view = 'key'; // looking up a chord starts from that chord's menu, and has a way back
 // First visit: ask the start questions. The capo is kept as a fret, because it stays put on the guitar when the key changes.
 st.capo ??= st.shape ? mod(st.key - pc(st.shape)) : 0;
 delete st.picks.next; // suggestions are lit on the key's chords now, so they no longer print on their own
 const small = matchMedia('(max-width:560px) and (min-height:500px)'); // upright phone: see the PHONES, UPRIGHT styles
 const wide = matchMedia('(min-width:561px) and (min-height:600px)'), docks = () => small.matches || wide.matches || beside(); // where the patterns are pinned in view
-// COMPUTERS: the key is set once, then the genres and patterns take its place in the drawer and the chords get the whole height
-// (Matthew, Dec 28, 2026: "I almost never go back and forth when I am playing in a key"). With the drawer hidden they dock at the bottom.
+// COMPUTERS: the genres and patterns sit in the drawer, right under the key, and the chords get the whole height. Nothing in the
+// drawer swaps places (Matthew, Dec 31, 2026: "stop trying to hide that"). With the drawer hidden they dock at the bottom.
 const side = matchMedia('(min-width:900px)'), beside = () => side.matches && st.view === 'key' && !$('app').classList.contains('shut');
-let setup = false; // the drawer shows the key and settings instead, after a tap on "Key: ..."
-const setting = on => { setup = on; arrange(); $('drawer').scrollTop = 0; $(on ? 'k' + st.key : 'rekey').focus({ preventScroll: true }); };
 let printing = false; // print ticks and Save PDF show only after "Print chords" is tapped
 const save = () => { try { localStorage.setItem('chord-chart', JSON.stringify(st)); } catch {} soon(); };
 // My chords. Each way to play a chord is marked on its own, because knowing the open C says nothing about the barre at
@@ -916,7 +928,7 @@ function openGuide() {
   $('guide').showModal();
 }
 // My chords: the common shapes first, then whatever else is on screen or already marked. The rest of the 204 are marked
-// one at a time in "Look up a chord", which lists every way to play each one.
+// one at a time where a chord is looked up, which lists every way to play each one.
 const COMMON = 'C D E|G A F|Am Em Dm|C7 D7 E7|G7 A7 B7|Cmaj7 Fmaj7 Cadd9|Am7 Em7 Bm'.split(/[ |]/);
 function drawPick() {
   const seen = new Set(), way = (root, type, v = voicings(root, type)[0]) => ({ root, type, v, name: full(root, type) });
@@ -924,15 +936,42 @@ function drawPick() {
   $('picks').innerHTML = HOW + part('Common chords', COMMON.map(n => { const c = readChord(n); return way(c.root, c.type); })) +
     part('Also in your key now', groups.family.items.map(i => way(i.root, i.type))) +
     part('Others you marked', [...st.know, ...st.work].flatMap(k => { const [p, t] = k.split('|'), root = rootName(+p, t); return voicings(root, t).filter(v => shapeId(root, t, v) === k).map(v => way(root, t, v)); })) +
-    '<p>Play one a different way? Find it in “Look up a chord” and mark that shape there.</p>';
+    '<p>Play one a different way? Tap it in the chart, then its three dots, and press “See every way to play it”. Mark that shape there.</p>';
+}
+// EASIER WAYS. For a chord that is hard to play, the chord's menu shows up to two easier ones (Matthew, Dec 31, 2026):
+// the same chord on fewer strings, still with every note in it, and a close chord that stays in the key (Bm7 for Bm).
+const STAND = { maj: ['maj7', '7', 'add9', 'sus2'], min: ['m7'], 7: ['maj'], maj7: ['maj'], m7: ['min'], add9: ['maj'], 6: ['maj'], 9: ['7', 'maj'], m6: ['min'], sus2: ['maj'], sus4: ['maj'], '7sus4': ['7', 'sus4'] };
+// How much a shape asks of the hand: fingers, a finger lying across strings, a long reach, and being far up the neck
+function work({ frets, fingers }) {
+  const on = frets.map((f, i) => f ? i : -1).filter(i => i >= 0), at = on.map(i => frets[i]), held = [1, 2, 3, 4].map(n => on.filter(i => fingers[i] === n)).filter(l => l.length);
+  return held.length + held.reduce((t, l) => t + (l.length < 2 ? 0 : l.at(-1) - l[0] < 2 ? 1 : 3), 0) + (Math.max(...at) - Math.min(...at) > 2 ? 2 : 0) + (Math.min(...at) > 9 ? 2 : Math.min(...at) > 5 ? .5 : 0) + (frets.filter(f => f !== null).length < 4 ? .5 : 0);
+}
+// The easiest version of a chord that keeps every note, on three or more strings side by side
+function easiest(root, type) {
+  const need = new Set(chordNotes(root, type).map(pc)), out = [];
+  for (const v of voicings(root, type)) for (let a = 0; a < 4; a++) for (let b = a + 2; b < 6; b++) {
+    const cut = l => l.map((x, i) => i < a || i > b ? (l === v.frets ? null : 0) : x), w = { frets: cut(v.frets), fingers: cut(v.fingers) };
+    if (w.frets.slice(a, b + 1).includes(null) || !w.frets.some(f => f) || new Set(w.frets.flatMap((f, i) => f === null ? [] : mod(TUNING[i] + f))).size < need.size) continue;
+    out.push(w);
+  }
+  const strings = v => v.frets.filter(f => f !== null).length;
+  return out.sort((x, y) => work(x) - work(y) || strings(y) - strings(x))[0];
+}
+function easier(root, type, v) {
+  const from = pc(st.shape || (st.minor ? SHARP : FLAT)[st.key]), scale = (st.minor ? MINOR : MAJOR).map(k => mod(from + k[1])), now = work(v);
+  const near = (STAND[type] || []).filter(t => chordNotes(root, t).every(n => scale.includes(pc(n))));
+  const best = l => l.map(t => ({ t, v: easiest(root, t) })).filter(x => x.v && work(x.v) < now).sort((x, y) => work(x.v) - work(y.v))[0];
+  return [best([type]), best(near)].filter(Boolean);
 }
 // The chart's chord menu. First tap on a chord selects it, a tap on the selected one opens this (Matthew, Dec 26, 2026).
 let acting = null;
 function openAct(root, type) {
   const v = shapeOf(root, type), id = shapeId(root, type, v), now = levelOf(id);
+  const easy = now === 'well' || (now !== 'work' && work(v) < 3.5) ? [] : easier(root, type, v); // an open G or C needs no help
   acting = { root, type, id };
   $('act-h').textContent = full(root, type);
   $('acts').innerHTML = (groups.family.items.length > 1 ? '<button data-act="hide"><i aria-hidden="true">–</i>Hide for now</button>' : '') + btn(now === 'well', 'data-act="well"', `<i>${HORNS}</i>Nailed it`) + btn(now === 'work', 'data-act="work"', '<i aria-hidden="true">↻</i>Working on it') +
+    (easy.length ? `<h3>Easier ways to play it</h3><div class="cards">${easy.map(e => cardHtml(item(root, e.t, { v: e.v, still: true, sub: e.t === type ? 'fewer strings' : 'sounds close' }))).join('')}</div>` : '') +
     '<button data-act="look"><i aria-hidden="true">→</i>See every way to play it</button>';
   $('act').showModal();
 }
@@ -974,33 +1013,53 @@ function look() {
   more();
   show('ways', `Ways to play ${name}`, voicings(root(st.look), st.look).map(v => item(root(st.look), st.look, { v, learn: true })));
 }
-// Plain-language help. Each topic returns its text and, where it helps, example chords to show.
+// Plain-language help. A tip is one short line, so its button to the manual is easy to see. The detail lives there (Matthew, Dec 30, 2026).
 let open = null;
 const INFO = {
-  mode: ['major and minor keys', () => ({ text: ['A key is a home chord plus the chords that sit well around it. Major keys tend to sound bright and settled, minor keys darker or moodier. If a song feels finished when it lands on Em, it is probably in E minor.'], show: [[FLAT[st.key], 'maj'], [SHARP[st.key], 'min']] })],
-  sevenths: ['7ths', from => {
-    const c = st.minor ? [[3, 3, 'maj', 'maj7'], [7, 10, 'maj', '7'], [1, 0, 'min', 'm7']] : [[1, 0, 'maj', 'maj7'], [5, 7, 'maj', '7'], [6, 9, 'min', 'm7']];
-    return { text: ['A basic chord has three different notes. A 7th chord adds a fourth, which makes it sound richer and a little less settled. There are three kinds to know: maj7 is soft and dreamy, plain 7 is bluesy and wants to move on, and m7 is mellow.',
-      'They are common in blues, jazz and soul. They are also optional: if one is hard to play, the basic chord nearly always works in its place. Here is each pair.'],
-      show: c.flatMap(([d, n, a, b]) => [[spell(from, d, n), a], [spell(from, d, n), b]]) };
-  }],
-  next: ['these suggestions', () => ({ text: ['These come from chord patterns that are common in many songs. The chart finds your chord, shown in red, and puts a bold outline on the ones that often follow it. They are starting points, so if something else sounds good, play it. A faded chord is not a wrong one: these patterns just do not go there next.',
-    'Easy for me leans toward chords you have nailed. Stretch me leans toward chords you are working on, then ones that are new to you. Both work alone or with a genre, and only change the order.'] })],
-  roots: ['root notes', () => ({ text: ['The root is the note a chord is named after. In every G chord, the root is G.',
-    st.roots ? 'Look for the solid marks. An open string that is a root looks bolder.' : 'Turn this on to mark the roots in every chord.',
-    'Use it to move a shape. Pick one with no open strings and slide the whole thing up one fret. The root moves up one fret too, and its new note is the name of your new chord. G becomes A♭.'] })],
-  chords: ['the chords shown here', () => ({ text: ['Tap a chord to select it. Tap it again to hide it for now, to say how well you play it, or to look it up.', ...chordTip] })],
-  color: ['extra color chords', () => { const n = FLAT[st.key]; return { text: ['These swap or add a note to make a basic chord more interesting. sus2 and sus4 replace the note that makes a chord major or minor, so they sound open and unfinished. add9 and 6 sound sweeter, and 9 is a funkier 7.', 'Try sus4 just before the plain major chord and notice how it settles.'], show: [[n, 'sus4'], [n, 'maj'], [n, 'add9'], [n, '9']] }; }],
-  tension: ['tense chords', () => { const n = t => [rootName(st.key, t), t]; return { text: ['These sound uneasy on purpose. They are usually passing chords: play one briefly on the way to a chord that feels like home. dim is short for diminished and aug for augmented, meaning one note has been squeezed down or stretched up. m7♭5 shows up mostly in jazz and bossa nova.'], show: [n('dim'), n('dim7'), n('aug')] }; }],
+  mode: ['major and minor keys', 'Major keys sound bright. Minor keys sound darker.'],
+  sevenths: ['7ths', 'A 7th chord adds one note. It sounds richer.'],
+  next: ['these suggestions', 'Bold chords often come next. Faded ones are fine too.'],
+  settings: ['more settings', 'Extras like 7th chords, note names and finger help. All optional.'],
+  roots: ['root notes', 'The root is the note a chord is named after.'],
+  chords: ['the chords shown here', 'Tap a chord to pick it. Tap it again for more.'],
+  color: ['extra color chords', 'These add flavor to a basic chord.'],
+  tension: ['tense chords', 'These sound uneasy on purpose. Play one, then move on.'],
 };
-const info = id => `<button class="i" id="ib-${id}" data-info="${id}" aria-expanded="${open === id}" aria-label="About ${INFO[id][0]}"></button>`;
+const info = id => `<button class="i" id="ib-${id}" data-info="${id}" aria-expanded="${open === id}" aria-label="About ${INFO[id][0]}"><svg viewBox="0 0 28 30" aria-hidden="true"><path class="pk" d="M14 2C20.5 2 26 3.8 26 8.8 26 15.5 18.4 28 14 28S2 15.5 2 8.8C2 3.8 7.5 2 14 2Z"/><circle class="dot" cx="14" cy="8.3" r="2.1"/><path class="stem" d="M14 13.5v6"/></svg></button>`;
+// THE MANUAL opens in a pop-up. Every "i" topic below has a section in manual/index.html with the same name: INFO.roots is
+// id="i-roots" there. So a tip finds its section by itself, and a new topic needs only a section with its name.
+const MANUAL = 'manual/';
+const manualLink = id => `<p class="more"><a href="${MANUAL}#${id}" target="_blank" data-man="${id}">Show me in the manual</a></p>`;
+let book = null, bookTimer = 0;
+function openManual(id) {
+  const url = MANUAL + (id ? '#' + id : '');
+  $('man').querySelector('a').href = url;
+  if (!$('man').open) $('man').showModal();
+  if (!book) { // the name tells the manual it is inside the pop-up
+    book = document.createElement('iframe'); book.name = 'strumble-manual'; book.title = 'Strumble manual'; book.src = url;
+    $('man').append(book); clearTimeout(bookTimer); bookTimer = setTimeout(() => { $('man-off').hidden = false; }, 6000);
+  } else if (id) book.contentWindow.postMessage({ show: id }, '*'); // no id: it is still where the reader left it
+  if (!st.read) { st.read = true; $('app').classList.add('read'); save(); }
+}
+addEventListener('message', e => {
+  if (!book || e.source !== book.contentWindow) return;
+  if (e.data === 'ready') { clearTimeout(bookTimer); $('man-off').hidden = true; }
+  if (e.data === 'close') $('man').close();
+});
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[data-man]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault(); openManual(a.dataset.man);
+});
+$('man-x').addEventListener('click', () => $('man').close());
+$('man').addEventListener('click', e => { if (e.target === $('man')) $('man').close(); });
+$('man').addEventListener('close', () => book?.contentWindow.postMessage({ stop: true }, '*'));
+$('app').classList.toggle('read', !!st.read);
 // Fills and places the one shared tip for whichever "i" button is open
 function drawTip() {
   const at = open && $('ib-' + open);
   document.querySelectorAll('.i').forEach(b => b.setAttribute('aria-expanded', b === at));
   if (!at || !at.getClientRects().length) { open = null; $('tip').hidden = true; return; }
-  const { text, show: ex = [] } = INFO[open][1](st.shape || (st.minor ? SHARP : FLAT)[st.key]);
-  $('tip-body').innerHTML = text.map(t => `<p>${t}</p>`).join('') + (ex.length ? `<div class="cards">${ex.map(([a, t]) => cardHtml(item(a, t, { sub: chordNotes(a, t).join(' '), still: true }))).join('')}</div>` : '');
+  $('tip-body').innerHTML = `<p>${INFO[open][1]}</p>` + manualLink('i-' + open);
   $('tip').hidden = false; placeTip();
 }
 function placeTip() {
@@ -1037,10 +1096,9 @@ let extras = false; // More settings starts closed on every visit
 // Chords put away one at a time from their own menu. Never saved: every visit, and every new key, starts with all of them
 // (Matthew, Dec 27, 2026: "I want the default to show all", then "I only want to hide one at a time").
 const hidden = new Set(), hid = k => hidden.has(chordId(k.root, k.type));
-let lastLit = '', newGenre = false, chordTip = [], pat = 0;
+let lastLit = '', newGenre = false, pat = 0;
 function render() {
   const names = st.minor ? SHARP : FLAT, mode = st.minor ? 'minor' : 'major', key = names[st.key];
-  $('tabs').innerHTML = btn(st.view === 'key', 'id="v-k" data-set="view:key"', 'Play in a key') + btn(st.view === 'chord', 'id="v-c" data-set="view:chord"', 'Look up a chord');
   const inKeyView = st.view === 'key';
   $('back').hidden = !st.back; $('back').textContent = st.back ? `← Back to ${names[st.back.key]} ${mode}` : '';
   $('v-key').hidden = $('keyopts').hidden = !inKeyView; $('v-chord').hidden = inKeyView;
@@ -1048,7 +1106,7 @@ function render() {
   // Settings used now and then wait behind one button (Matthew, Dec 27, 2026: "I rarely use these. Let's hide these until I need them").
   // Closed, it names whatever is switched on, so a hidden setting never changes the chart in secret.
   const marked = st.know.length + st.work.length > 0, on1 = [inKeyView && st.sev && '7ths', st.label === 'notes' && 'note names', st.roots && 'root notes'].filter(Boolean).join(', ');
-  $('opts').innerHTML = `<button id="o-more" aria-expanded="${extras}" aria-controls="extra"><span>More settings${on1 && !extras ? `<small>On: ${on1}</small>` : ''}</span></button><div id="extra"${extras ? '' : ' hidden'}>` +
+  $('opts').innerHTML = `<div class="with"><button id="o-more" aria-expanded="${extras}" aria-controls="extra"><span>More settings${on1 && !extras ? `<small>On: ${on1}</small>` : ''}</span></button>${info('settings')}</div><div id="extra"${extras ? '' : ' hidden'}>` +
     (inKeyView ? `<div class="with"><div class="pair one">${btn(st.sev, 'id="m-7" data-flip="sev"', 'Add 7ths')}</div>${info('sevenths')}</div>` : '') +
     set('Label with', btn(st.label === 'fingers', 'id="o-f" data-set="label:fingers"', 'Finger'), btn(st.label === 'notes', 'id="o-n" data-set="label:notes"', 'Note')) +
     `<div class="with"><div class="pair one">${btn(st.roots, 'id="o-root" data-flip="roots"', 'Show root notes')}</div>${info('roots')}</div><div class="with"><div class="pair one"><button id="o-guide" aria-haspopup="dialog">Show finger guide</button></div></div>` +
@@ -1057,7 +1115,6 @@ function render() {
   $('showt').textContent = small.matches && inKeyView ? `Key: ${key} ${mode}${cap() ? `, capo ${cap()}` : ''}` : 'Key and settings';
   $('show').classList.toggle('main', inKeyView);
   $('show').setAttribute('aria-label', small.matches && inKeyView ? `${$('showt').textContent}. Change key and settings` : 'Key and settings');
-  $('rekey').innerHTML = `<span>Key: ${key} ${mode}${cap() ? `, capo ${cap()}` : ''}<small>Change key or settings</small></span>`;
   $('keycap').textContent = inKeyView ? 'Key' : 'Chord starts with';
   $('keys').innerHTML = (inKeyView ? names : FLAT).map((n, i) => btn(i === st.key, `id="k${i}" data-key="${i}"`, n + (inKeyView && st.minor ? 'm' : ''))).join('');
   $('mode').innerHTML = `<div class="with"><div class="pair">${btn(!st.minor, 'id="m-a" data-mode=""', 'Major')}${btn(st.minor, 'id="m-i" data-mode="1"', 'Minor')}</div>${info('mode')}</div>`;
@@ -1099,11 +1156,6 @@ function render() {
   const wanted = lean === 'easy' ? at('well') : lean === 'stretch' ? (at('work').length ? at('work') : at('')) : [];
   const bold = wanted.length ? wanted : [...lit], also = [...lit].filter(k => !bold.includes(k));
   const names1 = l => l.map(k => full(k.root, k.type)), list = (l, w) => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ` ${w} ` + l.at(-1);
-  const style = list(styles, 'and');
-  chordTip = [(c ? `Put the capo on fret ${c}, play these shapes, and you sound in ${key} ${mode}.` : ''), `${list(names1((st.minor ? MINOR : MAJOR).map(([d, n, t], i) => ({ root: spell(from, d, n), type: st.sev ? SEVENTH[mode][i] : t }))), 'and')} belong to the key, so they sound right together.`,
-    swapped.length ? `${style} usually plays ${list(names1(swapped), 'and')} in place of the plain chord${swapped.length > 1 ? 's' : ''}.` : '',
-    guests.length ? `${list(names1(guests), 'and')} ${guests.length > 1 ? 'are extras' : 'is an extra'} that ${style} often add${styles.length > 1 ? '' : 's'} to this key.` : '',
-    st.minor && !on ? `Many minor songs swap ${full(spell(from, 5, 7), 'min')} for ${full(spell(from, 5, 7), 'maj')} or ${full(spell(from, 5, 7), '7')}.` : ''].filter(Boolean);
   const semis = k => mod(pc(k.root) - pc(from));
   const all = [...new Set([...inPat, ...cards])], order = all.filter(k => !hid(k)), away = all.length - order.length;
   show('family', `Chords in ${inKey}`, order.map(k => item(k.root, k.type, { sub: c ? `sounds ${full(spell(key, k.d, semis(k)), k.type)}` : '', mark: k === here ? 'here' : bold.includes(k) ? 'next' : also.includes(k) ? 'also' : '', keep: inPat.has(k) })));
@@ -1179,7 +1231,7 @@ function drawAsk() {
 }
 function openStart() { ask = { key: st.key, minor: st.minor, capo: 0, lefty: st.lefty, hand: isNew }; drawAsk(); $('start').showModal(); $('go').focus(); }
 function begin() {
-  setup = false; const { hand, ...set } = ask; Object.assign(st, set, { genres: [], view: 'key', back: null }); pat = 0; home();
+  const { hand, ...set } = ask; Object.assign(st, set, { genres: [], view: 'key', back: null }); pat = 0; home();
   $('start').close(); render(); if (narrow.matches) drawer(false); scrollTo(0, 0);
 }
 // Moves the chart to a typed chord as soon as the name makes sense; explains only once typing stops
@@ -1216,7 +1268,7 @@ document.addEventListener('click', async e => {
   const d = b.dataset;
   if (/^(hide|show|scrim|done)$/.test(b.id)) return;
   if (b.id === 'reset') return reset();
-  if (b.id === 'prep') { printing = !printing; if (printing) setup = false; arrange(); return tally(); }
+  if (b.id === 'prep') { printing = !printing; arrange(); return tally(); }
   if (b.id === 'pdf') {
     try {
       const doc = new jspdf.jsPDF({ unit: 'pt', format: 'letter' });
@@ -1265,7 +1317,7 @@ document.addEventListener('click', async e => {
     return;
   }
   if (d.lean) { st.lean = st.lean === d.lean ? '' : d.lean; pat = 0; newGenre = true; }
-  if (d.set) { const [k, v] = d.set.split(':'); if (v === 'chord' && st.view !== v) { st.look = st.minor ? 'min' : 'maj'; $('found').textContent = ''; } if (v === 'key' && st.back) goBack(); st[k] = v; } // the lookup opens on the key's home chord
+  if (d.set) { const [k, v] = d.set.split(':'); st[k] = v; }
   if (d.flip) st[d.flip] = !st[d.flip];
   if (d.genre) { newGenre = true; pat = 0; }
   if (d.genre) st.genres = st.genres.includes(d.genre) ? st.genres.filter(g => g !== d.genre) : [...st.genres, d.genre];
@@ -1298,8 +1350,7 @@ const drawer = (on, focus) => {
 const fit = () => drawer(narrow.matches ? false : st.drawer !== false);
 narrow.addEventListener('change', fit); fit();
 $('hide').addEventListener('click', () => drawer(false, true));
-$('rekey').addEventListener('click', () => setting(true));
-$('done').addEventListener('click', () => { if (beside()) return setting(false); drawer(false, true); scrollTo(0, 0); });
+$('done').addEventListener('click', () => { drawer(false, true); scrollTo(0, 0); });
 $('show').addEventListener('click', () => drawer(true, true));
 $('scrim').addEventListener('click', () => drawer(false, true));
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !open && !document.querySelector('dialog[open]') && narrow.matches && !$('app').classList.contains('shut')) drawer(false, true); });
@@ -1313,10 +1364,8 @@ function arrange() {
   $('app').classList.toggle('docked', docked);
   if ($('size').parentNode !== home) { if (docked) home.append($('size')); else home.prepend($('size')); }
   if (docked) $('show').after($('b-chords')); else $('fh').after($('b-chords'));
-  if (st.view !== 'key') setup = false;
   const left = beside(), goes = $('goes'), had = goes.contains(document.activeElement) && document.activeElement, less = !left && isLess();
-  if (left !== $('drawer').contains(goes)) { if (left) $('donebar').before(goes); else $('v-key').append(goes); if (had) had.focus({ preventScroll: true }); }
-  $('drawer').classList.toggle('play', left && !setup); $('drawer').classList.toggle('choosing', left && setup);
+  if (left !== $('drawer').contains(goes)) { if (left) $('opts').before(goes); else $('v-key').append(goes); if (had) had.focus({ preventScroll: true }); }
   goes.classList.toggle('less', less && !!$('patterns').firstChild); $('more').hidden = left || !$('patterns').firstChild;
   $('more').setAttribute('aria-expanded', !less); $('more').setAttribute('aria-label', less ? 'Show all patterns' : 'Show only this pattern');
 }
@@ -1776,7 +1825,7 @@ const SCREENS = {
   off: () => `<div id="n-text"><p role="alert">${trouble || 'Allow the microphone. ' + (Listener ? SPEECH_NOTE : '')}</p></div>
     <div class="row">${trouble ? button('mic', 'Try again', 1) : ''}${shut}</div>`,
   ready: () => `${meter}<div class="row">${button('begin', 'Start recording', 1)}<button class="icon" data-noodle="help" aria-label="What can I say?"><i aria-hidden="true">?</i></button>${shut}</div>${warn}
-    <div id="n-help" hidden>${Listener ? HELP.map(([say, does]) => `<p><b>${say}</b> ${does}</p>`).join('') + `<p>${SPEECH_NOTE}</p>` : "<p>This browser can't take voice commands. Chrome and Safari can.</p>"}</div>`,
+    <div id="n-help" hidden>${Listener ? HELP.map(([say, does]) => `<p><b>${say}</b> ${does}</p>`).join('') + `<p>${SPEECH_NOTE}</p>${manualLink('noodle')}` : "<p>This browser can't take voice commands. Chrome and Safari can.</p>"}</div>`,
   recording: () => `${meter}<div id="n-chord" aria-label="Chord right now"></div><div class="row">${button('finish', "I'm done", 1)}</div>${warn}`,
   thinking: () => '<p role="status">Listening back…</p>',
   // The pop-up
